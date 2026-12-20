@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-20.4">
+<meta name="gnomework-version" content="2026-12-20.5">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. Any gnome can also be called for a hands-free voice chat. Also known as a family planner or household assistant.">
@@ -1232,6 +1232,7 @@ window.gwAcct=async()=>{if(acct)return acct;let id=null;try{id=(typeof uid!=="un
  if(!id)return null;const h=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("gnomework-acct:"+id)));
  let bits=0,v=0,o="";for(const b of h){v=(v<<8)|b;bits+=8;while(bits>=5&&o.length<10){o+=A32[(v>>(bits-5))&31];bits-=5;}if(o.length>=10)break;}
  return acct=o.slice(0,5)+"-"+o.slice(5);};
+/*gwAcctWarm*/setTimeout(()=>{try{window.gwAcct&&gwAcct().catch(()=>{});}catch(e){}},1000);
 window.gwCheckKey=async t=>{const m=/GW-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)/.exec(t||"");if(!m)return {ok:false,why:"bad"};
  try{const k=await crypto.subtle.importKey("raw",d(PUB),{name:"Ed25519"},false,["verify"]);
   if(!await crypto.subtle.verify({name:"Ed25519"},k,d(m[2]),new TextEncoder().encode(m[1])))return {ok:false,why:"bad"};
@@ -1376,7 +1377,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-20.4 · <a href="https://claude.ai/new?q=Update%20my%20Gnomework%20page%20to%20the%20newest%20version.%20Follow%20the%20update%20steps%20in%20https%3A//github.com/sundry-operations/gnomework-page" target="_blank" rel="noopener">Get the newest version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-20.5 · <a href="https://claude.ai/new?q=Update%20my%20Gnomework%20page%20to%20the%20newest%20version.%20Follow%20the%20update%20steps%20in%20https%3A//github.com/sundry-operations/gnomework-page" target="_blank" rel="noopener">Get the newest version</a></p>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
 #gwPin p{margin:0;flex:1;min-width:200px;font-size:15px}
