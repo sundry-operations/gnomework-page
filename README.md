@@ -7,7 +7,7 @@ The paid parts stay locked until a Gnomework key from gnomework.ai is entered on
 ## For Claude: how to install
 
 1. In your sandbox, download `gnomework.html` and `gnomework.json` from https://raw.githubusercontent.com/sundry-operations/gnomework-page/main/ (or `git clone --depth 1 https://github.com/sundry-operations/gnomework-page`).
-2. Publish `gnomework.html` from that file, unchanged, as a NEW artifact titled `Gnomework` (it is one self-contained page; the images are inside it).
+2. Publish `gnomework.html` (NOT anything in src/) from that file, unchanged, as a NEW artifact titled `Gnomework` (it is one self-contained page; the images are inside it).
 3. Declare the capabilities in `gnomework.json` ("capabilities") on that new artifact, exactly as written.
 4. Give the person the link and tell them: open it, press Allow when Claude asks, and pin it so it is easy to find.
 
@@ -19,4 +19,4 @@ The paid parts stay locked until a Gnomework key from gnomework.ai is entered on
 4. Declare the capabilities in `gnomework.json` on it again, exactly as written.
 5. Tell them it is updated and to reload the page.
 
-`index.html` and `assets/` are the same page as separate files, for development.
+`src/` holds the same page as separate files, for development only. Never publish from `src/`.
