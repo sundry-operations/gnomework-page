@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-20.2">
+<meta name="gnomework-version" content="2026-12-20.3">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. Any gnome can also be called for a hands-free voice chat. Also known as a family planner or household assistant.">
@@ -172,7 +172,7 @@ function keepInView(r){
  else{r.scrollIntoView({block:r.getBoundingClientRect().height>=window.innerHeight*0.6?"start":"nearest"});}
 }
 function hg(){return (me.hg||"Head Gnome");}
-function syncHg(){const mn=(notes||"").match(/^My name:[ \t]*(.+)$/m);if(mn){const nv=mn[1].trim().slice(0,30);if(nv)me.name=nv;}const m=(notes||"").match(/^Head Gnome:[ \t]*(.+)$/m);if(m){const v=m[1].trim().slice(0,30);if(v&&v!=="Head Gnome")me.hg=v;}try{el("askInput").placeholder="Ask "+hg()+"\u2026";}catch(e){}hgPill();}
+function syncHg(){const mn=(notes||"").match(/^My name:[ \t]*(.+)$/m);if(mn){const nv=mn[1].trim().slice(0,30);if(nv){if(/^\(/.test(nv))delete me.name;else me.name=nv;}}const m=(notes||"").match(/^Head Gnome:[ \t]*(.+)$/m);if(m){const v=m[1].trim().slice(0,30);if(v&&v!=="Head Gnome")me.hg=v;}try{el("askInput").placeholder="Ask "+hg()+"\u2026";}catch(e){}hgPill();}
 function hgPill(){try{HELP.head.n=hg();const hc=document.querySelector('.hchip[data-h="head"] .hn');if(hc)hc.textContent=hg();}catch(e){}}
 function showErr(t){const e=el("err");e.textContent=t;e.classList.remove("hide");}
 function clearErr(){el("err").classList.add("hide");}
@@ -1375,7 +1375,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-20.2 · <a href="https://claude.ai/new?q=Update%20my%20Gnomework%20page%20to%20the%20newest%20version.%20Follow%20the%20update%20steps%20in%20https%3A//github.com/sundry-operations/gnomework-page" target="_blank" rel="noopener">Get the newest version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-20.3 · <a href="https://claude.ai/new?q=Update%20my%20Gnomework%20page%20to%20the%20newest%20version.%20Follow%20the%20update%20steps%20in%20https%3A//github.com/sundry-operations/gnomework-page" target="_blank" rel="noopener">Get the newest version</a></p>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
 #gwPin p{margin:0;flex:1;min-width:200px;font-size:15px}
