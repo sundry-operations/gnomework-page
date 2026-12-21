@@ -1375,5 +1375,21 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
+<style id="gwThinkCss">.row img.gwThinking{border-color:#e0b341}</style>
+<script id="gwThinkJs">
+(function(){try{
+ var A={"head": "assets/think-head.webp", "kitchen": "assets/think-kitchen.webp", "money": "assets/think-money.webp", "nest": "assets/think-nest.webp", "party": "assets/think-party.webp", "play": "assets/think-play.webp", "roam": "assets/think-roam.webp", "zoo": "assets/think-zoo.webp"};
+ if(!window.MutationObserver||!window.matchMedia||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ var box=document.getElementById("msgs");if(!box)return;
+ function key(src){try{for(var k in HELP){if(HELP[k]&&HELP[k].img===src)return k;}}catch(e){}return null;}
+ function on(b){var r=b.parentNode,i=r&&r.querySelector(":scope > img");if(!i||i.dataset.still||i.dataset.capped)return;var k=key(i.getAttribute("src"));if(!k||!A[k])return;
+  i.dataset.still=i.getAttribute("src");var pic=new Image();pic.onload=function(){if(i.dataset.still&&b.classList.contains("think")&&b.isConnected){i.src=A[k];i.classList.add("gwThinking");}};pic.src=A[k];
+  i.dataset.tt=setTimeout(function(){off(i);i.dataset.capped="1";},90000);}
+ function off(i){if(!i||!i.dataset.still)return;clearTimeout(+i.dataset.tt);i.src=i.dataset.still;delete i.dataset.still;delete i.dataset.tt;i.classList.remove("gwThinking");}
+ function scan(){box.querySelectorAll(".row").forEach(function(r){var b=r.querySelector(":scope > .bub"),i=r.querySelector(":scope > img");if(b&&b.classList.contains("think"))on(b);else if(i&&i.dataset.still)off(i);});}
+ new MutationObserver(scan).observe(box,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+ scan();
+}catch(e){}})();
+</script>
 </body>
 </html>
