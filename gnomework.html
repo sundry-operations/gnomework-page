@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-20.7">
+<meta name="gnomework-version" content="2026-12-21.1">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. Any gnome can also be called for a hands-free voice chat. Also known as a family planner or household assistant.">
@@ -397,7 +397,7 @@ function remStep(T){const n=T.hq.length+1;const b=addH("head","("+n+" of "+n+") 
 function headStep(T){const kind=T.hq[T.hqi],nm=kind==="cal"?"calendar":"email",app=kind==="cal"?"Google Calendar":"Gmail",tag="("+(T.hqi+1)+" of "+(T.hq.length+(remAsk()?1:0))+") ";
  const go=()=>{T.hqi++;if(T.hqi<T.hq.length)return headStep(T);T.savedAny=true;if(remAsk())return remStep(T);setupFinish(T);};
  if(CONN[kind]||(me.conn&&me.conn[kind])){addH("head",tag+"Your "+nm+" ("+app+") is already connected.");return go();}
- const b=addH("head",tag+"Your "+nm+" ("+app+"). Press Connect. If Claude asks, choose Allow.");const r=mk("div","kpr"),c=document.createElement("button"),s=document.createElement("button");c.type=s.type="button";c.textContent="Connect my "+nm;s.className="alt";s.textContent="Skip this one";
+ const b=addH("head",tag+"Your "+nm+" ("+app+"). Press Connect. Claude may open a new tab: connect there, then come back to this tab and choose Allow.");const r=mk("div","kpr"),c=document.createElement("button"),s=document.createElement("button");c.type=s.type="button";c.textContent="Connect my "+nm;s.className="alt";s.textContent="Skip this one";
  c.onclick=async()=>{if(c.disabled)return;c.disabled=s.disabled=true;await checkConn(kind);if(CONN[kind])return go();const m=addH("head",(el("connMsg").textContent||"That didn't work.")+" ");connLink(m);c.disabled=s.disabled=false;};
  s.onclick=()=>{if(s.disabled)return;c.disabled=s.disabled=true;go();};r.append(c,s);b.append(r);pendingTask=T;}
 function stepTag(T){return T.q&&T.q.length>1?"("+(T.qi+1)+" of "+T.q.length+") ":"";}
@@ -884,10 +884,10 @@ el("bPaste").onclick=async()=>{
  const nm=(who.match(/I am ([^)]+)\)/i)||[])[1]||(who.match(/^([A-Za-z][\w' -]*?)(?:\s*\(|$)/)||[])[1]||"";
  el("fName").value=/^(just me|me)$/i.test(nm.trim())?"":nm.trim();
  el("fHG").value=pick(t,/You are ([^,\n]+), the Head Gnome/i)||pick(t,/Head Gnome:\s*(.+)/i);
- el("fAdults").value=pick(t,/Other adults?:\s*(.+)/i);
+ el("fAdults").value=pick(t,/Other adults?:\s*(.+)/i).replace(/Partner or another grown-up:\s*([^;]+)/gi,"$1 (partner)").replace(/Grandparent or relative:\s*([^;]+)/gi,"$1 (relative)").replace(/Other adult or caregiver:\s*([^;]+)/gi,"$1 (caregiver)").replace(/Co-parent in another home:\s*([^;]+)/gi,"$1 (co-parent in another home)");
  fillKidsFromText(pick(t,/Children[^:\n]*:\s*(.+)/i).replace(/, age /gi," ").replace(/;\s*/g,", "));
  fillPetsFromText(pick(t,/Pets?:\s*(.+)/i));
- pasteTools=mapTools(t);pasteDev={phone:pick(t,/Phone:\s*(.+)/i),computer:pick(t,/Computer:\s*(.+)/i)};
+ pasteBdays=((t.match(/^BIRTHDAYS[ \t]*\n([\s\S]*?)(?:\n[ \t]*\n|(?![\s\S]))/m)||[])[1]||"").trim().slice(0,1500);pasteTools=mapTools(t);pasteDev={phone:pick(t,/Phone:\s*(.+)/i),computer:pick(t,/Computer:\s*(.+)/i)};
  aboutText="";
  if(!el("fName").value&&!el("fKids").value&&!el("fAdults").value&&!el("fPets").value){const raw=t.trim().slice(0,600);if(!raw){showManual();el("fName").focus();return;}const f=(raw.split(/[,\n.]/)[0]||"").replace(/^(hi|hello|hey)[!,\s]*/i,"").replace(/^(i am|i'm|im|my name is|this is|call me)\s+/i,"").trim();if(/^[A-Za-z\u00c0-\u017f'-]{2,20}$/.test(f)&&!/^(we|us|our|two|one|three|four|me|just|family|a|the)$/i.test(f))el("fName").value=f;aboutText=raw;}
  clearErr();el("bStart").onclick();
@@ -911,12 +911,12 @@ const TOOLG=[
  {k:"notes",q:"Do you keep notes or lists somewhere?",opts:[["Notion",1],["Apple Notes",0],["Google Drive",1],["Todoist",1],["Asana",1],["Other",0]]},
  {k:"cal",q:"Which calendar and email do you use?",opts:[["Google (Calendar and Gmail)",1],["Outlook or Microsoft 365",1],["Fastmail",1],["Other",0]]}
 ];
-let pasteTools=null,pasteDev={},aboutText="";
+let pasteTools=null,pasteDev={},aboutText="",pasteBdays="";
 function mapTools(t){
  const g=re=>((t.match(re)||[])[1]||"").trim();
  const email=g(/Email:\s*([^.\n]+)/i),cal=g(/Calendar:\s*([^.\n]+)/i),money=g(/Money \(ON\)[^\n]*\n\s+Where my information lives:\s*([^\n(]+)/i);
  const out={};
- const mapCE=x=>{x=x.toLowerCase();if(!x||/not sure|paper|don.t use|nothing/.test(x))return "";if(/google|gmail/.test(x))return "Google (Calendar and Gmail)";if(/outlook|microsoft/.test(x))return "Outlook or Microsoft 365";return "Other";};
+ const mapCE=x=>{x=x.toLowerCase();if(!x||/not sure|paper|don.t use|nothing/.test(x))return "";if(/google|gmail/.test(x))return "Google (Calendar and Gmail)";if(/outlook|microsoft/.test(x))return "Outlook or Microsoft 365";if(/fastmail/.test(x))return "Fastmail";return "";};
  out.cal=mapCE(cal)||mapCE(email);
  const m=money.toLowerCase();
  if(m){if(/ynab/.test(m))out.budget="YNAB";else if(/pocketsmith/.test(m))out.budget="PocketSmith";else if(/monarch/.test(m))out.budget="Monarch";}
@@ -983,7 +983,7 @@ async function writeNotes(){
  busy=true;clearErr();el("askForm").classList.add("hide");
  const b=add("hg","Writing your household notes…","think");
  const qa=QS.map((q,i)=>"Question: "+q+"\nAnswer: "+(answers[i]||"(skipped)")).join("\n\n");
- const prompt="Write short household notes in plain text, no markdown, no emoji.\nStart with these two lines exactly:\nMy name: "+(me.name||"(not given)")+"\nHead Gnome: "+hg()+"\nThen a Household section: adults, children (first names and ages only), pets, work and school times, regular activities, who usually handles what, what usually shifts. Use only what is below. Leave out anything not given. If the interview names another grown-up (like a partner), list them as an adult in the household using the name as given. Never comment on what is unclear or missing; just leave it out.\nThen a MY ROUTINES list, one line each, in this form: Helper | task | how often. Helper is one of Kitchen, Money, Nest, Party, Roam, Zoo, Play, or Family.\nBASICS\nOther grown-up: "+(me.adults||"none")+"\nChildren: "+(me.kids||"none")+"\nPets: "+(me.pets||"none")+(me.about?"\nIn their own words: "+me.about:"")+(me.phone||me.computer?"\nPhone: "+(me.phone||"not answered")+"\nComputer: "+(me.computer||"not answered")+"\n(Copy the Phone and Computer lines exactly into the TOOLS section.)":"")+"\n\nINTERVIEW\n"+qa+(toolsLine?"\n\nTOOLS THEY USE\n"+toolsLine+"\nAdd a Tools section after the household section, one line per tool exactly as given. Never say anything is connected; connecting is up to the person.":"")+"\n\nOutput only the notes.";
+ const prompt="Write short household notes in plain text, no markdown, no emoji.\nStart with these two lines exactly:\nMy name: "+(me.name||"(not given)")+"\nHead Gnome: "+hg()+"\nThen a Household section: adults, children (first names and ages only), pets, work and school times, regular activities, who usually handles what, what usually shifts. Use only what is below. Leave out anything not given. If the interview names another grown-up (like a partner), list them as an adult in the household using the name as given. Never comment on what is unclear or missing; just leave it out.\nThen a MY ROUTINES list, one line each, in this form: Helper | task | how often. Helper is one of Kitchen, Money, Nest, Party, Roam, Zoo, Play, or Family.\nBASICS\nOther grown-up: "+(me.adults||"none")+"\nChildren: "+(me.kids||"none")+"\nPets: "+(me.pets||"none")+(me.about?"\nIn their own words: "+me.about:"")+(me.phone||me.computer?"\nPhone: "+(me.phone||"not answered")+"\nComputer: "+(me.computer||"not answered")+"\n(Copy the Phone and Computer lines exactly into the TOOLS section.)":"")+(pasteBdays?"\n\nBIRTHDAYS (copy these lines exactly under a BIRTHDAYS heading after the household section)\n"+pasteBdays:"")+"\n\nINTERVIEW\n"+qa+(toolsLine?"\n\nTOOLS THEY USE\n"+toolsLine+"\nAdd a Tools section after the household section, one line per tool exactly as given. Never say anything is connected; connecting is up to the person.":"")+"\n\nOutput only the notes.";
  try{
   const t=await ask([{role:"user",content:"You are the Head Gnome of a household. "+RULES+"\n\n"+prompt}],x=>{if(x&&x.text)b.textContent="Writing your household notes…";});
   b.parentNode.remove();notes=withTodos(t.trim());
@@ -1244,7 +1244,7 @@ window.gwUnlock=(t,say)=>unlock(t,say);async function unlock(t,say){const r=awai
  say&&say("Unlocked. All seven helpers and calls are on.");return true;}
 /* paid plan saved in this account's data must match this account's code (stops a copied household from carrying paid) */
 setTimeout(async()=>{try{if(typeof me!=="undefined"&&me&&me.planKey&&me.planKey.a){const a=await gwAcct();if(a&&a!==me.planKey.a){delete me.plan;delete me.planKey;window.gwPlanUI&&gwPlanUI();}}}catch(e){}},1500);
-/* Upgrade links carry the account code to gnomework.ai */
+/* Upgrade links carry the account code to gnomework.ai (set ahead of the click too) */ setInterval(()=>{if(!acct)return;document.querySelectorAll("a.gwUp").forEach(a=>{try{const u=new URL(a.href);if(u.searchParams.get("code")!==acct){u.searchParams.set("code",acct);a.href=u.toString();}}catch(e){}});},1000);
 document.addEventListener("click",async e=>{const a=e.target.closest&&e.target.closest("a.gwUp");if(!a)return;const c=acct;if(c){const u=new URL(a.href);u.searchParams.set("code",c);a.href=u.toString();}},true);
 gwAcct();
 const box=el("gwUpSet");if(box){
@@ -1377,7 +1377,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-20.7 · <a href="https://claude.ai/new?q=Update%20my%20Gnomework%20page%20to%20the%20newest%20version.%20Follow%20the%20update%20steps%20in%20https%3A//github.com/sundry-operations/gnomework-page" target="_blank" rel="noopener">Get the newest version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-21.1 · <a href="https://claude.ai/new?q=Update%20my%20Gnomework%20page%20to%20the%20newest%20version.%20Follow%20the%20update%20steps%20in%20https%3A//github.com/sundry-operations/gnomework-page" target="_blank" rel="noopener">Get the newest version</a></p>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
 #gwPin p{margin:0;flex:1;min-width:200px;font-size:15px}
