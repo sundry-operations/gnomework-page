@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-21.11">
+<meta name="gnomework-version" content="2026-12-21.12">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. Any gnome can also be called for a hands-free voice chat. Also known as a family planner or household assistant.">
@@ -837,7 +837,9 @@ function withTodos(n){if(/^TO-DO/m.test(n))return n;return n+"\n\nTO-DO\n- Delet
 const gwPIgone={};
 function piMerge(sm){const sp=(sm&&sm.pendingImport)||{};let got=false;Object.keys(sp).forEach(k=>{const v=sp[k];if(!(v&&Array.isArray(v.groups)&&v.groups.length))return;if(me.pendingImport&&me.pendingImport[k])return;if(gwPIgone[k]===String(v.at||"x"))return;me.pendingImport=Object.assign({},me.pendingImport||{},{[k]:JSON.parse(JSON.stringify(v))});got=true;});return got;}
 async function piFresh(){if(!(db&&uid))return false;try{const s0=await db.doc("data/users/"+uid+"/household").get();if(!s0.exists)return false;return piMerge((s0.data()||{}).me);}catch(e){return false;}}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")piFresh();});
+const gwPIshown={};/*gwBackOpen*/
+async function piBack(){if(document.visibilityState&&document.visibilityState!=="visible")return;const got=await piFresh();if(!got||busy)return;const k=Object.keys(me.pendingImport||{}).find(x=>hasPI(x)&&!gwPIshown[x]);if(!k)return;gwPIshown[k]=1;pendingTask=null;try{if(typeof showTasks==="function")showTasks(k);}catch(e){}startTask(isSet(k)?setupTask0(k):setupTask(k));}
+document.addEventListener("visibilitychange",piBack);window.addEventListener("focus",piBack);
 async function persist(){
  if(db&&uid){try{const s0=await db.doc("data/users/"+uid+"/household").get();if(s0.exists){const sd=s0.data()||{};piMerge(sd.me);if(sd.me&&sd.me.plan&&!me.plan)me.plan=sd.me.plan;if(sd.me&&sd.me.purchase&&!me.purchase)me.purchase=sd.me.purchase;if(sd.me&&sd.me.trialCall&&!me.trialCall)me.trialCall=sd.me.trialCall;if(sd.me&&sd.me.pinned&&!me.pinned)me.pinned=sd.me.pinned;const ss=(sd.me&&sd.me.setup)||{};const mine=me.setup||{};const addK=Object.keys(ss).filter(x=>!mine[x]&&(x==="head"||HELP[x]));if(addK.length){me.setup=Object.assign({},ss,mine);upsertSec("SETUP DONE",addK.map(x=>(x==="head"?"Head Gnome":HELP[x].n)+", "+ss[x]));if(typeof refreshChips==="function")addK.forEach(x=>{try{refreshChips(x)}catch(e){}});}const sG=sd.me&&sd.me.gifts;if(sG&&(!me.gifts||String(sG.at||"")>String(me.gifts.at||"")))me.gifts=sG;const sA=sd.me&&sd.me.giftsArchive;if(Array.isArray(sA)&&!Array.isArray(me.giftsArchive))me.giftsArchive=sA;const sP=sd.me&&sd.me.pendingGifts;if(sP&&!me.pendingGifts&&!(me.gifts&&me.gifts.from===sP.at))me.pendingGifts=sP;const sdD=(sd.me&&sd.me.setupDraft)||{};const myD=me.setupDraft||{};const addD=Object.keys(sdD).filter(x=>!myD[x]&&!(me.setup||{})[x]);if(addD.length){me.setupDraft=Object.assign({},myD);addD.forEach(x=>me.setupDraft[x]=sdD[x]);}}}catch(e){}}
  const data={notes:notes,me:me};
@@ -1385,7 +1387,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-21.11 · <a href="https://claude.ai/new?q=Update%20my%20Gnomework%20page%20to%20the%20newest%20version.%20Follow%20the%20update%20steps%20in%20https%3A//github.com/sundry-operations/gnomework-page" target="_blank" rel="noopener">Get the newest version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-21.12 · <a href="https://claude.ai/new?q=Update%20my%20Gnomework%20page%20to%20the%20newest%20version.%20Follow%20the%20update%20steps%20in%20https%3A//github.com/sundry-operations/gnomework-page" target="_blank" rel="noopener">Get the newest version</a></p>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
 #gwPin p{margin:0;flex:1;min-width:200px;font-size:15px}
