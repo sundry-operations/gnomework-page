@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-22.28">
+<meta name="gnomework-version" content="2026-12-22.29">
 <meta charset="utf-8">
 <title>Gnomework</title>
-<meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. On a computer, any gnome can also be called for a hands-free voice chat. Also known as a family planner or household assistant.">
+<meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. On a computer, any gnome can also be called for a voice chat. Also known as a family planner or household assistant.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root{--cream:#faf3e0;--card:#fffaf0;--line:#e5d6a8;--green:#415b44;--ink:#2f3a2f;--soft:#6b6a58;--gold:#e0b341;--sticky:#ffe88a;color-scheme:light}
@@ -1669,7 +1669,7 @@ setTimeout(function(){if(!cur)gwScene()},2500);document.addEventListener("visibi
  <p class="gcWarn" id="gcWarn"></p>
  <button class="gcBig" id="gcBig" type="button" aria-label="Talk"><img id="gcImg" alt=""></button>
  <p class="gcName" id="gcName"></p>
- <span class="gcPill"><i></i><span id="gcState">Listening</span></span>
+ <span class="gcPill" id="gcPill"><i></i><span id="gcState">Listening</span></span>
  <p class="gcHint" id="gcHint"></p>
  <p class="gcHeard" id="gcHeard"></p>
  <button class="gcEnd" id="gcEnd" type="button">End call</button>
@@ -1679,26 +1679,33 @@ setTimeout(function(){if(!cur)gwScene()},2500);document.addEventListener("visibi
 </div>
 <script id="gwCallJs">
 {
-/* Hands-free voice call with any gnome. Listens with Claude dictation, answers with Claude, speaks with the browser's voice.
-   The mic stays on for the whole call (a restart would need a tap); the gnome's own words are ignored, new words cut it off. */
+/* Voice call with any gnome. Listens with Claude dictation, answers with Claude.
+   With Claude's own voice the mic stops for each answer, because Claude won't speak while it listens.
+   With the browser's voice the mic stays on for the whole call; the gnome's own words are ignored, new words cut it off. */
 const $=id=>document.getElementById(id);
 let dict=null,dictTried=false,k="head",on=false,st="idle",buf="",part="",tmr=null,ctrl=null,hist=[],dictOn=false,stopping=false,quiet=0,saying="",voice=null,extra="";
 const BYE=/\b(bye|goodbye|good night|that'?s all|that is all|talk (to you )?later|gotta go|have to go|i'?m done|we'?re done|hang up|end the call)\b/i,BYE2=/\b(bye|goodbye|good night|take care|talk soon|have a (good|great|lovely|nice))\b/i;
 const words=t=>(t.toLowerCase().match(/[a-z0-9']+/g)||[]);
 const gname=()=>k==="head"?hg():HELP[k].n+" gnome";
-const LBL={typing:"Voice is off",listening:"Listening",thinking:"Thinking",speaking:"Speaking",paused:"Tap me to talk"};
+const LBL={typing:"Voice is off",listening:"Listening",thinking:"Thinking",speaking:"Speaking",paused:"Click here to talk"};
 function set(s,h){st=s;$("gwCall").dataset.s=s;$("gcState").textContent=LBL[s]||"";if(h!==undefined)$("gcHint").textContent=h;}
 function log(who,t){const p=document.createElement("p"),b=document.createElement("b");b.textContent=who+": ";p.append(b,document.createTextNode(t));$("gcLog").append(p);}
 /* voices Apple ships as sound effects or for screen readers */
 const JOKE=/^(albert|bad news|bahh|bells|boing|bubbles|cellos|eddy|flo|fred|good news|grandma|grandpa|jester|junior|kathy|organ|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox)\b/i;
 let voices=[],tts=null,ttsOn=false;
+/* one of Claude's four voices and a pace for each gnome. Buttery is the only male one (Jessie heard them), so the four men share it at different paces */
+const GV={head:["glassy",1.05],kitchen:["airy",1],money:["buttery",1],nest:["rounded",1.08],party:["glassy",0.95],roam:["buttery",1.12],zoo:["buttery",0.9],play:["buttery",1.22]};
+window.gwGV=GV;
+const vlog=(a,b)=>{try{window.gwVoiceLog&&gwVoiceLog(a,b);}catch(e){}};
+let vp=null;const claudeVoice=()=>vp||(vp=(async()=>{if(onPhone)return;try{tts=await claude.use("tts");}catch(e){}if(tts)ttsOn=true;vlog("offered",!!tts);})());
+async function micOff(){if(!dict||!dictOn)return;stopping=true;try{await dict.stop();}catch(e){}stopping=false;}
 function pickVoice(){if(!("speechSynthesis" in window))return;const all=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)),fine=all.filter(v=>!JOKE.test(v.name)),vs=fine.length?fine:all;voices=vs.filter((v,i)=>vs.findIndex(x=>x.name===v.name)===i);
  let kept="";try{kept=localStorage.getItem("gwVoice")||"";}catch(e){}
  voice=vs.find(v=>v.name===kept)||vs.find(v=>/google us english/i.test(v.name))||vs.find(v=>/(ava|samantha|allison|zoe|evan|nathan).*(premium|enhanced)/i.test(v.name))||vs.find(v=>/samantha|aria|jenny|natural/i.test(v.name))||vs.find(v=>/en-US/i.test(v.lang))||vs[0]||null;}
 if("speechSynthesis" in window){pickVoice();try{speechSynthesis.addEventListener("voiceschanged",pickVoice);}catch(e){}}
 async function getDict(){if(dictTried)return dict;dictTried=true;try{dict=await claude.use("dictation");}catch(e){dict=null;}
  if(dict){dict.onPartial(({text})=>heard(text,false));dict.onFinal(({text})=>heard(text,true));
-  dict.onState(({state})=>{dictOn=state==="listening";if(dictOn)trialArm();if(state==="idle"&&on&&!stopping){if(st==="listening"&&(buf+part).trim())return turn();if(st==="listening"||st==="speaking")listen();}});}
+  dict.onState(({state})=>{dictOn=state==="listening";if(dictOn)trialArm();if(state==="idle"&&on&&!stopping){if(st==="listening"&&(buf+part).trim())return turn();if(st==="listening"||(st==="speaking"&&!ttsOn))listen();}});}
  return dict;}
 function heard(text,fin){
  if(!on||Date.now()<quiet)return;
@@ -1713,9 +1720,10 @@ async function listen(){
  if(!dict){set("listening","Type below and press Send.");return;}
  set("listening","Go ahead. I'll answer when you pause.");
  if(dictOn)return;
- try{await dict.start();}catch(e){const c=e&&e.code||"";
+ vlog("start","asked");const slow=setTimeout(()=>{if(on&&st==="listening"&&!dictOn){vlog("micStart","no answer");dict.stop().catch(()=>{});set("paused","The mic didn't start. Try once more, or type below.");}},6000);
+ try{await dict.start().finally(()=>clearTimeout(slow));vlog("micStart","ok");}catch(e){const c=e&&e.code||"";vlog("micStart",c||"error");if(!on||st!=="listening")return;
   if(c==="not_granted"){$("gcWarn").textContent="The microphone is off for this page. You can still type.";set("listening","Type below and press Send.");}
-  else set("paused","The mic stopped. Tap me to keep talking.");}}
+  else{set("paused",ttsOn?"Or press the space bar.":"The mic stopped. Tap me to keep talking.");if(document.activeElement!==$("gcTyped")||!$("gcTyped").value)$("gcBig").focus();}}}
 function rules(){
  const role=k==="head"?"":" On this call you are "+gname()+", the "+HELP[k].n+" helper gnome, not the Head Gnome. "+HELP[k].r;
  const rec=(me.recent||[]).filter(x=>!Object.keys(HELP).some(k=>gwHid(k)&&String(x.job).indexOf(HELP[k].n+":")===0)).slice(-8).map(x=>"["+x.at+"] "+x.job+": "+x.text).join("\n\n");
@@ -1732,7 +1740,7 @@ async function turn(tin){
  clearTimeout(tmr);const t=(tin!==undefined?tin:(buf+" "+part)).trim();if(!t||!on)return;
  trialArm();buf="";part="";$("gcHeard").textContent="";log("You",t);hist.push({role:"user",content:t});
  if(!sample){log(gname(),"(Claude can't answer on this view.)");return listen();}
- set("thinking","");ctrl=new AbortController();
+ set("thinking","");if(ttsOn)micOff();ctrl=new AbortController();
  const msgs=hist.map((m,i)=>i===0?{role:"user",content:rules()+"\n\nThey say: "+m.content}:m);
  let r="";
  let sv=[];try{[r,sv]=await reply(msgs,ctrl.signal);}
@@ -1743,11 +1751,13 @@ async function turn(tin){
  if(sv.length)log("Saved",await keep(sv,gname())?sv.map(saidSave).join(" · "):"(Couldn't save that. Type it in the chat after the call.)");
  await speak(r);
  if(on&&BYE.test(t)&&BYE2.test(r)){endCall();return;}
- if(on&&st==="speaking"){quiet=Date.now()+600;listen();}}
-function speak(t){saying=t;set("speaking",dict?"Talk any time to cut in.":"");
- if(tts&&ttsOn)return Promise.race([tts.speak(t,{language:"en"}).catch(e=>{if(on&&st==="speaking"&&e&&e.code!=="not_granted"&&e.code!=="stopped")return say(t);}),new Promise(res=>{const iv=setInterval(()=>{if(st!=="speaking"||!on){clearInterval(iv);res();}},200);})]);
+ if(on&&st==="speaking"){if(!ttsOn)quiet=Date.now()+600;listen();}}
+async function speak(t){if(!tts&&!onPhone)await Promise.race([claudeVoice(),new Promise(r=>setTimeout(r,4000))]);if(!on)return;saying=t;set("speaking",!dict?"":ttsOn?"Click my picture to cut in.":"Talk any time to cut in.");
+ if(tts&&ttsOn)return Promise.race([claudeSay(t).catch(e=>{const c=e&&e.code||"error";vlog("speak",c);if(on&&st==="speaking"&&c!=="not_granted"&&c!=="stopped")return say(t);}),new Promise(res=>{const iv=setInterval(()=>{if(st!=="speaking"||!on){clearInterval(iv);res();}},200);})]);
  return say(t);}
-function say(t){
+async function claudeSay(t){await micOff();const [v,r]=GV[k]||GV.head,go=()=>(vlog("voice","Claude, "+v),tts).speak(t.slice(0,2000),{voice:v,rate:r,language:"en"});
+ for(let i=0;;i++){if(!on||st!=="speaking")return;try{await go();vlog("speak","ok");return;}catch(e){if(!e||e.code!=="busy"||i>3)throw e;await new Promise(x=>setTimeout(x,300));}}}
+function say(t){vlog("voice","old");
  if(!("speechSynthesis" in window))return Promise.resolve();
  return new Promise(res=>{const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.rate=1.03;u.onend=u.onerror=res;speechSynthesis.cancel();speechSynthesis.speak(u);
   const iv=setInterval(()=>{if(st!=="speaking"||!on){clearInterval(iv);res();}},200);});}
@@ -1766,11 +1776,11 @@ async function startCall(key){
  $("gcImg").src=HELP[k].img;$("gcName").textContent=gname();$("gwCall").classList.remove("hide");
  try{const u=new SpeechSynthesisUtterance("");speechSynthesis.speak(u);}catch(e){}
  extra="";connData().then(x=>{extra=x;}).catch(()=>{});
- if(onPhone)phoneVoice();
+ if(onPhone)phoneVoice();else claudeVoice();
  set("listening","Starting…");
  if(dict){listen();return;}
  const no=()=>{$("gcWarn").textContent="I can't hear you here: Claude didn't turn on the microphone for this page. Type below and I'll answer out loud.";set("typing","Type below and press Send.");};
- dictTried=false;getDict().then(()=>{if(!on)return;if(dict)set("paused","Ready. Tap me to talk.");else no();});}
+ dictTried=false;getDict().then(()=>{if(!on)return;if(dict)set("paused","Ready when you are.");else no();});}
 async function endCall(){if(trial){trial=false;clearTimeout(trialT);clearTimeout(trialW);if(trialArmed)setTimeout(()=>{window.gwUpgradeSay&&gwUpgradeSay("trial");window.gwPlanUI&&gwPlanUI();},300);}on=false;clearTimeout(tmr);ctrl&&ctrl.abort();hush();
  if(dict&&dictOn){stopping=true;try{await dict.stop();}catch(e){}stopping=false;}
  $("gwCall").classList.add("hide");set("idle","");}
@@ -1786,12 +1796,14 @@ window.gwCallStart=key=>{if(gwPaid()){trial=false;startCall(key);return;}
  window.gwUpgradeSay&&gwUpgradeSay("call");};
 window.gwCallBtn=function(key){const b=document.createElement("button");b.type="button";b.className="gwCallBtn";b.textContent="Call "+(key==="head"?hg():HELP[key].n);b.onclick=()=>startCall(key);return b;};
 $("gcEnd").onclick=endCall;
-$("gcBig").onclick=()=>{if(st==="paused"||(dict&&!dictOn&&on))listen();else if(st==="speaking"){hush();listen();}};
+$("gcBig").onclick=()=>{if(st==="thinking")return;if(st==="speaking"){hush();listen();}else if(st==="paused"||(dict&&!dictOn&&on))listen();};
+$("gcPill").onclick=()=>{if(st==="paused")$("gcBig").onclick();};
+addEventListener("keydown",e=>{if(!on||e.key!==" "||e.repeat||e.target===$("gcBig")||!(st==="paused"||(st==="speaking"&&ttsOn))||/^(textarea|input|button|summary)$/i.test(e.target.tagName))return;e.preventDefault();$("gcBig").onclick();});
 $("gcForm").addEventListener("submit",e=>{e.preventDefault();const v=$("gcTyped").value.trim();if(!v)return;$("gcTyped").value="";hush();ctrl&&ctrl.abort();if(st==="thinking")hist.pop();turn(v);});
 gwChatBox($("gcTyped"));
 addEventListener("keydown",e=>{if(e.key==="Escape"&&on)endCall();});
 addEventListener("pagehide",()=>{hush();try{dict&&dict.stop();}catch(e){}});
-setTimeout(()=>{getDict();},1500);
+setTimeout(()=>{getDict();claudeVoice();},1500);
 }
 </script>
 <style id="gwPlanCss">
@@ -2054,6 +2066,7 @@ el("bHolSkip").onclick=()=>{el("holBox").classList.add("hide");writeNotes();};
 gwHolUI();
 }
 </script>
+<style>#gwCall[data-s=paused] .gcPill{background:#415b44;color:#fff;cursor:pointer;padding:12px 26px;font-size:18px;border-color:#415b44}#gwCall[data-s=paused] .gcPill i{background:#fff}</style>
 <style id="gwHideCss">
 #helpers .hchip.gwhid{display:none!important}
 #hidRows .sgrow span,#hidAllRow span{display:flex;align-items:center;gap:10px}
@@ -2115,7 +2128,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-22.28 · <a href="https://www.gnomework.ai/open#v=2026-12-22.28" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-22.29 · <a href="https://www.gnomework.ai/open#v=2026-12-22.29" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}

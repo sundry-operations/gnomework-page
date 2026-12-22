@@ -12,6 +12,7 @@
       {"server": "Gmail", "tools": ["search_threads", "create_draft"]}
     ]},
     "sample": {"images": true},
+    "tts": {},
     "user": {}
   }
 }
