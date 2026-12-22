@@ -9,7 +9,7 @@ The paid parts stay locked until a Gnomework key from gnomework.ai is entered on
 1. In your sandbox, download `gnomework.html` and `gnomework.json` from https://raw.githubusercontent.com/sundry-operations/gnomework-page/main/ (or `git clone --depth 1 https://github.com/sundry-operations/gnomework-page`).
 2. Publish `gnomework.html` (NOT anything in src/) from that file, unchanged, as a NEW artifact titled `Gnomework` (it is one self-contained page; the images are inside it).
 3. Declare the capabilities in `gnomework.json` ("capabilities") on that new artifact, exactly as written.
-4. Give the person the link and tell them, in these words: "Open it and press Allow when Claude asks. Then pin it so it's always in your sidebar: on the page, click the ··· at the top and choose Pin. On your phone, open the Claude app, tap Artifacts, then Gnomework. If you don't see it pinned there, pin it there too. Once it's pinned, you're all set: you can close this chat and open Gnomework from your sidebar any time. You can also delete this setup chat. Your page and everything in it stay." (You can't pin it for them.) End the setup with that message and add nothing after it.
+4. Give the person the link, then end with exactly this message: "Open it and press Allow. To keep it handy, press ··· at the top and choose Pin. On your phone, it's in the Claude app under Artifacts. You're all set, so you can close this chat." Stop there: add nothing after it. (You can't pin it for them.)
 
 ## For Claude: how to update
 
