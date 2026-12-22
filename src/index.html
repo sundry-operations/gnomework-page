@@ -772,16 +772,18 @@ const gwTodoTask=t=>gwTodoKey(t).replace(/^[^:]{1,25}:\s*/,"");
 function gwTodoDrop(line){const re=/(^|\n)(TO-DO[ \t]*\n)([\s\S]*?)(?=\n\n[A-Z][A-Z0-9 -]+\n|$)/,m=notes.match(re);if(!m)return false;const L=m[3].split("\n"),i=L.map(gwLine).lastIndexOf(gwLine(line));if(i<0)return false;L.splice(i,1);notes=notes.replace(re,(a,p,h)=>p+h+L.join("\n"));return true;}
 /* one match only: a guess could take off the wrong thing */
 const gwListHit=(L,key,w)=>{const a=L.filter(x=>key(x)===w);if(a.length)return a[a.length-1];const h=x=>(" "+x.replace(/[^\p{L}\p{N}]+/gu," ")+" "),b=w.length>2?L.filter(x=>h(key(x)).includes(h(w))):[];return b.length===1?b[0]:null;};
+const GWALL=/^(everything|all|the whole list|all of it)$/i;
 /* saves the lines. Returns {ok, say: what really happened, undo} */
 async function gwOpsRun(ops){
+ const all0=o=>o[0]==="GROCERY OFF"&&GWALL.test(o[1]);ops=ops.filter(all0).slice(0,1).concat(ops.filter(o=>!all0(o)));/* "clear it, just eggs": the clearing comes first, in whatever order the lines came */
  const G=ops.some(o=>/^G/.test(o[0]));if(G)await gwGroFresh();
  const say=[],back=[],put=[],off=[],same=[],gAdd=[],gOff=[],gSame=[],miss=[];let L=gwGro().map(x=>Object.assign({},x));
- for(const [k,v] of ops){
+ for(const [k,v0] of ops){const v=k==="GROCERY ADD"?v0[0].toUpperCase()+v0.slice(1):v0;
   if(k==="SAVE TODO"){const t=v[0].toUpperCase()+v.slice(1);if(todoLines().some(x=>gwTodoKey(x)===gwTodoKey(t))){same.push(t);continue;}if(addTodo(t)){put.push(t);back.push(()=>gwTodoDrop(t));}}
   else if(k==="TODO OFF"){const w=todoLines().map(gwLine),hit=gwListHit(w,gwTodoKey,gwTodoKey(v))||gwListHit(w,gwTodoTask,gwTodoTask(v));if(hit&&gwTodoDrop(hit)){off.push(hit);back.push(()=>addTodo(hit));}else miss.push(v);}
   else if(k==="GROCERY ADD"){const i=L.findIndex(x=>gwGroKey(x.t)===gwGroKey(v));if(i<0){L.push({t:v});gAdd.push(v);back.push(()=>{L=L.filter(x=>x.t!==v);});}
    else if(gwLine(L[i].t).toLowerCase()===v.toLowerCase())gSame.push(L[i].t);else{const was=L[i].t;L[i].t=v;delete L[i].p;gAdd.push(v);back.push(()=>{const x=L.find(y=>y.t===v);if(x)x.t=was;});}}
-  else{const all=/^(everything|all|the whole list|all of it)$/i.test(v),hit=all?L.slice():[gwListHit(L.map(x=>x.t),gwGroKey,gwGroKey(v))].filter(Boolean).map(t=>L.find(x=>x.t===t));if(!hit.length){miss.push(v);continue;}L=L.filter(x=>!hit.includes(x));gOff.push(...hit.map(x=>x.t));back.push(()=>{L=hit.concat(L);});}}
+  else{const all=GWALL.test(v),hit=all?L.slice():[gwListHit(L.map(x=>x.t),gwGroKey,gwGroKey(v))].filter(Boolean).map(t=>L.find(x=>x.t===t));if(!hit.length){miss.push(v);continue;}L=L.filter(x=>!hit.includes(x));gOff.push(...hit.map(x=>x.t));back.push(()=>{L=hit.concat(L);});}}
  if(put.length)say.push("\u2713 Added to your to-dos: "+put.join(", "));if(off.length)say.push("\u2713 Taken off your to-dos: "+off.join(", "));
  if(gAdd.length)say.push("\u2713 Added to your grocery list: "+gAdd.join(", "));if(gOff.length)say.push("\u2713 Taken off your grocery list: "+gOff.join(", "));
  if(same.length)say.push("Already on your to-dos: "+same.join(", "));if(gSame.length)say.push("Already on your grocery list: "+gSame.join(", "));if(miss.length)say.push("Not on your list: "+miss.join(", "));
@@ -1443,7 +1445,7 @@ el("askForm").onsubmit=async ev=>{
   const op=gwOps(t);t=op.t;const cg=gwChg(t);if(cg.app)t=cg.t||"OK. Here is the change.";const nd=gwNeed(t);t=nd.t||(nd.app?"I need your "+nd.app+" for that.":"OK.");if(notes&&!op.ops.length&&gwClaims(v,t,cg.app))op.ops=await gwOpsAgain(v,t);const sv=notes&&op.ops.length?await gwOpsRun(op.ops):null;const kp=!!notes&&gwKeepOk(v,t,cg.app)&&(!sv||gwOffers(t));if(!kp&&gwOffers(t))t=gwNoOffer(t)||t;
   b.textContent=t;b.classList.remove("think");if(sv)gwOpsShow(b,sv);history.push({role:"user",content:v+(att?" [attached "+att.name+"]":"")},{role:"assistant",content:t+(sv?gwOpsNote(sv):"")});
   const si=t.search(/^SCHOOL DATES/m);
-  if(kp)gwSaveBtn(b,tk,gwHist((r,c)=>(r==="user"?"PERSON: ":"GNOME: ")+c,"\n\n"),!!att);
+  if(kp)gwSaveBtn(b,tk,history.slice(-12).map(m=>(m.role==="user"?"PERSON: ":"GNOME: ")+m.content).join("\n\n"),!!att);
   if(nd.app&&!cg.app)gwAppCard(b,tk,nd.app,v);
   if(cg.app){const mine=history.filter(m=>m.role==="user").map(m=>m.content).join("\n")+"\n"+notes;await gwChange(tk,cg.app,cg.what,history.slice(-12).map(m=>(m.role==="user"?"PERSON: ":"GNOME: ")+m.content).join("\n\n"),mine);}
   if(si>=0){const blk=t.slice(si).trim();const ab=document.createElement("button");ab.type="button";ab.className="alt";ab.style.marginTop="10px";ab.textContent="Add to my notes";ab.onclick=async()=>{notes=notes.replace(/\n*SCHOOL DATES[\s\S]*?(?=\n\n[A-Z][A-Z0-9 -]+\n|$)/,"").trimEnd()+"\n\n"+blk;await persist();ab.textContent="Added";ab.disabled=true;};b.appendChild(document.createElement("br"));b.appendChild(ab);}
