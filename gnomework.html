@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-21.13">
+<meta name="gnomework-version" content="2026-12-22.1">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. Any gnome can also be called for a hands-free voice chat. Also known as a family planner or household assistant.">
@@ -1389,7 +1389,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-21.13 · <a href="https://claude.ai/new?q=Update%20my%20Gnomework%20page%20to%20the%20newest%20version.%20Follow%20the%20update%20steps%20in%20https%3A//github.com/sundry-operations/gnomework-page" target="_blank" rel="noopener">Get the newest version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-22.1 · <a href="https://claude.ai/new?q=Update%20my%20Gnomework%20page%20to%20the%20newest%20version.%20Follow%20the%20update%20steps%20in%20https%3A//github.com/sundry-operations/gnomework-page" target="_blank" rel="noopener">Get the newest version</a></p>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
 #gwPin p{margin:0;flex:1;min-width:200px;font-size:15px}
@@ -1400,7 +1400,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
 {
 /* One-time "pin me" note. The page can't see pinning, so the person presses Done. Saved as me.pinned (household) + localStorage. */
 const box=document.createElement("div");box.id="gwPin";
-const p=document.createElement("p");p.textContent="Keep me handy: click the \u00b7\u00b7\u00b7 at the top of this page and choose Pin. Then I'm always in your Claude sidebar.";
+const p=document.createElement("p");p.textContent="Keep me handy: click the \u00b7\u00b7\u00b7 at the top of this page and choose Pin. Then I'm always in your Claude sidebar. On your phone, open the Claude app, tap Artifacts, then Gnomework. If you don't see it pinned there, pin it there too.";
 const b=document.createElement("button");b.textContent="Done, I pinned it";
 box.append(p,b);
 const ls=()=>{try{return localStorage.getItem("gw-pinned")==="1";}catch(e){return false;}};
