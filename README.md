@@ -14,9 +14,9 @@ The paid parts stay locked until a Gnomework key from gnomework.ai is entered on
 ## For Claude: how to update
 
 1. Download `gnomework.html`, `gnomework.json` and `version.json` as above.
-2. Find the person's own artifact titled `Gnomework` (list their artifacts; use the one they own, not one shared with them). Its page has `<meta name="gnomework-version" content="...">`. If that already equals `version` in version.json, tell them they are up to date and stop.
+2. Find the person's own artifact titled `Gnomework` (list their artifacts; use the one they own, not one shared with them). Its page has `<meta name="gnomework-version" content="...">`. If that already equals `version` in version.json, tell them, in these words: "You have the newest version. Open Artifacts, then Gnomework." Then stop.
 3. Otherwise republish `gnomework.html`, unchanged, to that SAME artifact (same slug, with its current version as base_version). Never make a new artifact and never delete one: the person's saved household data lives with that artifact and stays.
 4. Declare the capabilities in `gnomework.json` on it again, exactly as written.
-5. Tell them it is updated and to reload the page.
+5. End with this message, in these words, and nothing technical: "Done. You have the newest version, and everything you saved is still there. On your phone, go back to the Claude app if you aren't in it, tap Artifacts, then Gnomework. You can close this window. On a computer, close this chat and go back to your Gnomework page."
 
 `src/` holds the same page as separate files, for development only. Never publish from `src/`.
