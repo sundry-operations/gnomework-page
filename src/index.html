@@ -2062,6 +2062,14 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
+<script id="gwTellUsJs">
+/* "Something's wrong? Tell us": opens a short form on gnomework.ai. The link carries this page's version and nothing else. */
+{const p=document.createElement("p"),a=document.createElement("a"),m=document.querySelector('meta[name="gnomework-version"]');
+p.id="gwTellUs";p.style.cssText="text-align:center;margin:22px 0 0";a.textContent="Something\u2019s wrong? Tell us";a.target="_blank";a.rel="noopener";
+a.href="https://www.gnomework.ai/report"+(m?"#v="+m.content:"");
+a.style.cssText="display:inline-block;background:#fff;color:var(--green);border:2px solid var(--green);border-radius:999px;padding:10px 18px;font:600 15px system-ui,sans-serif;text-decoration:none";
+p.append(a);document.querySelector("main.wrap").append(p);}
+</script>
 <style id="gwThinkCss">.row img.gwThinking{border-color:#e0b341}</style>
 <script id="gwThinkJs">
 (function(){try{
