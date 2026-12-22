@@ -925,15 +925,15 @@ function startTask2(T){
 function buildHelpers(){
  const bar=el("bar"),kit=[el("bDinner"),el("bGrocery")];
  const hp=mk("div","helpers"),tk=mk("div","tasks");hp.id="helpers";const clearTk=()=>{el("kitHold").append(...kit);tk.replaceChildren();};
- Object.keys(HELP).forEach(k=>{const c=document.createElement("button");c.type="button";c.className="alt hchip";c.dataset.h=k;const i=document.createElement("img");i.src=HELP[k].img;i.alt="";i.onerror=function(){i.style.display="none"};const hn=mk("span","hn");hn.append(document.createTextNode(HELP[k].n));c.append(i,hn);c.title=HELP[k].n+(isSet(k)?"":" (set up needed)");if(!isSet(k)){c.classList.add("need");c.append(mk("span","su","Set up"));}else if(window.gwCallPill&&window.gwCanCall&&gwCanCall(k))c.append(gwCallPill(k));
-  c.onclick=(ev)=>{if(ev&&ev.target&&ev.target.closest&&ev.target.closest(".clp")&&window.gwCallStart){gwCallStart(k);return;}const on=c.classList.contains("on");hp.querySelectorAll(".hchip").forEach(x=>x.classList.remove("on"));clearTk();if(on)return;c.classList.add("on");showTasks(k,false);if(isSet(k)&&!(window.gwLocked&&gwLocked(k)))gwTalk(k);};
+ Object.keys(HELP).forEach(k=>{const c=document.createElement("button");c.type="button";c.className="alt hchip";c.dataset.h=k;const i=document.createElement("img");i.src=HELP[k].img;i.alt="";i.onerror=function(){i.style.display="none"};const hn=mk("span","hn");hn.append(document.createTextNode(HELP[k].n));c.append(i,hn);c.title=HELP[k].n+(isSet(k)?"":" (set up needed)");if(!isSet(k)){c.classList.add("need");c.append(mk("span","su","Set up"));}
+  c.onclick=()=>{const on=c.classList.contains("on");hp.querySelectorAll(".hchip").forEach(x=>x.classList.remove("on"));clearTk();if(on)return;c.classList.add("on");showTasks(k,false);if(isSet(k)&&!(window.gwLocked&&gwLocked(k)))gwTalk(k);};
   hp.append(c);});
  bar.append(hp,tk);
  showTasks=function(k,skip){clearTk();if(window.gwLocked&&gwLocked(k)){tk.append(gwLockBox(k));return;}if(!isSet(k)&&!skip){const sb=document.createElement("button");sb.type="button";sb.textContent=(typeof hasPI==="function"&&hasPI(k))?"Check my list":"First-time setup";sb.onclick=()=>startTask(setupTask(k));const kb=document.createElement("button");kb.type="button";kb.className="alt";kb.textContent="Skip for now";kb.onclick=()=>showTasks(k,true);tk.append(sb,kb);return;}
   if(isSet(k)&&!hasPI(k)){const nb=document.createElement("button");nb.type="button";nb.className="alt gwAddMore";nb.textContent="Give "+(k==="head"?hg():HELP[k].n)+" more context";nb.onclick=()=>startTask(Object.assign(setupTask0(k),{more:true}));tk.append(nb);}
   if(isSet(k)&&hasPI(k)){const nb=document.createElement("button");nb.type="button";nb.textContent="Check what Claude brought in";nb.onclick=()=>startTask(gwImpNext(setupTask0(k)));tk.append(nb);}
   if(k==="kitchen")tk.append(...kit);TASKS.filter(T=>T.h===k&&!T.hide).forEach(T=>{const b=document.createElement("button");b.type="button";b.className="alt";b.textContent=T.label;b.onclick=()=>startTask(T);tk.append(b);});};
- refreshChips=function(k){hp.querySelectorAll(".hchip").forEach(c=>{const su=c.querySelector(".su");if(isSet(c.dataset.h)){if(su)su.remove();c.classList.remove("need");if(!c.querySelector(".clp")&&window.gwCallPill&&window.gwCanCall&&gwCanCall(c.dataset.h))c.append(gwCallPill(c.dataset.h));}});if(k&&hp.querySelector('.hchip.on[data-h="'+k+'"]'))showTasks(k,true);};
+ refreshChips=function(k){hp.querySelectorAll(".hchip").forEach(c=>{const su=c.querySelector(".su");if(isSet(c.dataset.h)){if(su)su.remove();c.classList.remove("need");}});if(window.gwCallUI)gwCallUI();if(k&&hp.querySelector('.hchip.on[data-h="'+k+'"]'))showTasks(k,true);};
 }
 var showTasks,refreshChips;
 function parseBrief(t){try{const m=t.match(/\{[\s\S]*\}/);if(!m)return null;const o=JSON.parse(m[0]);if(!o||!Array.isArray(o.blocks)||o.blocks.length<2||typeof o.greeting!=="string")return null;return o;}catch(e){return null;}}
@@ -1227,7 +1227,7 @@ el("bWeek").onclick=()=>{if(busy)return;add("me","Plan my week");add("hg","Anyth
 el("bDinner").onclick=()=>{if(needSetup("kitchen",()=>el("bDinner").onclick()))return;add("me","Kitchen: dinner plan");run("Kitchen: dinner plan","Kitchen dinner plan. Plan this week from the household notes."+dinnerCtx()+" Greeting: Kitchen here, "+(me.name||"there")+".","kdinner");};
 el("bGrocery").onclick=()=>{if(busy)return;if(needSetup("kitchen",()=>el("bGrocery").onclick()))return;add("me","Kitchen: grocery list");const d=lastDinner();if(!d){add("hg","Kitchen needs a dinner plan first. Press Dinner plan, then ask for the list.");return;}run("Kitchen: grocery list","Kitchen grocery list. The confirmed dinner plan is: "+d.slice(21)+". Greeting: Kitchen here, "+(me.name||"there")+".","kgrocery");};
 buildHelpers();
-el("bar").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.classList.contains("hchip")){pendingTask=null;pendingWeek=false;pendingTodo=false;}},true);
+el("bar").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.classList.contains("hchip")&&b.id!=="gwCallOne"){pendingTask=null;pendingWeek=false;pendingTodo=false;}},true);
 el("bEvening").onclick=()=>{if(busy)return;add("me","Evening brief");run("Evening brief","Evening brief: a short wrap-up of today and a quick look at tomorrow, shorter than a morning brief. It is read after dinner, so never mention tonight's dinner or who cooks tonight. Exactly two blocks. Only real, specific things: never write that something is missing or empty (no lines like No birthdays tomorrow). Leave out routine jobs that happen the same way every day, such as pet feeding, dog walks or school drop-off. Each event appears once. Write times in 12-hour form, like 1 to 9 PM. Never hedge with if or whether: if something does not say which child, put that question in the note instead. Block 1, today: in one short sentence the main things that were on today from the calendar; then TO-DO items (to-dos and reminders) dated today or overdue that are not marked done, as Still open: and one short phrase each. Never say something got done unless the notes or the person say so. Block 2, tomorrow: who is where (work with hours, school, away), the first calendar item with its time, TO-DO items (to-dos and reminders) dated tomorrow, a birthday or SCHOOL DATES item tomorrow only if there is one, and dinner tomorrow: tomorrow's line from the DINNER PLAN if there is one, else who cooks tomorrow if the notes or chore turns say, like Daniel cooks tomorrow. Skip anything that is not for today or tomorrow."+choreBlock()+dinnerBlock()+medRule().replace("that day","tomorrow")+" The note is the one thing to get ready tonight for tomorrow, or null if nothing. Greeting: Good evening, "+(me.name||"there")+"! Here is your day wrapped up.","evening");};
 el("bRename").onclick=async()=>{const v=el("fRename").value.trim().slice(0,30);if(!v)return;me.hg=v;if(/^Head Gnome:.*$/m.test(notes))notes=notes.replace(/^Head Gnome:.*$/m,"Head Gnome: "+v);await persist();gwTalk("head");el("fRename").value="";add("hg","Done. I'm "+v+" now.");};
 el("bEdit").onclick=()=>{gwEditBase=notes;el("notesText").value=notes;el("notesBox").classList.remove("hide");el("notesBox").scrollIntoView({block:"nearest"});};
@@ -1246,7 +1246,6 @@ try{CONN.cal=localStorage.getItem(lk("gw-cc-cal")||"x")==="1";CONN.mail=localSto
 (function(){var m=new Date().getMonth();var season=m>=2&&m<=4?"spring":m>=5&&m<=7?"summer":m>=8&&m<=10?"autumn":"winter";var img=document.getElementById("sceneImg");img.src="assets/scene-"+season+".jpg";img.onerror=function(){document.getElementById("scene").style.display="none"};var box=document.getElementById("scene"),h=document.getElementById("sceneHint");document.getElementById("sceneBtn").onclick=function(){var b=box.classList.toggle("big");h.textContent=b?"Show less":"Show the whole garden"}})();
 </script>
 <style id="gwCallCss">
-#helpers .hchip .clp{background:var(--green);color:#fff;border-radius:50%;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff}#helpers .hchip .clp:hover{background:#2f4231}#helpers .hchip .clp svg{width:18px;height:18px}
 #gwCall{position:fixed;inset:0;z-index:50;background:var(--cream);overflow:auto;display:flex;flex-direction:column;align-items:center;padding:0 16px 32px;text-align:center;font-family:system-ui,sans-serif;color:var(--ink)}
 #gwCall.hide{display:none}#gwCall>*{flex-shrink:0}#gwCall .gcHead{flex:none;width:calc(100% + 32px);height:clamp(130px,24vw,280px);background:#f4ecd6 url(assets/call-header.webp) center/cover;border-radius:0 0 28px 28px;margin:0 -16px}#gwCall .gcBig{margin-top:-60px!important;box-shadow:0 0 0 4px #fff}
 #gwCall .gcBig{width:190px;height:190px;border-radius:50%;border:7px solid var(--line);background:var(--card);overflow:hidden;margin:8px auto 12px;padding:0;display:block;transition:border-color .3s,box-shadow .3s;cursor:default}
@@ -1368,7 +1367,7 @@ window.gwCanCall=key=>gwPaid()||(key==="head"&&gwTrialLeft());
 async function trialOver(){if(!on||!trial)return;clearTimeout(tmr);ctrl&&ctrl.abort();hush();await speak("That's the end of your free trial call. Upgrade to guided setup to call me any time. Bye for now!");if(on)endCall();}
 window.gwCallStart=key=>{if(gwPaid()){trial=false;startCall(key);return;}
  if(key==="head"&&gwTrialLeft()){trial=true;trialArmed=false;startCall(key);if(!$("gcWarn").textContent)$("gcWarn").textContent="Your free trial call: 5 minutes with "+hg()+". The clock starts when you start talking.";return;}
- window.gwUpgradeSay&&gwUpgradeSay("call");};window.gwCallPill=function(key){const p=document.createElement("span");p.className="clp";p.title="Call "+(key==="head"?hg():HELP[key].n);p.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';p.setAttribute("role","button");p.setAttribute("aria-label",p.title);return p;};
+ window.gwUpgradeSay&&gwUpgradeSay("call");};
 window.gwCallBtn=function(key){const b=document.createElement("button");b.type="button";b.className="gwCallBtn";b.textContent="Call "+(key==="head"?hg():HELP[key].n);b.onclick=()=>startCall(key);return b;};
 $("gcEnd").onclick=endCall;
 $("gcBig").onclick=()=>{if(st==="paused"||(dict&&!dictOn&&on))listen();else if(st==="speaking"){hush();listen();}};
@@ -1411,7 +1410,6 @@ window.gwPlanUI=function(){let paid=false;try{paid=gwPaid();}catch(e){}const bar
  document.querySelectorAll("#helpers .hchip").forEach(c=>{const k=c.dataset.h,lk=gwLocked(k),b=c.querySelector(".lk");c.classList.toggle("locked",lk);
   if(lk){const su=c.querySelector(".su");if(su)su.remove();c.classList.remove("need");if(!b)c.append(mk("span","lk","Upgrade"));c.title=nm(k)+" (comes with guided setup)";}
   else{if(b){b.remove();if(!isSet(k)&&!c.querySelector(".su")){c.classList.add("need");c.append(mk("span","su","Set up"));}c.title=nm(k);}}
-  const p=c.querySelector(".clp"),can=isSet(k)&&window.gwCanCall&&gwCanCall(k);if(can&&!p&&window.gwCallPill)c.append(gwCallPill(k));if(!can&&p)p.remove();
   if(c.classList.contains("on")&&lk&&!document.querySelector(".gwLockBox")&&typeof showTasks==="function")showTasks(k,false);});};
 gwPlanUI();setInterval(gwPlanUI,1500);
 }
@@ -1537,6 +1535,53 @@ document.addEventListener("submit",ev=>{if(ev.target!==af)return;const v=(el("as
 })();
 </script>
 
+<style id="gwPickCss">
+@media(max-width:620px){#helpers.helpers{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:14px 0!important;justify-items:center;align-items:start}
+#helpers .hchip{min-width:0!important;width:max-content;max-width:90px;padding:2px 0 4px!important;font-size:13px!important}}
+#helpers .hn,#gwPick .hn{max-width:100%;overflow-wrap:anywhere;text-align:center}
+#gwCallOne{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:8px 26px;border-radius:999px;font:700 16px system-ui,sans-serif;margin:4px 0 2px}
+#gwCallOne.hide{display:none}#gwCallOne svg{width:20px;height:20px;flex:none}#gwCallOne span{overflow-wrap:anywhere}
+#gwPick{box-sizing:border-box;position:absolute;inset:auto;margin:0;scroll-margin:12px;width:400px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;padding:16px 18px 20px;border:2px solid var(--line);border-radius:22px;background:var(--cream);color:var(--ink);box-shadow:0 10px 30px rgba(47,58,47,.25);font-family:system-ui,sans-serif}
+#gwPick::backdrop{background:transparent}
+#gwPick .pkH{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+#gwPick h2{font:700 22px Georgia,serif;color:var(--green);margin:0}
+#gwPick .pkX{flex:none;width:44px;height:44px;padding:0;border-radius:50%;background:#fff;color:var(--green);border:2px solid var(--line);font-size:18px;line-height:1}
+#gwPick .pkG{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 0;justify-items:center;align-items:start}
+#gwPick .pkG button{display:flex;flex-direction:column;align-items:center;gap:6px;width:max-content;max-width:90px;margin:0;padding:2px 0 4px;background:transparent;border:0;box-shadow:none;color:var(--green);font:600 13px system-ui,sans-serif}
+#gwPick .pkG img{width:60px;height:60px;box-sizing:border-box;border-radius:50%;object-fit:cover;border:4px solid #8eae92;box-shadow:0 0 0 2px #fff}
+#gwPick .pkG button:hover img,#gwPick .pkG button:focus-visible img{border-color:var(--green)}
+#gwPick .pkN{margin:16px 0 0;text-align:center;font-size:14px;color:#5d6656}#gwPick .pkN:empty{display:none}
+@media(max-width:620px){#gwCallOne{width:100%}
+#gwPick{position:fixed;inset:auto 0 0 0;width:100%;max-width:none;max-height:85dvh;border:0;border-radius:26px 26px 0 0;padding:20px 18px calc(28px + env(safe-area-inset-bottom))}
+#gwPick::backdrop{background:rgba(47,58,47,.45)}}
+@media(max-width:620px) and (prefers-reduced-motion:no-preference){#gwPick[open]{animation:pkUp .2s ease-out}}
+@keyframes pkUp{from{transform:translateY(100%)}to{transform:none}}
+</style>
+<script id="gwPickJs">
+{
+const nm=k=>k==="head"?hg():HELP[k].n,keys=Object.keys(HELP);
+const canCall=()=>keys.filter(k=>isSet(k)&&!gwHid(k)&&window.gwCanCall&&gwCanCall(k));
+const join=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+const btn=mk("button"),lbl=mk("span");btn.type="button";btn.id="gwCallOne";btn.className="hide";
+btn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';btn.append(lbl);
+document.querySelector("#helpers+.tasks").after(btn);
+const dlg=mk("dialog"),hd=mk("div","pkH"),h=mk("h2",null,"Who do you want to call?"),x=mk("button","pkX","\u2715"),g=mk("div","pkG"),note=mk("p","pkN");
+dlg.id="gwPick";h.id="gwPickT";dlg.setAttribute("aria-labelledby","gwPickT");x.type="button";x.setAttribute("aria-label","Close");hd.append(h,x);dlg.append(hd,g,note);document.body.append(dlg);
+x.onclick=()=>dlg.close();
+dlg.addEventListener("click",e=>{if(e.target!==dlg)return;const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();});
+/* on a computer the menu hangs under the button and the page scrolls to show all of it when needed */
+const place=()=>{dlg.style.left=dlg.style.top="";if(!dlg.open||innerWidth<=620)return;const b=btn.getBoundingClientRect();
+ dlg.style.top=b.bottom+scrollY+8+"px";dlg.style.left=Math.max(12,Math.min(b.left,innerWidth-12-dlg.offsetWidth))+scrollX+"px";dlg.scrollIntoView({block:"nearest"});};
+addEventListener("resize",place);
+btn.onclick=()=>{const can=canCall();if(!can.length)return gwCallUI();if(can.length===1){gwCallStart(can[0]);return;}
+ g.replaceChildren(...can.map(k=>{const b=mk("button"),i=mk("img");b.type="button";b.dataset.h=k;i.src=HELP[k].img;i.alt="";b.append(i,mk("span","hn",nm(k)));b.setAttribute("aria-label","Call "+nm(k));b.onclick=()=>{dlg.close();gwCallStart(k);};return b;}));
+ const wait=keys.filter(k=>!isSet(k)&&!gwHid(k)&&!(window.gwLocked&&gwLocked(k)));note.textContent=wait.length?join(wait.map(nm))+" can take calls once set up.":"";
+ dlg.showModal();place();};
+window.gwCallUI=()=>{const can=canCall();btn.classList.toggle("hide",!can.length);if(!can.length)return;
+ const t=can.length>1?"Call a gnome":"Call "+nm(can[0])+(gwPaid()?"":" (free)");if(lbl.textContent!==t)lbl.textContent=t;};
+gwCallUI();setInterval(gwCallUI,1500);
+}
+</script>
 <style id="gwHideCss">
 #helpers .hchip.gwhid{display:none!important}
 #hidRows .sgrow span,#hidAllRow span{display:flex;align-items:center;gap:10px}
@@ -1559,6 +1604,7 @@ window.gwHideUI=()=>{
  if(gwPaid()){const back=keys.filter(k=>me.hidden&&me.hidden[k]==="all");if(back.length){gwSetHid(back,null);return;}}
  keys.forEach(k=>{const h=gwHid(k),{r,b}=R[k];r.classList.toggle("off",h);if(b.textContent!==(h?"Show":"Hide")){b.textContent=h?"Show":"Hide";}b.setAttribute("aria-label",(h?"Show ":"Hide ")+HELP[k].n);
   const c=document.querySelector('#helpers .hchip[data-h="'+k+'"]');if(!c)return;c.classList.toggle("gwhid",h);if(h&&c.classList.contains("on"))c.click();});
+ if(window.gwCallUI)gwCallUI();
  el("hidAllRow").classList.toggle("hide",!keys.some(locked));const t=keys.every(gwHid)?"Show all":"Hide all";if(el("bHidAll").textContent!==t)el("bHidAll").textContent=t;};
 gwHideUI();setInterval(gwHideUI,1500);
 }
