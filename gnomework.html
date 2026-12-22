@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-22.18">
+<meta name="gnomework-version" content="2026-12-22.19">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. Any gnome can also be called for a hands-free voice chat. Also known as a family planner or household assistant.">
@@ -54,6 +54,10 @@ body{margin:0;background:#efe6d2;color:var(--ink);font:16px/1.5 system-ui,-apple
 .bub{max-width:82%;padding:11px 15px;border-radius:18px;background:#fff;border:2px solid var(--line);font:17px/1.45 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}
 .me .bub{background:#dbe5dc;border-color:#bed0c0;font-family:system-ui,sans-serif;font-size:16px}
 .gwSent{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;white-space:normal}.row .gwSent img{width:auto;height:auto;max-width:min(220px,100%);max-height:180px;border-radius:10px;border:1px solid #bed0c0;background:#fff;display:block}.gwSent .gwDoc{background:#fff;border:1px solid #bed0c0;border-radius:10px;padding:5px 10px;font-size:14px;overflow-wrap:anywhere}
+#attList{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 12px;padding:8px 8px 0 0}#attList.hide{display:none}
+#attList .attOne{position:relative;display:flex;align-items:center;min-height:64px;max-width:min(260px,100%);background:#fff;border:2px solid #bed0c0;border-radius:12px;font:14px/1.35 system-ui,sans-serif}
+#attList img{display:block;height:76px;width:auto;max-width:150px;object-fit:cover;border-radius:10px}#attList .attNm{padding:8px 30px 8px 12px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#attList button{position:absolute;top:-10px;right:-10px;width:30px;height:30px;padding:0;border:2px solid #fff;font:700 18px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center}#attList button::after{content:"";position:absolute;inset:-9px}
 .bub.think{color:var(--soft);font-style:italic}
 .bub.brief{background:var(--sticky);border-color:#e6c84f}
 .form{display:grid;gap:10px;margin-top:6px}
@@ -112,6 +116,7 @@ summary{cursor:pointer;font-weight:600}
    
    <p class="note">Please don't type passwords, payment details, or children's surnames, schools or birthdates. What you type here is sent to Claude to answer you.</p>
   </div>
+  <div id="attList" class="hide" role="group" aria-label="Attached, not sent yet"></div>
   <form class="ask hide" id="askForm"><button type="button" class="alt" id="attBtn" aria-label="Attach a photo, PDF or text file" title="Attach a photo, PDF or text file" style="padding:10px 16px;font-size:22px;line-height:1">+</button><input type="file" id="attFile" class="hide"><textarea id="askInput" rows="1" enterkeyhint="send" autocomplete="off" aria-label="Your message"></textarea><button id="askBtn" type="submit">Send</button></form><div id="attNote" class="hide" style="font:14px system-ui,sans-serif;color:#4a5a4a;margin:6px 0 0"></div>
   <div id="toolsBox" class="form hide">
    <div id="toolGroups"></div>
@@ -261,15 +266,26 @@ function gwWith(att,T){
  if(off.length)text+="\n\nSENT EARLIER, but not here any more: "+off.map(who).join("; ")+". Keep to what the chat already says about it. Only if you need something from it that the chat does not say, ask the person to add that file again.";
  return {imgs:imgs.length?imgs:null,text:text+"\nDetails already given from a file the person sent stand: never take them back because of how the file reaches you, and never say you only see a file name. Correct one only when the file or the person shows it was wrong."};
 }
+/* a small copy of a picture, or null when the browser cannot draw it */
+async function gwThumb(p,px){let bm=null;try{bm=await createImageBitmap(p);const k=Math.min(1,px/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);const im=document.createElement("img");im.alt=p.name||"The picture you sent";im.title=im.alt;im.src=c.toDataURL("image/jpeg",0.85);await im.decode();return im;}catch(e){return null;}finally{if(bm&&bm.close)bm.close();}}
 /* a small preview in the sent message: pictures as pictures, other files by name */
 async function gwShowSent(b,att){if(!b||!att)return;const w=document.createElement("div"),pics=attImgs(att)||[],names=((att._p&&att._p.names)||[]).slice();w.className="gwSent";
  const chip=n=>{const c=document.createElement("span");c.className="gwDoc";c.textContent=n;return c;};
  const put=pics.map(p=>{const h=chip(p.name||"Picture"),i=names.indexOf(p.name);if(i>=0)names.splice(i,1);w.append(h);return [h,p];});
  names.forEach(n=>w.append(chip(n)));if(!w.childNodes.length)return;b.prepend(w);
- for(const [h,p] of put){let bm=null;try{bm=await createImageBitmap(p);const k=Math.min(1,440/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);const im=document.createElement("img");im.alt=p.name||"The picture you sent";im.title=im.alt;im.src=c.toDataURL("image/jpeg",0.85);await im.decode();h.replaceWith(im);}catch(e){/* the name stays */}finally{if(bm&&bm.close)bm.close();}}
+ for(const [h,p] of put){const im=await gwThumb(p,440);if(im)h.replaceWith(im);}
  try{keepInView(b.parentNode);}catch(e){}}
 function attShow(t){const n=el("attNote");if(!t){n.classList.add("hide");n.textContent="";return;}n.textContent=t;n.classList.remove("hide");}
-function attClear(){attach=null;try{el("attFile").value="";}catch(e){}attShow("");}
+function attClear(){attach=null;try{el("attFile").value="";}catch(e){}attShow("");attDraw();}
+/* what is attached and not sent yet. One item = {name, size, img: the picture, or text: what the file says} */
+function attItems(){return (attach&&attach._p&&attach._p.items)||[];}
+function attMake(items){if(!items.length)return null;const one=items.length===1,names=items.map(i=>i.name),imgs=items.filter(i=>i.img).map(i=>i.img);
+ return {name:one?"a file called "+names[0]:names.length+" files ("+names.slice(0,4).join(", ")+(names.length>4?", \u2026":"")+")",imgs,img:imgs[0]||null,text:items.filter(i=>!i.img).map(i=>one?i.text:"--- "+i.name+" ---\n"+i.text).join("\n\n").slice(0,30000),_p:{items:items.slice(),names}};}
+function attSay(bad){const L=attItems();attShow(L.length?"Attached: "+(L.length===1?L[0].name:L.length+" files")+"."+(bad&&bad.length?" Skipped: "+bad.join(", ")+".":"")+" Press + to add more, or type what you want and press Send.":"");}
+function attOff(it){const L=attItems(),i=L.indexOf(it);if(i<0)return;attach=attMake(L.filter(x=>x!==it));attDraw();attSay();const bs=el("attList").querySelectorAll("button");(bs[Math.min(i,bs.length-1)]||el("attBtn")).focus();}
+function attDraw(){const L=attItems(),w=el("attList");w.classList.toggle("hide",!L.length);w.replaceChildren(...L.map(it=>{if(it.box)return it.box;
+ const d=it.box=mk("div","attOne"),n=mk("span","attNm",it.name),x=mk("button",null,"\u00d7");x.type="button";x.title="Remove";x.setAttribute("aria-label","Remove "+it.name);x.onclick=()=>attOff(it);d.append(n,x);
+ if(it.img)gwThumb(it.img,300).then(im=>{if(im)n.replaceWith(im);});return d;}));}
 async function pdfText(file){
  if(!window.pdfjsLib){await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js";sc.onload=ok;sc.onerror=()=>no(new Error("pdfjs"));document.head.appendChild(sc);});
   try{const w=await(await fetch("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js")).text();pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([w],{type:"text/javascript"}));}catch(e){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";}}
@@ -294,26 +310,25 @@ function fileLine(nm,t){t=String(t||"");
 }
 el("attFile").multiple=true;
 el("attFile").onchange=async()=>{
- const prev=(attach&&attach._p)||{imgs:[],texts:[],names:[]};const fs=Array.from(el("attFile").files||[]).filter(f=>prev.names.indexOf(f.name)<0).slice(0,12-prev.names.length);try{el("attFile").value="";}catch(e){}if(!fs.length){if(prev.names.length)attShow("Already attached: "+prev.names.length+" file"+(prev.names.length>1?"s":"")+". Press + to add more, or type and press Send.");return;}
+ const same=f=>attItems().some(i=>i.name===f.name&&i.size===f.size),fs=Array.from(el("attFile").files||[]).filter(f=>!same(f)).slice(0,Math.max(0,12-attItems().length));try{el("attFile").value="";}catch(e){}if(!fs.length){attSay();return;}
  try{
-  let imgOK=null;const imgs=[],texts=[],names=[],bad=[];
+  let imgOK=null;const got=[],bad=[];
   for(const f of fs){
    if(f.size>15*1024*1024){bad.push(f.name+" (too big)");continue;}
-   if(/^image\//.test(f.type)){if(imgOK===null){imgOK=false;try{const lm=sample&&(await sample.limits()).images;imgOK=!!lm;if(lm&&lm.maxCount)gwPicMax=Math.min(8,lm.maxCount)}catch(e){}}if(!imgOK){bad.push(f.name+" (this view can't send photos)");continue;}imgs.push(f);names.push(f.name);continue;}
+   if(/^image\//.test(f.type)){if(imgOK===null){imgOK=false;try{const lm=sample&&(await sample.limits()).images;imgOK=!!lm;if(lm&&lm.maxCount)gwPicMax=Math.min(8,lm.maxCount)}catch(e){}}if(!imgOK){bad.push(f.name+" (this view can't send photos)");continue;}got.push({name:f.name,size:f.size,img:f});continue;}
    attShow("Reading "+f.name+"…");let t="";
    try{if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name))t=await pdfText(f);
    else if(/zip/i.test(f.type)||/\.(zip|paprikarecipes)$/i.test(f.name))t=await zipText(f);
    else if(/^text\//.test(f.type)||/json|xml|html/i.test(f.type)||/\.(txt|md|csv|json|html?|xml|paprikarecipe)$/i.test(f.name)){t=await f.text();if(/\.paprikarecipe$/i.test(f.name)&&window.DecompressionStream)t=await new Response(f.stream().pipeThrough(new DecompressionStream("gzip"))).text();t=fileLine(f.name,t);}
    else{bad.push(f.name+" (I can read photos, screenshots, PDFs, text, CSV, JSON, web pages and zip exports)");continue;}}catch(e){bad.push(f.name+" (couldn't open it; try a screenshot)");continue;}
    t=t.trim();if(t.length<3){bad.push(f.name+" (no text I can read; try a screenshot)");continue;}
-   texts.push("--- "+f.name+" ---\n"+t);names.push(f.name);
+   got.push({name:f.name,size:f.size,text:t});
   }
-  imgs.unshift(...prev.imgs);texts.unshift(...prev.texts);names.unshift(...prev.names);
-  if(imgs.length>gwPicMax){bad.push((imgs.length-gwPicMax)+" photos ("+gwPicMax+" at a time)");imgs.length=gwPicMax;}
-  if(!imgs.length&&!texts.length){attShow("I couldn't read "+(bad.join(", ")||"that file")+".");return;}
-  const one=names.length===1;const tx=texts.map(x=>one?x.replace(/^--- [^\n]* ---\n/,""):x);
-  attach={name:one?"a file called "+names[0]:names.length+" files ("+names.slice(0,4).join(", ")+(names.length>4?", …":"")+")",imgs,img:imgs[0]||null,text:tx.length?tx.join("\n\n").slice(0,30000):"",_p:{imgs:imgs.slice(),texts:texts.slice(),names:names.slice()}};
-  attShow("Attached: "+(one?names[0]:names.length+" files")+"."+(bad.length?" Skipped: "+bad.join(", ")+".":"")+" Press + to add more, or type what you want and press Send.");
+  /* what is attached now, not when the reading began: some may be off or sent by now */
+  let pics=attItems().filter(i=>i.img).length,over=0;const items=attItems().concat(got.filter(i=>!i.img||++pics<=gwPicMax||(over++,false)));
+  if(over)bad.push(over+" photo"+(over>1?"s":"")+" ("+gwPicMax+" at a time)");
+  if(!items.length){attShow("I couldn't read "+(bad.join(", ")||"that file")+".");return;}
+  attach=attMake(items);attDraw();attSay(bad);if(!el("askForm").classList.contains("hide"))el("askForm").scrollIntoView({block:"nearest"});
  }catch(e){attShow("I couldn't open that. Try a screenshot of it instead.");}
 };
 
@@ -784,7 +799,7 @@ async function runSetup(T,answer,att){if(T.skipBtn)T.skipBtn.disabled=true;if(T.
   if(o&&o.mode==="steps"&&!T.connTried&&!att){const cx=connFor(k,o.app);if(cx){T.connTried=true;b.textContent="Checking your "+cx.app+" connection in Claude…";const r=await cx.read();if(r.ok){b.parentNode.remove();busy=false;return runSetup(T,String(answer)+" (Gnomework read it from their connected "+cx.app+")",connAtt(cx,r));}if(r.code==="empty"){T.connEmpty=cx.app;b.parentNode.remove();busy=false;return runSetup(T,String(answer)+connNone(cx));}}}
   T.log.push("Person: "+String(answer).slice(0,600)+(att?" [attached "+att.name+"]":""));
   if(!o||typeof o.say!=="string"){b.textContent=t.replace(/[{}"\[\]]/g,"").trim();b.classList.remove("think");pendingTask=T;busy=false;return;}
-  if(o.mode==="other"&&T.done){T.log.pop();b.parentNode.remove();const rows=el("msgs").querySelectorAll(".row.me");if(rows.length)rows[rows.length-1].remove();if(pendingTask===T)pendingTask=null;busy=false;el("askInput").value=answer;if(gwFiles.some(f=>f.att===att))attach=att;setTimeout(()=>el("askForm").onsubmit({preventDefault(){}}),0);return;}
+  if(o.mode==="other"&&T.done){T.log.pop();b.parentNode.remove();const rows=el("msgs").querySelectorAll(".row.me");if(rows.length)rows[rows.length-1].remove();if(pendingTask===T)pendingTask=null;busy=false;el("askInput").value=answer;if(gwFiles.some(f=>f.att===att)){attach=att;attDraw();}setTimeout(()=>el("askForm").onsubmit({preventDefault(){}}),0);return;}
   const gs=(Array.isArray(o.groups)?o.groups:[]).filter(g=>g&&C.s.indexOf(String(g.title||"").toUpperCase())>=0&&Array.isArray(g.items)&&g.items.length).map(g=>({title:String(g.title).toUpperCase(),items:g.items.map(String).slice(0,150),sub:g.sub?String(g.sub).slice(0,40):undefined,prefix:!!g.prefix}));
   T.log.push(H.n+": "+o.say+(gs.length?" "+gs.map(g=>g.title+": "+g.items.join("; ")).join(". "):""));if(!T.only&&!T.done&&!T.more){me.setupDraft=Object.assign({},me.setupDraft||{},{[k]:{log:T.log.slice(-12),mw:T.mailWords||null,pend:(gs.length?gs:(T.pend?keptOf(T.pend):null)),q:T.q||null,qi:T.qi||0,app:(T.step==="app"&&T.lastApp)||null,any:!!T.savedAny,at:new Date().toISOString()}});persist();}
   const prev=T.pend?keptOf(T.pend):[],prevN=prev.reduce((a,g)=>a+g.items.length,0),newN=gs.reduce((a,g)=>a+g.items.length,0);
@@ -1379,7 +1394,7 @@ el("bEvening").onclick=()=>{if(busy)return;gwQ||add("me","Evening brief");return
 el("bRename").onclick=async()=>{const v=el("fRename").value.trim().slice(0,30);if(!v)return;me.hg=v;if(/^Head Gnome:.*$/m.test(notes))notes=notes.replace(/^Head Gnome:.*$/m,"Head Gnome: "+v);await persist();gwTalk("head");el("fRename").value="";add("hg","Done. I'm "+v+" now.");};
 el("bEdit").onclick=()=>{gwEditBase=notes;el("notesText").value=notes;el("notesBox").classList.remove("hide");el("notesBox").scrollIntoView({block:"nearest"});};
 let resetArmed=false,resetTimer=null;
-el("bReset").onclick=async()=>{if(!resetArmed){resetArmed=true;el("bReset").textContent="Press again to delete my setup";clearTimeout(resetTimer);resetTimer=setTimeout(()=>{resetArmed=false;el("bReset").textContent="Start over";},6000);return;}resetArmed=false;clearTimeout(resetTimer);el("bReset").textContent="Start over";notes="";gwBase=gwEditBase=null;me={};history=[];gwFiles=[];gwTalk("head");try{["gw-cc","gw-cc-cal","gw-cc-mail"].forEach(n=>{const k=lk(n);if(k)localStorage.removeItem(k)});}catch(e){}CONN.cal=false;CONN.mail=false;if(db&&uid){try{await db.doc("data/users/"+uid+"/household").delete();}catch(e){}}
+el("bReset").onclick=async()=>{if(!resetArmed){resetArmed=true;el("bReset").textContent="Press again to delete my setup";clearTimeout(resetTimer);resetTimer=setTimeout(()=>{resetArmed=false;el("bReset").textContent="Start over";},6000);return;}resetArmed=false;clearTimeout(resetTimer);el("bReset").textContent="Start over";notes="";gwBase=gwEditBase=null;me={};history=[];gwFiles=[];attClear();gwTalk("head");try{["gw-cc","gw-cc-cal","gw-cc-mail"].forEach(n=>{const k=lk(n);if(k)localStorage.removeItem(k)});}catch(e){}CONN.cal=false;CONN.mail=false;if(db&&uid){try{await db.doc("data/users/"+uid+"/household").delete();}catch(e){}}
  ["bar","askForm","settings","notesBox","toolsBox"].forEach(i=>el(i).classList.add("hide"));el("greet").textContent="Your home's AI assistant";startBasics();};
 (async()=>{
  startBasics();
@@ -1936,7 +1951,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-22.18 · <a href="https://www.gnomework.ai/open#v=2026-12-22.18" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-22.19 · <a href="https://www.gnomework.ai/open#v=2026-12-22.19" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
