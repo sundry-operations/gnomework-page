@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-22.13">
+<meta name="gnomework-version" content="2026-12-22.14">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. Any gnome can also be called for a hands-free voice chat. Also known as a family planner or household assistant.">
@@ -559,13 +559,16 @@ const gwSame=x=>gwLine(x).replace(/[.:]+$/,"").toLowerCase();
 const gwCaps=x=>/^[A-Z][A-Z0-9 -]+$/.test(String(x||"").trim());
 /* the prompts call the notes HOUSEHOLD NOTES; that title never belongs in the notes themselves */
 function gwCleanNotes(t){return String(t||"").replace(/^(?:\s*HOUSEHOLD NOTES[ \t]*:?[ \t]*(?:\n|$))+/i,"").trim();}
+/* a budget amount would be lost: the old line has a number and the new one does not */
+const gwDrops=(a,b)=>/\d/.test(a)&&!/\d/.test(b);
 function gwNoteOps(text,o){
  const L=gwCleanNotes(text).split("\n"),added=[],changed=[];let missed=0;
  const secAt=i=>{for(;i>=0;i--)if(gwCaps(L[i])&&(i===0||!L[i-1].trim()))return L[i].trim();return "";};
  const swap=(i,to)=>{const a=gwLine(L[i]);if(a===to)return;L[i]=(L[i].match(/^\s*[-•*]\s+/)||[""])[0]+to;changed.push({a,b:to});};
  (Array.isArray(o.change)?o.change:[]).forEach(c=>{if(!c||!gwLine(c.from))return;const to=gwLine(c.to);let i=L.findIndex(x=>gwLine(x)===gwLine(c.from));if(i<0)i=L.findIndex(x=>x.trim()&&gwSame(x)===gwSame(c.from));
   if(i<0){missed++;return;}if(gwCaps(L[i])||secAt(i)==="SETUP DONE")return;
-  if(to)swap(i,to);else{changed.push({a:gwLine(L[i]),b:""});L.splice(i,1);}});
+  if(to&&/^BUDGET\b/.test(secAt(i))&&gwDrops(L[i],to)){if(!L.some(x=>gwSame(x)===gwSame(to))){L.splice(i+1,0,(L[i].match(/^\s*[-•*]\s+/)||[""])[0]+to);added.push({title:secAt(i),items:[to]});}}
+  else if(to)swap(i,to);else{changed.push({a:gwLine(L[i]),b:""});L.splice(i,1);}});
  (Array.isArray(o.add)?o.add:[]).forEach(g=>{if(!g)return;const items=(Array.isArray(g.lines)?g.lines:[g.lines]).map(gwLine).filter(Boolean),name=gwLine(g.section);if(!items.length||gwSame(name)==="setup done")return;
   let h=L.findIndex(x=>x.trim()&&gwSame(x)===gwSame(name));
   if(h<0){const T=name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9 -]+/g," ").replace(/\s+/g," ").trim(),title=/^[A-Z][A-Z0-9 -]+$/.test(T)?T:"OTHER NOTES";h=L.findIndex(x=>x.trim()===title);if(h<0){while(L.length&&!L[L.length-1].trim())L.pop();if(L.length)L.push("");L.push(title);h=L.length-1;}}
@@ -573,16 +576,16 @@ function gwNoteOps(text,o){
   let z=a;while(z<L.length&&L[z].trim())z++;
   let end=z;while(end<L.length&&!(!L[end].trim()&&gwCaps(L[end+1])))end++;
   const title=L[h].trim().replace(/:$/,""),got=[],bullets=L.slice(a,z).filter(x=>/^\s*[-•*]\s/.test(x)).length,dash=z===a||bullets*2>=z-a;
-  if(g.replace===true&&/^BUDGET \d{4}$/.test(title)&&items.length>1){const nw=new Set(items.map(gwSame)),lab=new Set(items.filter(x=>x.includes(":")).map(x=>x.split(":")[0].trim().toLowerCase()));for(let i=end-1;i>h;i--){const x=gwLine(L[i]);if(!x||nw.has(gwSame(x))||(x.includes(":")&&lab.has(x.split(":")[0].trim().toLowerCase())))continue;changed.push({a:x,b:""});L.splice(i,1);end--;if(i<z)z--;}}
+  if(g.replace===true&&/^BUDGET \d{4}$/.test(title)&&items.length>1&&items.filter(x=>/\d/.test(x)).length*2>=items.length){const nw=new Set(items.map(gwSame)),lab=new Set(items.filter(x=>x.includes(":")).map(x=>x.split(":")[0].trim().toLowerCase()));for(let i=end-1;i>h;i--){const x=gwLine(L[i]);if(!x||nw.has(gwSame(x))||(x.includes(":")&&lab.has(x.split(":")[0].trim().toLowerCase())))continue;changed.push({a:x,b:""});L.splice(i,1);end--;if(i<z)z--;}}
   items.forEach(it=>{const S=L.slice(h+1,end).map(gwSame);if(S.includes(gwSame(it)))return;
-   if(/^BUDGET\b/i.test(title)&&/^[^:]+:/.test(it)){const lb=it.split(":")[0].trim().toLowerCase(),i=L.slice(h+1,end).findIndex(x=>/:/.test(x)&&gwLine(x).split(":")[0].trim().toLowerCase()===lb);if(i>=0){swap(h+1+i,it);return;}}
+   if(/^BUDGET\b/i.test(title)&&/^[^:]+:/.test(it)){const lb=it.split(":")[0].trim().toLowerCase(),i=L.slice(h+1,end).findIndex(x=>/:/.test(x)&&gwLine(x).split(":")[0].trim().toLowerCase()===lb&&!gwDrops(x,it));if(i>=0){swap(h+1+i,it);return;}}
    if(z>a&&/^\s*\(.*\)\s*$/.test(L[a])&&z===a+1){L.splice(a,1);z--;end--;}
    L.splice(z,0,(dash?"- ":"")+it);z++;end++;got.push(it);});
   if(got.length)added.push({title,items:got});});
  return {text:L.join("\n").trim(),added,changed,missed};
 }
 const GWKEEP=" When this answer holds something worth keeping (a fact or change they told you, or a plan, budget or list you worked out with them), end by saying they can press Save to my notes to keep it: the page then shows that button under this answer. Otherwise do not mention saving. Never say that you cannot save or that they must update their notes themselves.";
-function gwSavePrompt(convo){return "Task: save to notes\nBelow are a person's household notes and their chat with a gnome. They pressed Save under the gnome's last answer. Work out what belongs in the notes, and reply with the changes only, as JSON only, no code fences, in exactly this shape: {\"change\":[{\"from\":\"a line copied exactly from the notes\",\"to\":\"the new line\"}],\"add\":[{\"section\":\"section title\",\"lines\":[\"one fact per line\"]}]}.\nKeep facts the person stated or corrected. Also keep a plan, budget or list the gnome worked out with them: every line of it, in its newest version, including lines settled earlier in the chat. Leave out questions, choices they did not make, explanations, reports of past spending, totals, and guesses.\nUse change when a line in the notes is now different; to is an empty string only when they said it is no longer true. Use add for new facts: section is the title of the section in the notes that fits, written as it is there, or a new short title in capital letters if none fits. A plan for another year gets its own section with the year in the title, like BUDGET 2027, and the section for this year stays as it is. If that section is already there, change its lines and add only what is missing. But when they rebuilt that plan in the chat, with other lines or headings, send the whole new plan in one add entry for that section with \"replace\":true, so the old lines go. Write a budget line like Groceries: 350 EUR weekly. Never add something the notes already hold, even in other words. Never touch SETUP DONE. Never write passwords or account numbers. If there is nothing new, both lists are empty.\n\nTHE NOTES\n"+gwCleanNotes(notes)+"\n\nTHE CHAT, oldest first\n"+convo;}
+function gwSavePrompt(convo){return "Task: save to notes\nBelow are a person's household notes and their chat with a gnome. They pressed Save under the gnome's last answer. Work out what belongs in the notes, and reply with the changes only, as JSON only, no code fences, in exactly this shape: {\"change\":[{\"from\":\"a line copied exactly from the notes\",\"to\":\"the new line\"}],\"add\":[{\"section\":\"section title\",\"lines\":[\"one fact per line\"]}]}.\nKeep facts the person stated or corrected. Also keep a plan, budget or list the gnome worked out with them: every line of it, in its newest version, including lines settled earlier in the chat. Leave out questions, choices they did not make, explanations, reports of past spending, totals, and guesses.\nUse change when a line in the notes is now different; to is an empty string only when they said it is no longer true. Use add for new facts: section is the title of the section in the notes that fits, written as it is there, or a new short title in capital letters if none fits. A plan for another year gets its own section with the year in the title, like BUDGET 2027, and the section for this year stays as it is. If that section is already there, change its lines and add only what is missing. But when they rebuilt that plan in the chat, with other lines or headings, send the whole new plan in one add entry for that section with \"replace\":true, so the old lines go. Write a budget line like Groceries: 350 EUR weekly. A line that only says what a heading covers is a new line, like Food covers: Groceries, Restaurants; it never replaces a line with an amount. Never add something the notes already hold, even in other words. Never touch SETUP DONE. Never write passwords or account numbers. If there is nothing new, both lists are empty.\n\nTHE NOTES\n"+gwCleanNotes(notes)+"\n\nTHE CHAT, oldest first\n"+convo;}
 function gwSaveBtn(b,tk,convo,review){
  const sb=mk("button","alt","Save to my notes");sb.type="button";sb.style.marginTop="10px";const again=()=>{sb.disabled=false;sb.textContent="Save to my notes";};
  const put=async o=>{const prev=notes,r=gwNoteOps(notes,o);
@@ -1638,7 +1641,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-22.13 · <a href="https://www.gnomework.ai/open#v=2026-12-22.13" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-22.14 · <a href="https://www.gnomework.ai/open#v=2026-12-22.14" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
