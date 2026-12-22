@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-22.13">
+<meta name="gnomework-version" content="2026-12-22.15">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. Any gnome can also be called for a hands-free voice chat. Also known as a family planner or household assistant.">
@@ -67,8 +67,8 @@ button{font:600 15px system-ui,sans-serif;border:0;border-radius:999px;padding:1
 button.alt{background:#fff;color:var(--green);border:2px solid var(--green)}
 button:disabled{opacity:.5;cursor:default}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
-.ask{display:flex;gap:8px}
-.ask input{flex:1}
+.ask{display:flex;gap:8px;align-items:flex-end}.ask>button{min-height:46px}
+.ask textarea,#gwCall form textarea{flex:1;min-width:0;min-height:46px;max-height:164px;line-height:22px;resize:none}.ask textarea::placeholder{white-space:nowrap}
 .note{font-size:13px;color:var(--soft);margin-top:10px}
 .err{background:#fde8e4;border:2px solid #e9b4aa;border-radius:12px;padding:10px 14px;margin-top:10px;font-size:14px}
 .hide{display:none!important}
@@ -111,7 +111,7 @@ summary{cursor:pointer;font-weight:600}
    
    <p class="note">Please don't type passwords, payment details, or children's surnames, schools or birthdates. What you type here is sent to Claude to answer you.</p>
   </div>
-  <form class="ask hide" id="askForm"><button type="button" class="alt" id="attBtn" aria-label="Attach a photo, PDF or text file" title="Attach a photo, PDF or text file" style="padding:10px 16px;font-size:22px;line-height:1">+</button><input type="file" id="attFile" class="hide"><input type="text" id="askInput" autocomplete="off" aria-label="Your message"><button id="askBtn" type="submit">Send</button></form><div id="attNote" class="hide" style="font:14px system-ui,sans-serif;color:#4a5a4a;margin:6px 0 0"></div>
+  <form class="ask hide" id="askForm"><button type="button" class="alt" id="attBtn" aria-label="Attach a photo, PDF or text file" title="Attach a photo, PDF or text file" style="padding:10px 16px;font-size:22px;line-height:1">+</button><input type="file" id="attFile" class="hide"><textarea id="askInput" rows="1" enterkeyhint="send" autocomplete="off" aria-label="Your message"></textarea><button id="askBtn" type="submit">Send</button></form><div id="attNote" class="hide" style="font:14px system-ui,sans-serif;color:#4a5a4a;margin:6px 0 0"></div>
   <div id="toolsBox" class="form hide">
    <div id="toolGroups"></div>
    <div class="bar"><button id="bToolsGo">Continue</button><button id="bToolsSkip" class="alt">Skip this</button></div>
@@ -1216,6 +1216,16 @@ el("askForm").onsubmit=async ev=>{
  }catch(e){b.parentNode.remove();fail(e);}
  busy=false;
 };
+/* a box to type to a gnome: Enter sends, Shift+Enter starts a new line, the box grows with the lines.
+   A phone's return key sends too: it can claim Shift is down after a full stop, so on touch only a real Shift key press counts. */
+function gwChatBox(t){const f=t.form,touch=window.matchMedia&&matchMedia("(pointer:coarse)").matches;let shift=false,line=false;
+ const fit=()=>{t.style.height="auto";t.style.height=(t.scrollHeight+4)+"px";};
+ t.addEventListener("keydown",e=>{if(e.key==="Shift")shift=true;if(e.key!=="Enter"||e.isComposing||e.keyCode===229)return;line=e.shiftKey&&(shift||!touch);if(!line){e.preventDefault();f.requestSubmit();}});
+ t.addEventListener("keyup",e=>{if(e.key==="Shift")shift=false;});t.addEventListener("blur",()=>{shift=false;});
+ /* some phone keyboards add the line without a normal Enter key press */
+ t.addEventListener("beforeinput",e=>{if(e.inputType!=="insertLineBreak"&&e.inputType!=="insertParagraph")return;if(line){line=false;return;}if(!touch)return;e.preventDefault();f.requestSubmit();});
+ t.addEventListener("input",fit);f.addEventListener("submit",()=>setTimeout(fit,0));}
+gwChatBox(el("askInput"));
 let pendingEvening=false;let pendingWeek=false;
 async function runWeek(v){const nd=/^(nothing|no|none|nope|nothing different|no changes?|same)[.! ]*$/i.test(v||"");await run("Plan my week","Plan my week. "+(gwSun()?"Build the coming week, from tomorrow, Monday, to next Sunday, never today,":"Build the rest of this actual week, from today to Sunday,")+" from the regular week in the notes. Also put any birthday from the BIRTHDAYS list in the notes on its day, as \"Birthday: name\", and anything from the SCHOOL DATES list in the notes that falls in these days on its day, saying which child it is for. Write each child name exactly as it is spelled in the notes, and never swap it for another person's name from the calendar. If a day has no birthday, say nothing about birthdays; never write \"Birthday: none\" or \"none listed\". Never add a time of day or any detail that is not in the notes or calendar (for example, do not say it is in the morning unless it says so). A flag about a school break should only say when it starts and who it is for; never suggest childcare. Never add a date that is not in the notes. "+(gwSun()?"The week to plan":"This week")+" is "+weekDates(gwSun()?7:0)+". Put Christmas Eve, Christmas Day, Thanksgiving, New Year's Eve or New Year's Day on its day when it falls this week. Use the CALENDAR data when present. "+(!v?"":nd?"The person says nothing is different this week.":"The person says what is different this week: \""+v+"\". Put only what they said into the right days, and never add anything they did not say.")+medRule().replace("that day","on a day")+" Greeting: Here is your week, "+(me.name||"there")+".","week");}
 el("bSave").onclick=async()=>{{const t=gwCleanNotes(el("notesText").value);notes=gwEditBase===null?t:gwMerge(gwCleanNotes(gwEditBase),t,gwCleanNotes(notes));gwEditBase=null;}syncHg();const first=!me.savedOnce;me.savedOnce=true;await persist();gwAdd(first?"head":gwToNow(),first?"Saved. Your first to-dos are at the end of your notes: to find this page again, pin it. On a phone, press and hold the page in your Artifacts list, then choose Pin. On a computer, press Keep in the sidebar, or the ··· menu, then Pin. Delete any setup chat you used. Your morning brief, evening brief and weekly plan are under "+hg()+".":"Saved.");daily();if(first&&!isSet("head")&&!busy){setTimeout(()=>{try{if(!isSet("head")&&!busy)startTask(setupTask("head"));}catch(e){}},0);}};
@@ -1263,12 +1273,12 @@ try{CONN.cal=localStorage.getItem(lk("gw-cc-cal")||"x")==="1";CONN.mail=localSto
 #gwCall .gcHeard{max-width:460px;margin:0 auto 14px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 16px;font-style:italic}
 #gwCall .gcHeard{min-height:3.2em;width:100%}#gwCall .gcHeard:empty{visibility:hidden}
 #gwCall .gcEnd{background:#c4553f!important;color:#fff!important;border:0;border-radius:999px;min-height:48px;padding:0 26px;font:700 16px system-ui,sans-serif;cursor:pointer}
-#gwCall form{display:flex;gap:8px;width:100%;max-width:520px;margin:18px auto 0}
-#gwCall form input{flex:1;font-size:16px;min-height:46px;border:2px solid var(--line);border-radius:999px;padding:0 16px;background:#fff;color:var(--ink)}
+#gwCall form{display:flex;align-items:flex-end;gap:8px;width:100%;max-width:520px;margin:18px auto 0}
+#gwCall form textarea{font-size:16px;border:2px solid var(--line);border-radius:23px;padding:10px 16px;background:#fff;color:var(--ink)}
 #gwCall form button{border-radius:999px;min-height:46px;padding:0 20px}
 #gwCall details{width:100%;max-width:520px;margin:18px auto 0;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 16px}
 #gwCall summary{font-weight:700;cursor:pointer;color:var(--green)}
-#gwCall .gcLog p{margin:8px 0}#gwCall .gcLog b{color:var(--green)}
+#gwCall .gcLog p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}#gwCall .gcLog b{color:var(--green)}
 #gwCall .gcWarn{background:#fdecc8;border-radius:12px;padding:10px 14px;margin:0 auto 12px;max-width:520px}
 #gwCall .gcWarn:empty{display:none}
 </style>
@@ -1281,7 +1291,7 @@ try{CONN.cal=localStorage.getItem(lk("gw-cc-cal")||"x")==="1";CONN.mail=localSto
  <p class="gcHint" id="gcHint"></p>
  <p class="gcHeard" id="gcHeard"></p>
  <button class="gcEnd" id="gcEnd" type="button">End call</button>
- <form id="gcForm"><input id="gcTyped" placeholder="Or type here" aria-label="Type to the gnome" autocomplete="off"><button>Send</button></form>
+ <form id="gcForm"><textarea id="gcTyped" rows="1" enterkeyhint="send" placeholder="Or type here" aria-label="Type to the gnome" autocomplete="off"></textarea><button>Send</button></form>
  <details><summary>Transcript</summary><div class="gcLog" id="gcLog"></div></details>
 </div>
 <script id="gwCallJs">
@@ -1371,6 +1381,7 @@ window.gwCallBtn=function(key){const b=document.createElement("button");b.type="
 $("gcEnd").onclick=endCall;
 $("gcBig").onclick=()=>{if(st==="paused"||(dict&&!dictOn&&on))listen();else if(st==="speaking"){hush();listen();}};
 $("gcForm").addEventListener("submit",e=>{e.preventDefault();const v=$("gcTyped").value.trim();if(!v)return;$("gcTyped").value="";hush();ctrl&&ctrl.abort();if(st==="thinking")hist.pop();turn(v);});
+gwChatBox($("gcTyped"));
 addEventListener("keydown",e=>{if(e.key==="Escape"&&on)endCall();});
 addEventListener("pagehide",()=>{hush();try{dict&&dict.stop();}catch(e){}});
 setTimeout(()=>{getDict();},1500);
@@ -1595,7 +1606,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-22.13 · <a href="https://www.gnomework.ai/open#v=2026-12-22.13" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-22.15 · <a href="https://www.gnomework.ai/open#v=2026-12-22.15" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
