@@ -71,7 +71,7 @@ button{font:600 15px system-ui,sans-serif;border:0;border-radius:999px;padding:1
 button.alt{background:#fff;color:var(--green);border:2px solid var(--green)}
 button:disabled{opacity:.5;cursor:default}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
-.ask{display:flex;gap:8px;align-items:flex-end}.ask>button{min-height:46px}
+.ask{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}#gwWho{flex:1 0 100%;min-width:0;display:flex;align-items:center;gap:10px;font:16px system-ui,sans-serif;color:var(--ink)}#gwWho:empty{display:none}#gwWho img{width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover;background:#fff;border:3px solid var(--green)}#gwWho span{min-width:0;overflow-wrap:anywhere}.ask>button{min-height:46px}
 .ask textarea,#gwCall form textarea{flex:1;min-width:0;min-height:46px;max-height:164px;line-height:22px;resize:none}.ask textarea::placeholder{white-space:nowrap}
 .note{font-size:13px;color:var(--soft);margin-top:10px}
 .err{background:#fde8e4;border:2px solid #e9b4aa;border-radius:12px;padding:10px 14px;margin-top:10px;font-size:14px}
@@ -120,7 +120,7 @@ summary{cursor:pointer;font-weight:600}
    <p class="note">Please don't type passwords, payment details, or children's surnames, schools or birthdates. What you type here is sent to Claude to answer you.</p>
   </div>
   <div id="attList" class="hide" role="group" aria-label="Attached, not sent yet"></div>
-  <form class="ask hide" id="askForm"><button type="button" class="alt" id="attBtn" aria-label="Attach a photo, PDF or text file" title="Attach a photo, PDF or text file" style="padding:10px 16px;font-size:22px;line-height:1">+</button><input type="file" id="attFile" class="hide"><textarea id="askInput" rows="1" enterkeyhint="send" autocomplete="off" aria-label="Your message"></textarea><button id="askBtn" type="submit">Send</button></form><div id="attNote" class="hide" style="font:14px system-ui,sans-serif;color:#4a5a4a;margin:6px 0 0"></div>
+  <form class="ask hide" id="askForm"><div id="gwWho" aria-live="polite"></div><button type="button" class="alt" id="attBtn" aria-label="Attach a photo, PDF or text file" title="Attach a photo, PDF or text file" style="padding:10px 16px;font-size:22px;line-height:1">+</button><input type="file" id="attFile" class="hide"><textarea id="askInput" rows="1" enterkeyhint="send" autocomplete="off" aria-label="Your message"></textarea><button id="askBtn" type="submit">Send</button></form><div id="attNote" class="hide" style="font:14px system-ui,sans-serif;color:#4a5a4a;margin:6px 0 0"></div>
   <div id="toolsBox" class="form hide">
    <div id="toolGroups"></div>
    <div class="bar"><button id="bToolsGo">Continue</button><button id="bToolsSkip" class="alt">Skip this</button></div>
@@ -193,7 +193,19 @@ function hg(){return (me.hg||"Head Gnome");}
 /*gwStay: gwTo = the gnome the person is talking to; typed follow-ups go there*/
 let gwTo="head";
 function gwName(k){return k==="head"?hg():HELP[k].n;}
-function gwTalk(k){gwTo=HELP[k]?k:"head";try{el("askInput").placeholder="Ask "+gwName(gwTo)+"\u2026";}catch(e){}}
+function gwTalk(k){gwTo=HELP[k]?k:"head";gwWhoDraw();}
+/* who really gets the next message: a gnome waiting for an answer comes before the one last talked to */
+function gwWhoNow(){if(pendingTask&&!pendingTask.done&&HELP[pendingTask.h])return pendingTask.h;if(pendingWeek||pendingTodo)return "head";return gwTo!=="head"&&(gwHid(gwTo)||(window.gwLocked&&gwLocked(gwTo)))?"head":gwTo;}
+let gwWhoKey="";
+function gwWhoDraw(){try{if(mode==="setup"){gwWhoKey="";el("gwWho").replaceChildren();return;}const k=gwWhoNow(),n=gwName(k);if(gwWhoKey===k+"|"+n&&el("askInput").placeholder==="Ask "+n+"\u2026")return;gwWhoKey=k+"|"+n;
+ const i=mk("img"),t=mk("span",null,"You\u2019re talking to ");i.alt="";i.onerror=()=>{i.onerror=null;i.src=FACE;};i.src=HELP[k].img;t.append(mk("b",null,n));el("gwWho").replaceChildren(i,t);el("askInput").placeholder="Ask "+n+"\u2026";el("askInput").setAttribute("aria-label","Your message to "+n);}catch(e){}}
+/* the person pressed a gnome: the box goes to it. A question another gnome is waiting on is kept until they press that gnome again */
+let gwPressN=0,gwPark=null;
+function gwPressed(k){gwPressN++;const p=gwPark;
+ if(pendingTask&&pendingTask.h!==k){gwPark={h:pendingTask.h,T:pendingTask};pendingTask=null;}else if((pendingWeek||pendingTodo)&&k!=="head"){gwPark={h:"head",w:pendingWeek};pendingWeek=false;pendingTodo=false;}
+ if(p&&p.h===k&&!pendingTask&&!pendingWeek){if(gwPark===p)gwPark=null;if(p.T)pendingTask=p.T;else if(p.w)pendingWeek=true;}
+ gwTalk(k);}
+function gwCanTalk(k){return !gwHid(k)&&!(window.gwLocked&&gwLocked(k))&&(isSet(k)||!!(pendingTask&&pendingTask.h===k)||!!(gwPark&&gwPark.h===k));}
 function gwToNow(){if(gwTo!=="head"&&(gwHid(gwTo)||(window.gwLocked&&gwLocked(gwTo))))gwTalk("head");return gwTo;}
 function gwFace(b,k){const i=b.parentNode&&b.parentNode.querySelector("img");if(!i)return;const n=document.createElement("img");n.alt="";n.onerror=function(){n.src=FACE};n.src=HELP[k].img;i.replaceWith(n);}/* a new picture: the thinking animation puts the old src back on the old one */
 function gwAdd(k,text,cls){const b=add("hg",text,cls);if(k!=="head")gwFace(b,k);return b;}
@@ -415,7 +427,7 @@ function helperCard(T,o){
  if(o.handoff&&typeof o.handoff==="string"&&o.handoff.trim())r.append(mk("div","hand",o.handoff.trim()));
  return r;
 }
-function addH(h,text,cls){const r=document.createElement("div");r.className="row";const i=document.createElement("img");i.src=HELP[h].img;i.alt="";i.onerror=function(){i.src=FACE};r.appendChild(i);const b=document.createElement("div");b.className="bub"+(cls?" "+cls:"");b.textContent=text;r.appendChild(b);el("msgs").appendChild(r);r.scrollIntoView({block:"nearest"});gwTalk(h);return b;}
+function addH(h,text,cls){const r=document.createElement("div");r.className="row";const i=document.createElement("img");i.src=HELP[h].img;i.alt="";i.onerror=function(){i.src=FACE};r.appendChild(i);const b=document.createElement("div");b.className="bub"+(cls?" "+cls:"");b.textContent=text;r.appendChild(b);el("msgs").appendChild(r);r.scrollIntoView({block:"nearest"});if(gwPark&&gwPark.h===h)gwPark=null;gwTalk(h);return b;}
 
 const SETUP={head:{w:"reminders, a to-do list, a chore chart or school dates",c:"to-do apps and school apps",s:["TO-DO","CHORES","SCHOOL DATES"]},
  kitchen:{w:"recipes, meals your family likes, food needs or a grocery list",c:"recipe apps and grocery stores",s:["MEALS WE LIKE","OTHER RECIPES","FOOD NEEDS","GROCERY STAPLES"]},
@@ -1203,12 +1215,13 @@ function buildHelpers(){
  const bar=el("bar"),kit=[el("bDinner"),el("bGrocery")];
  const hp=mk("div","helpers"),tk=mk("div","tasks");hp.id="helpers";const clearTk=()=>{el("kitHold").append(...kit);tk.replaceChildren();};
  Object.keys(HELP).forEach(k=>{const c=document.createElement("button");c.type="button";c.className="alt hchip";c.dataset.h=k;const i=document.createElement("img");i.src=HELP[k].img;i.alt="";i.onerror=function(){i.style.display="none"};const hn=mk("span","hn");hn.append(document.createTextNode(HELP[k].n));c.append(i,hn);c.title=HELP[k].n+(isSet(k)?"":" (set up needed)");if(!isSet(k)){c.classList.add("need");c.append(mk("span","su","Set up"));}
-  c.onclick=()=>{const on=c.classList.contains("on");hp.querySelectorAll(".hchip").forEach(x=>x.classList.remove("on"));clearTk();if(on)return;c.classList.add("on");showTasks(k,false);if(isSet(k)&&!(window.gwLocked&&gwLocked(k)))gwTalk(k);};
+  c.onclick=()=>{const on=c.classList.contains("on")&&!(gwCanTalk(k)&&gwWhoNow()!==k);hp.querySelectorAll(".hchip").forEach(x=>x.classList.remove("on"));clearTk();if(on)return;c.classList.add("on");showTasks(k,false);if(gwCanTalk(k))gwPressed(k);};
   hp.append(c);});
  bar.append(hp,tk);
  showTasks=function(k,skip){clearTk();if(window.gwLocked&&gwLocked(k)){tk.append(gwLockBox(k));return;}if(!isSet(k)&&!skip){const sb=document.createElement("button");sb.type="button";sb.textContent=(typeof hasPI==="function"&&hasPI(k))?"Check my list":"First-time setup";sb.onclick=()=>startTask(setupTask(k));const kb=document.createElement("button");kb.type="button";kb.className="alt";kb.textContent="Skip for now";kb.onclick=()=>showTasks(k,true);tk.append(sb,kb);return;}
   if(isSet(k)&&!hasPI(k)){const nb=document.createElement("button");nb.type="button";nb.className="alt gwAddMore";nb.textContent="Give "+(k==="head"?hg():HELP[k].n)+" more context";nb.onclick=()=>startTask(Object.assign(setupTask0(k),{more:true}));tk.append(nb);}
   if(isSet(k)&&hasPI(k)){const nb=document.createElement("button");nb.type="button";nb.textContent="Check what Claude brought in";nb.onclick=()=>startTask(gwImpNext(setupTask0(k)));tk.append(nb);}
+if(isSet(k)){const wb=document.createElement("button");wb.type="button";wb.className="gwWrite";wb.textContent="Write to "+gwName(k);wb.onclick=()=>{gwPressed(k);el("askForm").scrollIntoView({block:"end"});el("askInput").focus({preventScroll:true});};tk.append(wb);}
   if(k==="kitchen")tk.append(...kit);TASKS.filter(T=>T.h===k&&!T.hide).forEach(T=>{const b=document.createElement("button");b.type="button";b.className="alt";b.textContent=T.label;b.onclick=()=>startTask(T);tk.append(b);});};
  refreshChips=function(k){hp.querySelectorAll(".hchip").forEach(c=>{const su=c.querySelector(".su");if(isSet(c.dataset.h)){if(su)su.remove();c.classList.remove("need");}});if(window.gwCallUI)gwCallUI();if(k&&hp.querySelector('.hchip.on[data-h="'+k+'"]'))showTasks(k,true);};
 }
@@ -1461,6 +1474,7 @@ el("askForm").onsubmit=async ev=>{
   const sm=q.match(/^(?:(\w[\w ]*?):? (?:first[- ]time )?set ?up|set ?up (?:the )?(\w[\w ]*?)(?: gnome)?)$/);if(sm){const nm=(sm[1]||sm[2]||"").replace(/ gnome$/,"");const sk=Object.keys(HELP).find(k=>HELP[k].n.toLowerCase()===nm||k===nm||(k==="head"&&(nm==="head gnome"||nm==="head")));if(sk&&SETUP[sk]){startTask(setupTask(sk));return;}}
   if(/^(kitchen:? )?(dinner plan|dinners)$/.test(q)){el("bDinner").onclick();return;}
   if(/^(kitchen:? )?grocery list$/.test(q)||q==="groceries"){el("bGrocery").onclick();return;}if(pd)pendingTask=pd;}
+ if(pendingTask&&pendingTask.done&&pendingTask.h!==gwToNow())pendingTask=null;
  const mb=add("me",v);
  if(pendingTask&&mode!=="setup"){const T=pendingTask,pa=attach;pendingTask=null;attClear();gwShowSent(mb,pa);if(!busy)gwSent(pa,v,T);await runHelper(T,v,pa);return;}
  if(pendingKit&&mode!=="setup"&&(gwToNow()==="kitchen"||gwTo==="head")&&!gwAskHead(v)&&KITEDIT.test(v)&&lastDinner()){const cur=lastDinner();await run("Kitchen: dinner plan","Kitchen dinner plan change. Start from the CURRENT PLAN below and change only what the person says: \""+v+"\". Keep every other night exactly as it is, word for word. A night out is written like Tuesday: Eating out. The note says in one short sentence what changed. CURRENT PLAN: "+cur+" Greeting: Kitchen here, "+(me.name||"there")+". Updated.","kdinner");return;}
@@ -1471,13 +1485,13 @@ el("askForm").onsubmit=async ev=>{
  }
  if(pendingWeek){pendingWeek=false;const nd=/^(nothing|no|none|nope|nothing different|no changes?|same)[.! ]*$/i.test(v);await run("Plan my week","Plan my week. Build the rest of this actual week, from today to Sunday, from the regular week in the notes. Also put any birthday from the BIRTHDAYS list in the notes on its day, as \"Birthday: name\", and anything from the SCHOOL DATES list in the notes that falls in these days on its day, saying which child it is for. Write each child name exactly as it is spelled in the notes, and never swap it for another person's name from the calendar. If a day has no birthday, say nothing about birthdays; never write \"Birthday: none\" or \"none listed\". Never add a time of day or any detail that is not in the notes or calendar (for example, do not say it is in the morning unless it says so). A flag about a school break should only say when it starts and who it is for; never suggest childcare. Never add a date that is not in the notes. This week is "+weekDates()+". Put Christmas Eve, Christmas Day, Thanksgiving, New Year's Eve or New Year's Day on its day when it falls this week. Use the CALENDAR data when present. "+(nd?"The person says nothing is different this week.":"The person says what is different this week: \""+v+"\". Put only what they said into the right days, and never add anything they did not say.")+medRule().replace("that day","on a day")+" Greeting: Here is your week, "+(me.name||"there")+".","week");return;}
  if(pendingEvening){pendingEvening=false;return;}
- busy=true;clearErr();if(gwAskHead(v))gwTalk("head");const tk0=gwToNow();let tk=tk0;const b=gwAdd(tk0,"One moment…","think");
+ busy=true;clearErr();if(gwAskHead(v))gwTalk("head");const pn=gwPressN;const tk0=gwToNow();let tk=tk0;const b=gwAdd(tk0,"One moment…","think");
  const att=attach;attClear();gwShowSent(mb,att);gwSent(att,v);const files=gwWith(att);
  try{
   const convo=gwHist((r,c)=>r+": "+(r==="user"?gwWhole(c):c),"\n");
   const attTxt=(att?attDesc(att)+"\nIf it holds school or activity dates, answer with a list headed SCHOOL DATES on its own line, then one line per child with term or sprint start and end dates, breaks, holidays, closures, exams and events, naming which child each date is for (ask once if you cannot tell), and say they can press Add to my notes. If it is a recipe, say what it is and offer to use it for dinner plans. Never invent dates that are not in the file.":"")+files.text;
   const t0=await ask([{role:"user",content:sys(await connData())+await gwAppData(tk0,v,convo,b)+"\n\nConversation so far:\n"+convo+"\n\nuser: "+gwWhole(v)+attTxt+"\n\n"+(tk0==="head"?"Reply as the Head Gnome, briefly":gwStaySpec(tk0)+" Reply briefly")+" (a SCHOOL DATES list may run longer)."+GWKEEP+gwListLine()+GWNEED+await gwDoLine()}],x=>{if(!x||!x.text)return;if(tk0==="head"){b.textContent=gwNoTail(x.text);return;}const r=gwFrom(gwNoTail(x.text),tk0);if(r.wait||!r.t)return;if(r.k!==tk){tk=r.k;gwFace(b,tk);}b.textContent=r.t;},files.imgs);
-  let t=t0;if(tk0!=="head"){const r=gwFrom(t0,tk0);t=r.t||"Sorry, I didn't get that. Try again.";if(r.k!==tk){tk=r.k;gwFace(b,tk);}gwTalk(tk);}
+  let t=t0;if(tk0!=="head"){const r=gwFrom(t0,tk0);t=r.t||"Sorry, I didn't get that. Try again.";if(r.k!==tk){tk=r.k;gwFace(b,tk);}if(gwPressN===pn)gwTalk(tk);}
   const op=gwOps(t);t=op.t;const cg=gwChg(t);if(cg.app)t=cg.t||"OK. Here is the change.";const nd=gwNeed(t);t=nd.t||(nd.app?"I need your "+nd.app+" for that.":"OK.");if(notes&&!op.ops.length&&gwClaims(v,t,cg.app))op.ops=await gwOpsAgain(v,t);const sv=notes&&op.ops.length?await gwOpsRun(op.ops):null;const kp=!!notes&&gwKeepOk(v,t,cg.app)&&(!sv||gwOffers(t));if(!kp&&gwOffers(t))t=gwNoOffer(t)||t;
   b.textContent=t;b.classList.remove("think");if(sv)gwOpsShow(b,sv);history.push({role:"user",content:v+(att?" [attached "+att.name+"]":"")},{role:"assistant",content:t+(sv?gwOpsNote(sv):"")});
   const si=t.search(/^SCHOOL DATES/m);
@@ -1504,7 +1518,7 @@ function gwWaitOff(){clearInterval(gwWaitT);gwWaitT=null;const n=el("gwWaitNote"
 function gwWait(){gwWaitOff();const n=mk("div","note","Sending when your gnome is done\u2026");n.id="gwWaitNote";n.setAttribute("role","status");el("askForm").after(n);
  gwWaitT=setInterval(()=>{if(busy)return;gwWaitOff();if(!el("askInput").value.trim()||el("askForm").classList.contains("hide"))return;el("askForm").onsubmit({preventDefault(){}});el("askInput").gwFit();},200);}
 el("askInput").addEventListener("input",()=>{if(gwWaitT)gwWaitOff();});
-gwChatBox(el("askInput"));
+gwChatBox(el("askInput"));new MutationObserver(gwWhoDraw).observe(el("msgs"),{childList:true,subtree:true});
 let pendingEvening=false;let pendingWeek=false;
 el("bSave").onclick=async()=>{{const t=gwCleanNotes(el("notesText").value);notes=gwEditBase===null?t:gwMerge(gwCleanNotes(gwEditBase),t,gwCleanNotes(notes));gwEditBase=null;}syncHg();const first=!me.savedOnce;me.savedOnce=true;await persist();gwAdd(first?"head":gwToNow(),first?"Saved. Your first to-dos are at the end of your notes: to find this page again, pin it. On a phone, press and hold the page in your Artifacts list, then choose Pin. On a computer, press Keep in the sidebar, or the ··· menu, then Pin. Delete any setup chat you used. Then try a morning brief, an evening brief or a plan for your week.":"Saved.");daily();if(first&&!isSet("head")&&!busy){setTimeout(()=>{try{if(!isSet("head")&&!busy)startTask(setupTask("head"));}catch(e){}},0);}};
 el("bCopy").onclick=async()=>{try{await navigator.clipboard.writeText(el("notesText").value);el("bCopy").textContent="Copied";}catch(e){el("notesText").select();el("bCopy").textContent="Select and copy";}};
@@ -1515,9 +1529,9 @@ el("bGrocery").onclick=async()=>{if(busy)return;busy=true;await gwGroFresh();bus
  if(!build&&L.length&&!gwHid("kitchen")){add("me","Kitchen: grocery list");gwGroShow();return;}
  if(needSetup("kitchen",()=>el("bGrocery").onclick()))return;add("me","Kitchen: grocery list");if(!build){gwAdd("kitchen","Your grocery list is empty. Tell me what to add or send a photo of a list. Or press Dinner plan, then ask for the list, and I'll build it from that.");gwTalk("kitchen");return;}gwGroRun(d);};
 buildHelpers();
-el("bar").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.classList.contains("hchip")&&b.id!=="gwCallOne"){pendingTask=null;pendingWeek=false;pendingTodo=false;}},true);
+el("bar").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.classList.contains("hchip")&&!b.classList.contains("gwWrite")&&b.id!=="gwCallOne"){gwPark=null;pendingTask=null;pendingWeek=false;pendingTodo=false;}},true);
 el("bEvening").onclick=()=>{if(busy)return;add("me","Evening brief");run("Evening brief","Evening brief: a short wrap-up of today and a quick look at tomorrow, shorter than a morning brief. It is read after dinner, so never mention tonight's dinner or who cooks tonight. Exactly two blocks. Only real, specific things: never write that something is missing or empty (no lines like No birthdays tomorrow). Leave out routine jobs that happen the same way every day, such as pet feeding, dog walks or school drop-off. Each event appears once. Write times in 12-hour form, like 1 to 9 PM. Never hedge with if or whether: if something does not say which child, put that question in the note instead. Block 1, today: in one short sentence the main things that were on today from the calendar; then TO-DO items (to-dos and reminders) dated today or overdue that are not marked done, as Still open: and one short phrase each. Never say something got done unless the notes or the person say so. Block 2, tomorrow: who is where (work with hours, school, away), the first calendar item with its time, TO-DO items (to-dos and reminders) dated tomorrow, a birthday or SCHOOL DATES item tomorrow only if there is one, and dinner tomorrow: tomorrow's line from the DINNER PLAN if there is one, else who cooks tomorrow if the notes or chore turns say, like Daniel cooks tomorrow. Skip anything that is not for today or tomorrow."+choreBlock()+dinnerBlock()+medRule().replace("that day","tomorrow")+" The note is the one thing to get ready tonight for tomorrow, or null if nothing. Greeting: Good evening, "+(me.name||"there")+"! Here is your day wrapped up.","evening");};
-el("bRename").onclick=async()=>{const v=el("fRename").value.trim().slice(0,30);if(!v)return;me.hg=v;if(/^Head Gnome:.*$/m.test(notes))notes=notes.replace(/^Head Gnome:.*$/m,"Head Gnome: "+v);await persist();gwTalk("head");hgPill();el("fRename").value="";add("hg","Done. I'm "+v+" now.");};
+el("bRename").onclick=async()=>{const v=el("fRename").value.trim().slice(0,30);if(!v)return;me.hg=v;if(/^Head Gnome:.*$/m.test(notes))notes=notes.replace(/^Head Gnome:.*$/m,"Head Gnome: "+v);await persist();gwTalk("head");hgPill();if(typeof refreshChips==="function")refreshChips("head");el("fRename").value="";add("hg","Done. I'm "+v+" now.");};
 el("bEdit").onclick=()=>{gwEditBase=notes;el("notesText").value=notes;el("notesBox").classList.remove("hide");el("notesBox").scrollIntoView({block:"nearest"});};
 let resetArmed=false,resetTimer=null;
 el("bReset").onclick=async()=>{if(!resetArmed){resetArmed=true;el("bReset").textContent="Press again to delete my setup";clearTimeout(resetTimer);resetTimer=setTimeout(()=>{resetArmed=false;el("bReset").textContent="Start over";},6000);return;}resetArmed=false;clearTimeout(resetTimer);el("bReset").textContent="Start over";notes="";gwBase=gwEditBase=null;me={};history=[];gwFiles=[];attClear();gwTalk("head");hgPill();try{["gw-cc","gw-cc-cal","gw-cc-mail"].forEach(n=>{const k=lk(n);if(k)localStorage.removeItem(k)});}catch(e){}CONN.cal=false;CONN.mail=false;if(db&&uid){try{await db.doc("data/users/"+uid+"/household").delete();}catch(e){}}
