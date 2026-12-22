@@ -1928,6 +1928,24 @@ document.addEventListener("submit",ev=>{if(ev.target!==af)return;const v=(el("as
 })();
 </script>
 
+<style id="gwTopCss">
+#gwTop{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;background:#fff;color:var(--green);border:2px solid var(--green);box-shadow:0 4px 14px rgba(47,58,47,.22);font:700 15px system-ui,sans-serif;white-space:nowrap}
+#gwTop svg{width:18px;height:18px;flex:none}#gwTop.hide{display:none}
+html.gwTopOn{scroll-padding-top:64px}
+</style>
+<script id="gwTopJs">
+/* the way back up in a long chat. It sits at the top, away from the message box, Send and Claude's own button at the bottom right */
+{
+const b=mk("button","hide"),hp=el("helpers");b.type="button";b.id="gwTop";
+b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg>';b.append("Back to the gnomes");document.body.append(b);
+const see=()=>{const on=hp.getClientRects().length>0&&hp.getBoundingClientRect().bottom<=0;b.classList.toggle("hide",!on);document.documentElement.classList.toggle("gwTopOn",on);
+ /* a phone with the keyboard open leaves little room: never lie over the message box */
+ if(on){const f=el("askForm").getBoundingClientRect(),r=b.getBoundingClientRect();b.style.visibility=f.height&&f.top<r.bottom+4&&f.bottom>r.top?"hidden":"";}};
+b.onclick=()=>{const c=hp.querySelector(".hchip.on")||hp.querySelector(".hchip"),y=hp.getBoundingClientRect().top+scrollY-20;if(c)c.focus({preventScroll:true});
+ scrollTo({top:Math.max(0,y),behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});};
+addEventListener("scroll",see,{passive:true});addEventListener("resize",see);new ResizeObserver(see).observe(document.body);see();
+}
+</script>
 <style id="gwPickCss">
 @media(max-width:620px){#helpers.helpers{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:14px 0!important;justify-items:center;align-items:start}
 #helpers .hchip{min-width:0!important;width:max-content;max-width:90px;padding:2px 0 4px!important;font-size:13px!important}}
