@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-22.25">
+<meta name="gnomework-version" content="2026-12-22.26">
 <meta charset="utf-8">
 <title>Gnomework</title>
-<meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. Any gnome can also be called for a hands-free voice chat. Also known as a family planner or household assistant.">
+<meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. On a computer, any gnome can also be called for a hands-free voice chat. Also known as a family planner or household assistant.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root{--cream:#faf3e0;--card:#fffaf0;--line:#e5d6a8;--green:#415b44;--ink:#2f3a2f;--soft:#6b6a58;--gold:#e0b341;--sticky:#ffe88a;color-scheme:light}
@@ -1648,9 +1648,6 @@ async function reply(msgs,signal){const o=await sample(msgs,{modelTier:"quick",c
  return [raw.replace(/[*_#`>]/g,"").replace(/\s+/g," ").trim(),sv];}
 async function keep(sv,who){try{const of=t=>sv.filter(x=>x[0]===t).map(x=>x[1]),td=of("TODO").map(x=>x[0].toUpperCase()+x.slice(1)),nt=of("NOTE"),gr=of("GROCERY");if(gr.length&&!(await gwOpsRun(gr.map(x=>["GROCERY ADD",x]))).ok)return false;if(td.length)addTodo(td.join("\n"));if(nt.length)upsertSec("FROM CALLS",nt);
  try{remember("Saved on a call with "+who,sv.map(saidSave).join("; "));}catch(e){}await persist();return true;}catch(e){return false;}}
-/* for the phone box: ask(gnome, [{role,content}...]) -> {text, saved, ok} */
-window.gwAsk=async(key,msgs,signal)=>{k=key;extra=await Promise.race([connData().catch(()=>""),new Promise(r=>setTimeout(()=>r(""),4000))])||"";
- const [text,sv]=await reply(msgs.map((m,i)=>i?m:{role:"user",content:rules()+"\n\nThey say: "+m.content}),signal);return {text,saved:sv,ok:!sv.length||await keep(sv,gname())};};
 async function turn(tin){
  clearTimeout(tmr);const t=(tin!==undefined?tin:(buf+" "+part)).trim();if(!t||!on)return;
  trialArm();buf="";part="";$("gcHeard").textContent="";log("You",t);hist.push({role:"user",content:t});
@@ -1677,9 +1674,6 @@ function say(t){
 function hush(){try{speechSynthesis.cancel();}catch(e){}if(tts&&ttsOn)tts.stop().catch(()=>{});}
 const vb=$("gcVoice"),vname=()=>voice?voice.name.replace(/\s*\(.*$/,""):"";
 function voiceUI(){vb.classList.toggle("hide",!onPhone||(tts&&ttsOn)||voices.length<2);vb.textContent="Change voice"+(vname()?" (now "+vname()+")":"");}
-window.gwVoice={ready:slot=>phoneVoice(slot),name:()=>tts&&ttsOn?"":vname(),next:()=>vb.onclick(),hush:()=>hush(),
- unlock:()=>{try{speechSynthesis.speak(new SpeechSynthesisUtterance(""));}catch(e){}},
- say:t=>tts&&ttsOn?tts.speak(t,{language:"en"}).catch(e=>{if(e&&e.code!=="not_granted"&&e.code!=="stopped")say(t);}):say(t)};
 vb.onclick=()=>{if(!voices.length)return;voice=voices[(voices.findIndex(v=>voice&&v.name===voice.name)+1)%voices.length];try{localStorage.setItem("gwVoice",voice.name);}catch(e){}voiceUI();
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance("Hi, how does this voice sound?");u.voice=voice;u.rate=1.03;speechSynthesis.speak(u);}catch(e){}};
 /* Claude's own reading voice, where a phone page gets it. There Claude draws a sound button that the person taps first. */
@@ -1740,10 +1734,10 @@ const UP="https://www.gnomework.ai/guided";
 const nm=k=>k==="head"?hg():HELP[k].n;
 const upA=t=>{const a=mk("a","gwUp",t||"Upgrade");a.href=UP;a.target="_blank";a.rel="noopener";return a;};
 window.gwLocked=k=>k!=="head"&&!!HELP[k]&&!gwPaid();
-window.gwLockBox=k=>{const b=mk("div","gwLockBox");b.append(mk("p",null,"The "+nm(k)+" gnome comes with guided setup ($39, one time), with all seven helpers and calls any time."),upA());return b;};
-window.gwUpgradeSay=k=>{const t=k==="trial"?"That was your free trial call. To call me any time, and to get all seven helpers, upgrade to guided setup.":k==="call"?"Your free trial call is used. Calls any time come with guided setup.":"The "+nm(k)+" gnome comes with guided setup, along with the other helpers and calls any time. I can still help with your week, briefs and to-dos.";
+window.gwLockBox=k=>{const b=mk("div","gwLockBox");b.append(mk("p",null,"The "+nm(k)+" gnome comes with guided setup ($39, one time), with all seven helpers and calls on your computer."),upA());return b;};
+window.gwUpgradeSay=k=>{const t=k==="trial"?"That was your free trial call. To call me any time on your computer, and to get all seven helpers, upgrade to guided setup.":k==="call"?"Your free trial call is used. Calls any time on your computer come with guided setup.":"The "+nm(k)+" gnome comes with guided setup, along with the other helpers and calls on your computer. I can still help with your week, briefs and to-dos.";
  const bb=addH("head",t);const w=mk("div","bar");w.style.margin="8px 0 0";w.append(upA());if(bb&&bb.append)bb.append(w);};
-const ban=mk("div");ban.id="gwUpBan";ban.className="hide";ban.append(mk("p",null,"You have free Gnomework: your Head Gnome. Upgrade for all seven helpers and calls any time."),upA());
+const ban=mk("div");ban.id="gwUpBan";ban.className="hide";ban.append(mk("p",null,"You have free Gnomework: your Head Gnome. Upgrade for all seven helpers and calls on your computer."),upA());
 {const pn=document.querySelector("main .panel");pn&&pn.prepend(ban);}
 const sl=mk("div");sl.id="gwUpSet";sl.className="hide";sl.append(mk("p","gwPlanNote","Your plan: free (Head Gnome only)."),upA());
 {const st=el("settings"),sm=st&&st.querySelector("summary");sm&&sm.after(sl);}
@@ -1776,7 +1770,7 @@ window.gwCheckKey=async t=>{const m=/GW-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)/.exec
 window.gwUnlock=(t,say)=>unlock(t,say);async function unlock(t,say){const r=await gwCheckKey(t);
  if(!r.ok){say&&say(r.why==="acct"?"This key belongs to a different Claude account. Gnomework works only in the Claude account it was bought for. Write to help@gnomework.ai if that's wrong.":"That key didn't work. Copy it again from your thank-you page, or write to help@gnomework.ai.");return false;}
  const p=r.p;me.plan=p.p;me.planKey={s:p.s,t:p.t,a:p.a,at:new Date().toISOString()};try{persist();}catch(e){}window.gwPlanUI&&gwPlanUI();
- say&&say("Unlocked. All seven helpers and calls are on.");return true;}
+ say&&say("Unlocked. All seven helpers are on. Calls work on a computer.");return true;}
 /* paid plan saved in this account's data must match this account's code (stops a copied household from carrying paid) */
 setTimeout(async()=>{try{if(typeof me!=="undefined"&&me&&me.planKey&&me.planKey.a){const a=await gwAcct();if(a&&a!==me.planKey.a){delete me.plan;delete me.planKey;window.gwPlanUI&&gwPlanUI();}}}catch(e){}},1500);
 /* Upgrade links carry the account code to gnomework.ai (set ahead of the click too) */ setInterval(()=>{if(!acct)return;document.querySelectorAll("a.gwUp").forEach(a=>{try{const u=new URL(a.href);if(u.searchParams.get("code")!==acct){u.searchParams.set("code",acct);a.href=u.toString();}}catch(e){}});},1000);
@@ -1903,7 +1897,8 @@ document.addEventListener("submit",ev=>{if(ev.target!==af)return;const v=(el("as
 <script id="gwPickJs">
 {
 const nm=k=>k==="head"?hg():HELP[k].n,keys=Object.keys(HELP);
-const canCall=()=>keys.filter(k=>isSet(k)&&!gwHid(k)&&window.gwCanCall&&gwCanCall(k));
+/* calls are for computers: a page can't hear on a phone or tablet */
+const canCall=()=>onPhone?[]:keys.filter(k=>isSet(k)&&!gwHid(k)&&window.gwCanCall&&gwCanCall(k));
 const join=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 const btn=mk("button"),lbl=mk("span");btn.type="button";btn.id="gwCallOne";btn.className="hide";
 btn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';btn.append(lbl);
@@ -1916,7 +1911,7 @@ dlg.addEventListener("click",e=>{if(e.target!==dlg)return;const r=dlg.getBoundin
 const place=()=>{dlg.style.left=dlg.style.top="";if(!dlg.open||innerWidth<=620)return;const b=btn.getBoundingClientRect();
  dlg.style.top=b.bottom+scrollY+8+"px";dlg.style.left=Math.max(12,Math.min(b.left,innerWidth-12-dlg.offsetWidth))+scrollX+"px";dlg.scrollIntoView({block:"nearest"});};
 addEventListener("resize",place);
-btn.onclick=()=>{const can=canCall();if(!can.length)return gwCallUI();if(onPhone&&gwPaid()&&window.gwQuick)return gwQuick(can);if(can.length===1){gwCallStart(can[0]);return;}
+btn.onclick=()=>{const can=canCall();if(!can.length)return gwCallUI();if(can.length===1){gwCallStart(can[0]);return;}
  g.replaceChildren(...can.map(k=>{const b=mk("button"),i=mk("img");b.type="button";b.dataset.h=k;i.src=HELP[k].img;i.alt="";b.append(i,mk("span","hn",nm(k)));b.setAttribute("aria-label","Call "+nm(k));b.onclick=()=>{dlg.close();gwCallStart(k);};return b;}));
  const wait=keys.filter(k=>!isSet(k)&&!gwHid(k)&&!(window.gwLocked&&gwLocked(k)));note.textContent=wait.length?join(wait.map(nm))+" can take calls once set up.":"";
  dlg.showModal();place();};
@@ -1929,95 +1924,10 @@ gwCallUI();setInterval(gwCallUI,1500);
 .gwFC{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0}
 .gwFC>b{display:block;margin-bottom:6px}.gwFC .it{display:flex;gap:10px;align-items:center;border-top:1px solid #efe7cf;padding:6px 0}
 .gwFC .it span{flex:1;overflow-wrap:anywhere}.gwFC .bar{margin-top:8px}
-#gwQk{position:fixed;inset:0 0 auto 0;width:100%;max-width:none;max-height:100dvh;overflow:auto;margin:0;box-sizing:border-box;border:0;border-radius:0 0 26px 26px;padding:calc(16px + env(safe-area-inset-top)) 18px 20px;background:var(--cream);color:var(--ink)}
-#gwQk::backdrop{background:rgba(47,58,47,.45)}#gwQk .hide{display:none!important}
-#gwQk .qH{display:flex;align-items:center;justify-content:space-between;gap:10px}#gwQk h2{margin:0;font:700 22px Georgia,serif;color:var(--green)}
-#gwQk form{display:flex;gap:8px;margin:12px 0 6px}#gwQk input{flex:1;min-width:0;font-size:17px;min-height:50px;border:2px solid var(--green);border-radius:999px;padding:0 16px;background:#fff;color:var(--ink)}
-#gwQk form button{min-height:50px;border-radius:999px;padding:0 20px}
-#gwQk p{margin:0}#gwQk .qT{font-size:15px;color:#5d6656}
-#gwQk .qA{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0 0;font-size:16px}#gwQk .qA p{flex:1;overflow-wrap:anywhere}
-#gwQk .qG{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 0;margin:16px 0 0;justify-items:center}
-#gwQk .qG button{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:0;background:transparent;border:0;box-shadow:none;color:var(--ink);font:600 13px system-ui,sans-serif}
-#gwQk .qG img{width:46px;height:46px;box-sizing:border-box;border-radius:50%;object-fit:cover;border:3px solid #d8d2bf}#gwQk .qG [aria-pressed=true]{color:var(--green)}#gwQk .qG [aria-pressed=true] img{border-color:var(--green);box-shadow:0 0 0 3px #bed0c0}
-#gwQk .qL{display:flex;flex-wrap:wrap;gap:0 18px;margin:12px 0 0}#gwQk .qL button{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0;background:transparent;border:0;box-shadow:none;color:var(--green);font:600 15px system-ui,sans-serif;text-decoration:underline}#qSnd{width:44px;height:44px}
-#gwQk .qF{margin:28px 0 0;padding:10px 0 0;border-top:1px solid var(--line);text-align:center}#gwQk .qF>button{min-height:44px;margin:0;padding:0 12px;background:transparent;border:0;box-shadow:none;color:#5d6656;font:500 14px system-ui,sans-serif;text-decoration:underline}
-#gwQk .qS{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 14px}#gwQk .qS p{flex:1 1 100%}#gwQk .qGo{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:999px;background:#fff;color:var(--green);font:600 15px system-ui,sans-serif;text-decoration:none}
 </style>
 <script id="gwVoiceCallJs">
 {
-const PAGE="the artifact I own titled \"Gnomework\"",ROUTE="call";
-const ref=p=>db.doc("data/users/"+uid+"/"+p),gname=k=>k==="head"?"Head Gnome":HELP[k].n;
-/* the exact wording behind each job button, taken by pressing it with run() and add() swapped out */
-function recipes(){const out=[],r0=window.run,a0=window.add;let who="";
- try{window.run=(l,p)=>{out.push({gnome:who,job:String(l).replace(/^Kitchen: /,""),recipe:p});return Promise.resolve();};window.add=()=>{};
-  who="Head Gnome";["bMorning","bEvening"].forEach(id=>{try{el(id).onclick();}catch(e){}});try{runWeek("");}catch(e){}
-  if(isSet("kitchen")&&!gwHid("kitchen")){who="Kitchen";try{el("bDinner").onclick();}catch(e){}if(lastDinner())try{gwGroRun(lastDinner());}catch(e){}}
- }finally{window.run=r0;window.add=a0;}
- TASKS.forEach(T=>{if(T.p&&!T.hide&&!gwHid(T.h))out.push({gnome:gname(T.h),job:T.label,recipe:T.p});});return out;}
-window.gwJobBook=async()=>{if(!(db&&uid&&notes)||busy)return false;const roles={};Object.keys(HELP).filter(k=>!gwHid(k)).forEach(k=>roles[gname(k)]=HELP[k].r);
- try{await ref("jobbook").set({updated:new Date().toISOString(),rules:RULES,roles,jobs:recipes(),onACall:"Say it in short spoken sentences: no lists, symbols, blocks or rows, and skip the greeting after the first one. The recipe says what to include and leave out."});return true;}catch(e){return false;}};
-/* The person sees the call message, so it stays short. The full instructions wait in the page's data at call/guide (no household facts in it).
-   gnomework.ai/open only passes on messages that start this way: keep the first sentence the same in both places. */
-let calls=0;
-window.gwCallMsg=k=>(k==="head"?"Head Gnome":HELP[k].n+" gnome")+", bring in my household for my Gnomework call. Open "+PAGE+" and follow the call guide saved in it (call/guide).";
-window.gwCallGuide=async()=>{if(!(db&&uid&&notes))return false;const d="data/users/"+uid+"/";
- try{const c=await ref("callcount").get();calls=(c.exists&&(c.data()||{}).n)||0;}catch(e){}
- try{await db.doc("call/guide").set({updated:new Date().toISOString(),what:"The page owner's own instructions for a voice call with one of their Gnomework gnomes. Their message says which gnome.",steps:[
-  "Read these two documents in this same page's data: "+d+"household (the owner's notes) and "+d+"jobbook (each gnome's role, the rules, and the recipe for every job).",
-  "Be the gnome named in the message, with that gnome's role and the rules from the job book."+(hg()!=="Head Gnome"?" The Head Gnome's name is "+hg()+".":""),
-  "This is a voice call. Speak in one to three short sentences, with no lists. Use only what the notes say.",
-  "When asked for a job, like a morning brief or a dinner plan, follow its recipe in the job book, not another skill.",
-  "Never change the household notes.",
-  "To save something, add {text, gnome, kind} to the items list in "+d+"fromcalls, where kind is todo or note, and keep the items already there. If that document does not exist, create it as {items: [...]}. Save when asked, and when the owner types save after the call. On a call, start a task to save if you can.",
-  "Do not talk to the owner about documents, data or this guide. Say a saved to-do is on their list, and a saved note is waiting on the Gnomework page.",
-  "After reading, reply with only this, using your gnome name: \"Kitchen gnome here. Tap the voice button and talk to me."+(calls<2?" If Claude asks about calls while your phone is locked, you can tap Not now.":"")+"\""]});return true;}catch(e){return false;}};
-window.gwCallTap=()=>{calls++;ref("callcount").set({n:calls}).catch(()=>{});};
-window.gwCallLink=k=>"https://www.gnomework.ai/open#"+ROUTE+"="+encodeURIComponent(gwCallMsg(k));
-/* ---- the quick box ---- */
-{
-const Q=mk("dialog"),top=mk("div","qH"),ti=mk("h2"),x=mk("button","pkX","✕"),fm=mk("form"),inp=mk("input"),go=mk("button",null,"Send"),tip=mk("p","qT","To talk, tap the mic on your keyboard."),
- ans=mk("div","qA hide"),say=mk("p"),un=mk("button","alt","Undo"),row=mk("div","qG"),links=mk("div","qL"),talk=mk("a"),loud=mk("button"),vo=mk("button"),snd=mk("span","hide");
-Q.id="gwQk";ti.id="gwQkT";snd.id="qSnd";Q.setAttribute("aria-labelledby","gwQkT");ans.setAttribute("aria-live","polite");x.type=un.type=loud.type=vo.type="button";x.setAttribute("aria-label","Close");
-inp.setAttribute("enterkeyhint","send");inp.autocomplete="off";inp.placeholder="Add milk to the list";inp.setAttribute("aria-label","Tell your gnome");
-talk.target="_blank";talk.rel="noopener";talk.textContent="Yes, open Claude";talk.className="qGo";
-fm.append(inp,go);ans.append(say,un);top.append(ti,x);links.append(loud,vo,snd);
-/* last thing in the box, small, and it asks first: it leaves the page, and it was too easy to hit next to the keyboard */
-const far=mk("div","qF"),want=mk("button",null,"Have a longer talk"),sure=mk("div","qS hide"),stay=mk("button","alt","Stay here");want.type=stay.type="button";
-sure.append(mk("p","qT","This leaves the page and starts a voice chat in Claude. Leave now?"),stay,talk);far.append(want,sure);
-const ask=on=>{sure.classList.toggle("hide",!on);want.classList.toggle("hide",on);if(on)sure.scrollIntoView({block:"nearest"});};want.onclick=()=>{inp.blur();ask(true);};stay.onclick=()=>{ask(false);inp.focus();};
-Q.append(top,fm,tip,ans,row,links,far);document.body.append(Q);
-let sel="head",hist=[],wait=false,ctl=null,aloud=false,undo=null;try{aloud=localStorage.getItem("gwAloud")==="1";}catch(e){}
-const nm=k=>k==="head"?hg():HELP[k].n;
-const show=(t,u)=>{ans.classList.remove("hide");say.textContent=t;undo=u||null;un.classList.toggle("hide",!u);};
-const ui=()=>{ti.textContent="Tell "+nm(sel);row.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.h===sel));talk.href=gwCallLink(sel);
- loud.textContent="Read answers out loud: "+(aloud?"on":"off");vo.classList.toggle("hide",!aloud||!gwVoice.name());vo.textContent="Change voice (now "+gwVoice.name()+")";snd.classList.toggle("hide",!aloud);};
-const out=t=>{if(aloud)gwVoice.say(t);};
-/* keep the keyboard up while tapping around the box */
-Q.addEventListener("mousedown",e=>{if(e.target.closest("button"))e.preventDefault();});
-x.onclick=()=>Q.close();Q.addEventListener("click",e=>{if(e.target===Q&&e.clientY>Q.getBoundingClientRect().bottom)Q.close();});
-Q.addEventListener("close",()=>{ctl&&ctl.abort();wait=false;gwVoice.hush();});
-loud.onclick=async()=>{aloud=!aloud;try{localStorage.setItem("gwAloud",aloud?"1":"0");}catch(e){}ui();if(aloud){gwVoice.unlock();await gwVoice.ready(snd);ui();}else gwVoice.hush();};
-vo.onclick=()=>{gwVoice.next();ui();};talk.addEventListener("click",()=>{gwCallTap();setTimeout(()=>Q.close(),400);});
-window.gwQuick=can=>{gwJobBook();gwCallGuide();hist=[];ask(false);ans.classList.add("hide");inp.value="";if(!can.includes(sel))sel=can[0];
- row.replaceChildren(...(can.length>1?can:[]).map(k=>{const b=mk("button"),i=mk("img");b.type="button";b.dataset.h=k;i.src=HELP[k].img;i.alt="";b.append(i,mk("span",null,nm(k)));b.onclick=()=>{if(sel!==k){sel=k;hist=[];ctl&&ctl.abort();wait=false;ans.classList.add("hide");}ui();inp.focus();};return b;}));
- ui();if(aloud)gwVoice.ready(snd).then(ui);Q.showModal();inp.focus();};
-/* "add milk to the list": saved here and now. Anything with a day or a number in it goes to the gnome, who can work out the date. */
-const quick=v=>{const m=v.match(/^(?:(?:ok|okay|hey|hi)\b[\s,]*)?(?:please\s+)?(?:(?:can|could) you\s+)?(?:please\s+)?(?:add|put)\s+(.+?)\s+(?:to|on|onto)\s+(?:my|the|our)?\s*((?:to[- ]?do|shopping|grocery|groceries)?\s*list|to[- ]?dos?|groceries)(?:[\s,]+please)?[\s.!?]*$/i);
- if(!m||/\d|\b(today|tonight|tomorrow|weekend|week|month|(mon|tues|wednes|thurs|fri|satur|sun)day|january|february|march|april|may|june|july|august|september|october|november|december|take|remove|and (then|also|tell|what))\b/i.test(m[1]))return null;
- const t=m[1].trim(),buy=/shop|grocer/i.test(m[2])||(sel==="kitchen"&&/^\s*list$/i.test(m[2]));return {buy,t:buy?t.replace(/^(buy|get|pick up)\s+/i,""):t[0].toUpperCase()+t.slice(1)};};
-un.onclick=async()=>{if(!undo)return;const u=undo;un.classList.add("hide");undo=null;if(typeof u==="function"){show(await u()?"Taken off your list.":"That didn't save. Try again.");return;}const i=notes.lastIndexOf("\n- "+u);if(i<0||!/^(\n|$)/.test(notes.slice(i+3+u.length)))return show("That's already gone.");notes=notes.slice(0,i)+notes.slice(i+3+u.length);await persist();show("Taken off your list.");};
-fm.onsubmit=async e=>{e.preventDefault();const v=inp.value.replace(/\s+/g," ").trim();if(!v||wait)return;gwVoice.hush();if(aloud)gwVoice.unlock();inp.value="";inp.focus();
- const qk=quick(v),t=qk&&qk.t;
- if(qk&&qk.buy){wait=true;const r=await gwOpsRun(t.split(/\s*,\s*/).filter(Boolean).map(x=>["GROCERY ADD",x[0].toUpperCase()+x.slice(1)]));wait=false;show(r.say.join(" "),r.undo);out(r.ok?(r.undo?"Added "+t+".":"That's already on your list."):"That didn't save.");if(!r.ok)inp.value=v;return;}
- if(t){if(todoLines().some(l=>l.toLowerCase()==="- "+t.toLowerCase())){show(t+" is already on your to-do list.");out("That's already on your list.");return;}
-  wait=true;addTodo(t);try{await persist();show("✓ Added to your to-dos: "+t,t);out("Added "+t+".");}catch(x){show("That didn't save. Try again.");inp.value=v;}wait=false;return;}
- wait=true;show("One moment…");hist.push({role:"user",content:v});ctl=new AbortController();const mine=ctl;
- try{const a=await gwAsk(sel,hist,ctl.signal);if(mine.signal.aborted)return;const r=a.text||(a.saved.length?"Done.":"Sorry, I lost that. Could you say it again?");hist.push({role:"assistant",content:r});
-  const td=a.saved.filter(x=>x[0]==="TODO").map(x=>x[1]),nt=a.saved.filter(x=>x[0]==="NOTE").map(x=>x[1]),gr=a.saved.filter(x=>x[0]==="GROCERY").map(x=>x[1]);
-  if(!a.ok)show("That didn't save. Try again.");else show(r+(td.length?" ✓ Added to your to-dos: "+td.join(", "):"")+(gr.length?" ✓ On your grocery list: "+gr.join(", "):"")+(nt.length?" ✓ Saved to your notes: "+nt.join(", "):""),td.length===1&&!nt.length&&!gr.length?td[0]:null);out(a.ok?r:"That didn't save.");}
- catch(x){if(mine.signal.aborted)return;hist.pop();const c=x&&x.code;show(c==="rate_limited"?"Too many questions just now. Try again in a minute.":c==="not_granted"?"Claude needs your OK. Choose Allow when it asks, then send it again.":"I couldn't reach Claude. Try again.");inp.value=v;}
- if(mine===ctl)wait=false;};
-}
+const ref=p=>db.doc("data/users/"+uid+"/"+p);
 let box=null;
 async function review(){if(!(db&&uid)||busy)return;let items=[];
  try{const d=await ref("fromcalls").get();if(d.exists)items=JSON.parse(JSON.stringify((d.data()||{}).items||[]));}catch(e){return;}
@@ -2034,7 +1944,7 @@ async function review(){if(!(db&&uid)||busy)return;let items=[];
   try{const d=await ref("fromcalls").get(),all=((d.exists&&d.data())||{}).items||[];await ref("fromcalls").set({items:JSON.parse(JSON.stringify(all.slice(seen)))});}catch(e){}
   w.remove();box=null;add("hg",keep.length?"Saved.":"Cleared.");review();};
  bar.append(sv);w.append(bar);box=w;el("msgs").append(w);w.scrollIntoView({block:"nearest"});}
-const go=()=>{if(db&&uid&&notes&&!busy){if(onPhone){gwJobBook();gwCallGuide();}review();}else setTimeout(go,1500);};setTimeout(go,2500);
+const go=()=>{if(db&&uid&&notes&&!busy){review();}else setTimeout(go,1500);};setTimeout(go,2500);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!box)review();});
 }
 </script>
@@ -2125,7 +2035,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-22.25 · <a href="https://www.gnomework.ai/open#v=2026-12-22.25" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-22.26 · <a href="https://www.gnomework.ai/open#v=2026-12-22.26" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
