@@ -8,8 +8,8 @@
     ]},
     "dictation": {},
     "mcp": {"servers": [
-      {"server": "Google Calendar", "tools": ["list_events", "list_calendars"]},
-      {"server": "Gmail", "tools": ["search_threads"]}
+      {"server": "Google Calendar", "tools": ["list_events", "list_calendars", "create_event", "update_event"]},
+      {"server": "Gmail", "tools": ["search_threads", "create_draft"]}
     ]},
     "sample": {"images": true},
     "user": {}
