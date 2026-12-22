@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-22.45">
+<meta name="gnomework-version" content="2026-12-22.46">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. On a computer, any gnome can also be called for a voice chat. Also known as a family planner or household assistant.">
@@ -661,6 +661,8 @@ async function gwGot(){const P=me&&me.pendingAsk;if(!P||!P.id||gwGotB||busy||mod
  }catch(e){return false;}finally{gwGotB=false;}}
 /*gwRecipes: every recipe the person keeps in a recipe app, from that app's export file. Kitchen reads them, the app itself is never changed.*/
 const gwRecBase=()=>"data/users/"+uid+"/recipes",gwRecKey=t=>String(t||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+/* the order for Claude: only recipes that are not here yet, and the weekly check if the person says yes */
+function gwRecAsk(app){const B=gwRecBase();return "Kitchen gnome, bring in my new recipes from "+app+" for my Gnomework page. (1) In my own artifact titled Gnomework, read the database document "+B+"/parts/names and list the collection "+B+"/new: those recipes are there already. (2) Open "+app+" with Claude in Chrome, where I'm signed in, newest recipes first. Stop after 10 in a row that are there already. Only look, change nothing in "+app+". I sign in myself; never type a password. (3) For each new one, write one database document "+B+"/new/<short name in a-z and dashes> with exactly {title, text, items, app: \""+app+"\", at: the time now in ISO form}. text: a line Ingredients, each with its exact amount, one per line, then a line Steps, numbered, none left out. If a page rounds amounts, use the exact ones. items: what to buy, like \"Pork, 900 g\". (4) Write "+B+"/parts/checked with {at: the time now}. Touch nothing else. (5) Tell me how many you added. Then ask me once if you should do this every Sunday at 6 PM. If yes, make it a weekly scheduled task with these same steps, one that uses this computer and Chrome.";}
 let gwRecs=null,gwRecIx=null,gwRecAt=0,gwRecP=null;
 /* "140 g caster sugar" is kept as "caster sugar, 140 g", like every other ingredient on this page */
 const GWUNIT="(?:kg|mg|g|grams?|ml|cl|dl|l|lit(?:er|re)s?|oz|fl\\.? oz|ounces?|lbs?|pounds?|cups?|c|tbsps?|tablespoons?|tbs|tsps?|teaspoons?|pints?|quarts?|sticks?|cloves?|cans?|tins?|jars?|packs?|packets?|packages?|pkgs?|bunch(?:es)?|slices?|pinch(?:es)?|handfuls?|sprigs?|heads?|stalks?)\\.?",GWNUM="[\\d\u00bc-\u00be\u2150-\u215e][\\d\u00bc-\u00be\u2150-\u215e.,/]*(?:\\s+[\\d\u00bc-\u00be\u2150-\u215e][\\d\u00bc-\u00be\u2150-\u215e./]*)?(?:\\s*(?:-|\u2013|to)\\s*[\\d\u00bc-\u00be\u2150-\u215e][\\d\u00bc-\u00be\u2150-\u215e./]*)?",
@@ -705,15 +707,16 @@ async function gwRecRead(files,app,tell){const out=[],seen=new Set();let bad=0,p
  out.sort((a,b)=>a.title.localeCompare(b.title));return {r:out,bad,pdf};}
 /* the recipes, read once and then kept while the page is open */
 async function gwRecLoad(force){if(!(db&&uid))return [];if(gwRecP)return gwRecP;if(gwRecs&&!force&&Date.now()-gwRecAt<60000)return gwRecs;
- gwRecP=(async()=>{const a=await db.doc(gwRecBase()).get(),ix=a.exists?a.data():null;let L=gwRecs&&gwRecs.file&&ix&&gwRecIx&&gwRecIx.ver===ix.ver?gwRecs.file:null;
+ gwRecP=(async()=>{const a=await db.doc(gwRecBase()).get(),ix=a.exists?Object.assign({},a.data()):null;let L=gwRecs&&gwRecs.file&&ix&&gwRecIx&&gwRecIx.ver===ix.ver?gwRecs.file:null;
   if(!L){L=[];if(ix&&ix.parts){const P=await Promise.all(Array.from({length:Math.min(ix.parts,200)},(_,i)=>db.doc(gwRecBase()+"/parts/"+ix.ver+"-"+i).get()));if(P.some(x=>!x.exists))throw new Error("recipes incomplete");P.forEach(x=>L.push(...(x.data().r||[])));}}
   let N=[];try{if(db.collection)N=(await db.collection(gwRecBase()+"/new").get()).docs.map(x=>x.data());}catch(e){}
   const s=(v,n)=>typeof v==="string"?v.trim().slice(0,n):"";N=N.filter(x=>x&&s(x.title,140)&&s(x.text,12000)&&!(ix&&ix.at&&String(x.at||"")<ix.at&&L.some(y=>gwRecKey(y.title)===gwRecKey(x.title)))).sort((x,y)=>String(y.at||"").localeCompare(String(x.at||""))).filter((x,i,A)=>A.findIndex(y=>gwRecKey(y.title)===gwRecKey(x.title))===i).map(x=>{const t=s(x.text,12000),r={title:s(x.title,140),text:t,items:Array.isArray(x.items)&&x.items.length?x.items.filter(i=>typeof i==="string").map(i=>gwLine(i).slice(0,80)).slice(0,60):gwRecItems(t),at:s(x.at,30)};if(x.app)r.app=s(x.app,40);if(x.tags)r.tags=s(x.tags,200);return r;});
-  const nk=new Set(N.map(x=>gwRecKey(x.title))),A=L.filter(x=>!nk.has(gwRecKey(x.title))).concat(N);A.file=L;A.forEach(gwRecWords);gwRecs=A;gwRecIx=ix;gwRecAt=Date.now();return A;})();
+  const nk=new Set(N.map(x=>gwRecKey(x.title))),A=L.filter(x=>!nk.has(gwRecKey(x.title))).concat(N);A.file=L;A.forEach(gwRecWords);if(ix)try{const c=await db.doc(gwRecBase()+"/parts/checked").get(),t=c.exists&&s(c.data().at,30);if(t&&t>String(ix.checked||""))ix.checked=t;}catch(e){}gwRecs=A;gwRecIx=ix;gwRecAt=Date.now();return A;})();
  try{return await gwRecP;}catch(e){return gwRecs||[];}finally{gwRecP=null;}}
 /* the old recipes stay until every new one is in */
 async function gwRecSave(R,app){const at=new Date().toISOString(),v=Date.now().toString(36),enc=new TextEncoder(),parts=[];let cur=[],size=0;for(const r of R){const z=enc.encode(JSON.stringify(r)).length+1;if(size+z>180000&&cur.length){parts.push(cur);cur=[];size=0;}cur.push(r);size+=z;}if(cur.length)parts.push(cur);
  const o=await db.doc(gwRecBase()).get(),was=o.exists?o.data():null;for(let i=0;i<parts.length;i++)await db.doc(gwRecBase()+"/parts/"+v+"-"+i).set({r:parts[i]});
+ await db.doc(gwRecBase()+"/parts/names").set({t:R.map(r=>r.title)});
  await db.doc(gwRecBase()).set({v:1,ver:v,parts:parts.length,n:R.length,app,at,checked:at});
  if(was&&was.ver&&was.ver!==v)for(let i=0;i<(was.parts||0);i++)await db.doc(gwRecBase()+"/parts/"+was.ver+"-"+i).delete().catch(()=>{});
  gwRecs=null;gwRecAt=0;return gwRecLoad(true);}
@@ -749,12 +752,14 @@ const gwRecDay=x=>{const d=new Date(x);return isNaN(d)?"":d.toLocaleDateString([
 async function gwRecShow(){if(busy)return;gwTalk("kitchen");const b=gwAdd("kitchen","One moment\u2026","think"),L=(await gwRecLoad(true)).slice().sort((x,y)=>x.title.localeCompare(y.title));b.classList.remove("think");const app=(me.apps||{}).kitchen||(gwRecIx&&gwRecIx.app)||"",ck=gwRecIx&&(gwRecIx.checked||gwRecIx.at);
  if(!L.length){b.textContent="This is your recipe box. It's empty. Bring in your recipes once, and you can ask me for any of them.";b.append(gwRecIn(app,false));b.parentNode.scrollIntoView({block:"nearest"});return;}
  b.textContent="Your recipe box: "+L.length+(L.length===1?" recipe":" recipes")+(app?" from "+app:"")+".";
+ /* a box filled before the names were kept apart */if(gwRecs.file&&gwRecs.file.length)db.doc(gwRecBase()+"/parts/names").get().then(x=>{if(!x.exists)return db.doc(gwRecBase()+"/parts/names").set({t:gwRecs.file.map(r=>r.title)});}).catch(()=>{});
  const w=mk("div","gwRecB"),q=document.createElement("input"),l=mk("div","gwRecL"),none=mk("p","hand","Nothing by that name."),one=mk("div","hide");q.type="search";q.placeholder="Search by name or ingredient";q.setAttribute("aria-label","Search your recipes");none.style.margin="10px 0";none.classList.add("hide");
  const rows=L.map((r,i)=>{const d=mk("button","gwRecN",r.title);d.type="button";d.dataset.i=i;return d;}),hay=L.map(r=>[gwRecKey(r.title),gwRecKey((r.tags||"")+" "+(r.items||[]).join(" "))]);l.append(...rows);
  q.oninput=()=>{const W=gwRecKey(q.value).split(" ").filter(Boolean),a=[],z=[];rows.forEach((d,i)=>{const t=W.every(x=>hay[i][0].includes(x)),g=t||W.every(x=>hay[i][0].includes(x)||hay[i][1].includes(x));if(t)a.push(d);else if(g)z.push(d);});l.replaceChildren(...a,...z);l.scrollTop=0;none.classList.toggle("hide",!!(a.length+z.length));l.classList.toggle("hide",!(a.length+z.length));};
  l.onclick=e=>{const d=e.target.closest(".gwRecN");if(!d)return;const r=L[+d.dataset.i],bk=mk("button","alt","\u2190 All recipes"),sh=mk("button",null,"What do I need to buy?"),h=mk("h3",null,r.title),y=l.scrollTop;bk.type=sh.type="button";h.style.margin="12px 0 8px";bk.onclick=()=>{one.replaceChildren();one.classList.add("hide");w.classList.remove("hide");l.scrollTop=y;d.focus();};
   sh.onclick=()=>{if(!busy)gwGotCard(r.app||app||"recipes",r.title,r.items||[],x=>{history.push({role:"assistant",content:x});return x;},r.text);};sh.style.marginTop="12px";one.replaceChildren(bk,h,gwRecipeBox(r.text));if((r.items||[]).length)one.append(sh);w.classList.add("hide");one.classList.remove("hide");b.parentNode.scrollIntoView({block:"start"});bk.focus({preventScroll:true});};
  w.append(q,l,none);const n=mk("p","hand",(ck?"Last checked "+gwRecDay(ck)+". ":"")+(app?"To change a recipe, change it in "+app+".":""));n.style.margin="10px 0";w.append(n);
+ if(app&&!onPhone){const m=gwRecAsk(app),k=document.createElement("a");k.className="hoff-b";k.target="_blank";k.rel="noopener";k.href=gwAskUrl(m);k.textContent="Check for new recipes";k.style.margin="0 10px 10px 0";k.addEventListener("click",()=>{gwRecAt=0;gwOpened(w,m);});const e=mk("p","hand","Claude looks in "+app+" for new ones"+(gwInApp?". Your browser opens for a moment, press the button there, then press Send.":". Press Send in the chat that opens.")+" It can also do this every week.");e.style.margin="0 0 10px";w.append(k,e);}
  const more=mk("button","alt","Bring in a newer file");more.type="button";more.onclick=()=>{more.replaceWith(gwRecIn(app,true));};w.append(more);b.append(w,one);b.parentNode.scrollIntoView({block:"start"});}
 function gwRecIn(app,again){const cb=!app||/^(cookbook|cookbookmanager|thecookbookapp)$/.test(gwNm(app)),c=mk("div","hoff");c.style.marginTop="12px";c.append(mk("div","hoff-t",again?"Bring in a newer file":"Bring in all my recipes"));const p=mk("p",null,cb?"In CookBook, open the side menu, then Settings, then Backup / Export recipes. Pick CookBook (CB), not PDF, and save the ZIP file.":"In "+app+", look in the settings for Export or Backup and save the file. ZIP, JSON or text works. PDF doesn't.");p.style.margin="0 0 10px";c.append(p);
  const f=document.createElement("input");f.type="file";f.multiple=true;f.className="hide gwRecIn";const a=mk("button","hoff-b","Choose the file");a.type="button";a.onclick=()=>f.click();f.onchange=()=>{const F=Array.from(f.files||[]);f.value="";if(F.length)gwRecTake(F);};c.append(a,f);
@@ -2508,7 +2513,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-22.45 · <a href="https://www.gnomework.ai/open#v=2026-12-22.45" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-22.46 · <a href="https://www.gnomework.ai/open#v=2026-12-22.46" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
