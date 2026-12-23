@@ -2000,7 +2000,7 @@ function gwWebQ(t){return [...String(t||"").matchAll(GWWEBRE)].map(m=>m[1].repla
 const gwNoWeb=t=>String(t||"").replace(GWWEBRE,"").replace(/\n[ \t*_`]*(?:W|WE|WEB|WEB S|WEB SE|WEB SEA|WEB SEAR|WEB SEARC|WEB SEARCH)[ \t]*$/i,"").replace(/^[ \t*_`]*WEB(?: S[A-Z]{0,5})?[ \t]*$/,"").replace(/\n{3,}/g,"\n\n").trim();
 /* the gnome still says it can't look something up */
 const GWWEBCANT=/\b(?:can(?:'|\u2019)?t|cannot|can not|not able to|unable to|don(?:'|\u2019)?t have (?:a way|access|the ability) to)\b[^.!?\n]{0,30}\b(?:search|browse|look (?:that|this|it|things|those) up|look up|check|access|see)\b[^.!?\n]{0,40}\b(?:web|internet|online|live|websites?|right now|current|real[- ]time)\b/i;
-/* what may not leave this home, taken out again by the page. A name that is also a place (in Charlotte) stays */
+/* what may not leave this home, taken out again by the page. A name that is also a place (in Austin) stays */
 function gwWebClean(q){q=String(q||"").replace(/\s+/g," ");const N=new Set();const add=x=>{x=String(x||"").trim();if(x.length>1)N.add(x);};
  try{gwPeople().forEach(p=>{add(p.n);p.n.split(" ").forEach(add);p.also.forEach(add);});}catch(e){}
  try{gtHouseNames().forEach(add);}catch(e){}
