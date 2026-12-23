@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-22.59">
+<meta name="gnomework-version" content="2026-12-22.60">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. On a computer, any gnome can also be called for a voice chat. Also known as a family planner or household assistant.">
@@ -688,14 +688,23 @@ function gwFlat(v){if(v==null||typeof v==="boolean")return [];if(Array.isArray(v
   const q=[v.quantity!=null&&typeof v.quantity!=="object"?v.quantity:v.amount!=null&&typeof v.amount!=="object"?v.amount:"",typeof v.unit==="string"?v.unit:(v.unit&&v.unit.name)||"",typeof v.food==="string"?v.food:(v.food&&v.food.name)||t||n].join(" ").trim();return gwFlat(t&&!v.food&&v.quantity==null&&v.amount==null?t:q);}
  return String(v).replace(/<br\s*\/?>|<\/(p|li|div)>/gi,"\n").replace(/<[a-z\/][^>]*>/gi,"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);}
 function gwRecMake(o,app){const F={};Object.keys(o||{}).forEach(k=>{const n=k.toLowerCase().replace(/[^a-z]/g,"");if(!(n in F))F[n]=o[k];});const g=(...n)=>{for(const x of n)if(F[x]!=null&&F[x]!=="")return F[x];return null;},one=v=>gwFlat(v).join(", ").slice(0,200);
- const title=one(g("name","title","recipename")).slice(0,140),ing=gwFlat(g("ingredients","recipeingredient","recipeingredients","ingredientlist")),st=gwFlat(g("directions","instructions","recipeinstructions","method","steps","preparation")),nt=gwFlat(g("notes","note"));if(!title||(!ing.length&&!st.length))return null;
+ const title=one(g("name","title","recipename")).slice(0,140),ing=gwFlat(g("ingredients","recipeingredient","recipeingredients","ingredientlist")),st=gwFlat(g("directions","instructions","recipeinstructions","method","steps","preparation")),nt=gwFlat(g("notes","note"));if(!title||(!ing.length&&!st.length))return null;if(!st.length)nt.unshift(...gwFlat(g("description")));
  const dur=v=>{const x=one(v),m=x.match(/^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?/);if(m&&/^P/.test(x))return [m[1]&&m[1]+" d",m[2]&&m[2]+" h",m[3]&&m[3]+" min"].filter(Boolean).join(" ");return /^0+(\s*[a-z]+)?$/i.test(x)?"":x;};
- const top=[["Serves",one(g("servings","recipeyield","yield","serves"))],["Prep",dur(g("preptime"))],["Cook",dur(g("cooktime"))],["Total",dur(g("totaltime"))]].filter(x=>x[1]).map(x=>x[0]+": "+x[1]).join(". "),src=one(g("source","sourceurl","url","orgurl"));let n=0;
+ const top=[["Serves",one(g("servings","recipeyield","yield","serves"))],["Prep",dur(g("preptime"))],["Cook",dur(g("cooktime"))],["Total",dur(g("totaltime","othertime"))]].filter(x=>x[1]).map(x=>x[0]+": "+x[1]).join(". "),src=one(g("source","sourceurl","url","orgurl"));let n=0;
  const text=[].concat(top?[top]:[],ing.length?["Ingredients"].concat(ing):[],st.length?["Steps"].concat(st.map(x=>/:$/.test(x)&&x.length<60?x:(++n)+". "+x.replace(/^(?:step\s*)?\d{1,2}\s*[.):]\s+/i,""))):[],nt.length?["Notes"].concat(nt):[],/^https?:\/\//.test(src)?["From: "+src]:[]).join("\n").slice(0,12000);
- const tags=["tags","categories","category","courses","course","collections","collection","recipecategory","recipecuisine","cuisine","keywords"].flatMap(k=>gwFlat(F[k])).filter((x,i,a)=>a.indexOf(x)===i).join(", ").slice(0,200),r={title,text,items:gwRecItems(text)};if(tags)r.tags=tags;if(app)r.app=app;return r;}
+ const tags=["tags","categories","category","courses","course","collections","collection","recipecategory","recipecuisine","cuisine","keywords"].flatMap(k=>gwFlat(F[k])).flatMap(x=>x.split(/\s*,\s*/)).filter(x=>x).filter((x,i,a)=>a.indexOf(x)===i).join(", ").slice(0,200),r={title,text,items:gwRecItems(text)};if(tags)r.tags=tags;if(app)r.app=app;return r;}
 /* enough YAML for recipe files: key: value, key: | blocks, and - lists */
-function gwYaml(t){const L=String(t).replace(/^\ufeff/,"").split(/\r?\n/),o={},un=v=>{v=v.trim();if(/^"[^]*"$/.test(v)){try{return JSON.parse(v.replace(/\\ /g," "));}catch(e){return v.slice(1,-1);}}return /^'[^]*'$/.test(v)?v.slice(1,-1).replace(/''/g,"'"):v;};let k=null,buf=[];
- const end=()=>{if(k===null)return;while(buf.length&&!buf[buf.length-1].trim())buf.pop();const h=buf.shift()||"";if(/^"/.test(h.trim())&&buf.length)o[k]=un(buf.reduce((a,x)=>/\\$/.test(a)?a.slice(0,-1)+x.trim():a+(x.trim()?(/\n$/.test(a)?"":" ")+x.trim():"\n"),h.trim()).replace(/\n/g,"\\n"));else if(!buf.length)o[k]=/^[|>][+-]?\d?$/.test(h.trim())?"":un(h);else{const li=buf.filter(x=>x.trim()).every(x=>/^\s*- /.test(x));o[k]=li?buf.filter(x=>x.trim()).map(x=>un(x.replace(/^\s*- /,"").replace(/^(name|text|ingredient|step)\s*:\s+/i,""))):(/^[|>]/.test(h.trim())||!h.trim()?"":h+"\n")+buf.map(x=>x.trim().replace(/^- /,"")).join("\n");}k=null;buf=[];};
+function gwYaml(t){const L=String(t).replace(/^\ufeff/,"").split(/\r?\n/),o={},ind=x=>x.match(/^\s*/)[0].length;
+ /* wrapped lines are one line, an empty line is a new one */
+ const fold=(A,q)=>A.reduce((a,x)=>{x=x.trim();if(a===null)return x;if(!x)return a+"\n";if(q&&/(^|[^\\])(\\\\)*\\$/.test(a))return a.slice(0,-1)+x;return a+(/\n$/.test(a)||!a?"":" ")+x;},null)||"";
+ const val=(h,C)=>{h=h.trim();C=C.slice();while(C.length&&!C[C.length-1].trim())C.pop();const m=h.match(/^([|>])[+\-\d]*$/);
+  if(m){const n=Math.min(...C.filter(x=>x.trim()).map(ind)),D=C.map(x=>x.slice(n).replace(/^- /,""));return m[1]==="|"?D.join("\n"):fold(D);}
+  if(/^"/.test(h)){const v=fold([h].concat(C),true);if(/^"[^]*"$/.test(v)){try{return JSON.parse(v.replace(/\n/g,"\\n").replace(/\t/g,"\\t").replace(/\\([^"\\\/bfnrtu])/g,(x,c)=>c==="x"?"\\u00":c==="_"?"\u00a0":c==="e"||c==="0"?"":c));}catch(e){return v.slice(1,-1);}}return v;}
+  if(/^'/.test(h)){const v=fold([h].concat(C));return /^'[^]*'$/.test(v)?v.slice(1,-1).replace(/''/g,"'"):v;}
+  if(/^(\[\s*\]|\{\s*\}|~|null)$/.test(h)&&!C.length)return "";return h?fold([h].concat(C)):C.map(x=>x.trim()).join("\n");};
+ const list=C=>{const f=C.find(x=>x.trim()),n=ind(f),A=[];for(const l of C){if(l.trim()&&ind(l)===n&&/^\s*-(\s|$)/.test(l))A.push([l.slice(n+1).trim(),[]]);else A[A.length-1][1].push(l);}
+  return A.map(([h,r])=>{const kv=/^\s*(name|text|title|ingredient|step|amount|quantity|unit|food|note)\s*:(\s|$)/i,R=r.filter(x=>x.trim());if(kv.test(h)&&R.length&&R.every(x=>kv.test(x)))return gwYaml([h].concat(R.map(x=>x.trim())).join("\n"));return val(h.replace(/^(name|text|ingredient|step)\s*:\s+/i,""),r);});};
+ let k=null,buf=[];const end=()=>{if(k===null)return;const h=buf.shift()||"",f=buf.find(x=>x.trim());o[k]=!h.trim()&&f&&/^\s*-(\s|$)/.test(f)?list(buf.slice(buf.indexOf(f))):val(h,buf);k=null;buf=[];};
  for(const l of L){if(/^(---|\.\.\.)\s*$/.test(l)||/^#/.test(l))continue;const m=l.match(/^([A-Za-z][\w .-]{0,40}?)\s*:(?:\s+(.*)|\s*)$/);if(m){end();k=m[1];buf=[m[2]||""];}else if(k!==null)buf.push(l);}end();return o;}
 /* one file out of the export: a list of recipes, empty when there is none in it */
 function gwRecFile(name,t,app){t=String(t||"").replace(/^\ufeff/,"");const all=x=>{const a=Array.isArray(x)?x:x&&typeof x==="object"?(Array.isArray(x.recipes)?x.recipes:Array.isArray(x["@graph"])?x["@graph"]:x.recipe&&typeof x.recipe==="object"?[x.recipe]:[x]):[];return a.map(o=>o&&typeof o==="object"?gwRecMake(o,app):null).filter(Boolean);};
@@ -711,12 +720,12 @@ function gwUnzip(u){const v=new DataView(u.buffer,u.byteOffset,u.byteLength),td=
  let n=v.getUint16(e+10,true),p=v.getUint32(e+16,true);for(;n>0&&p+46<=u.length&&v.getUint32(p,true)===0x02014b50;n--){const how=v.getUint16(p+10,true),z=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),h=v.getUint32(p+42,true),name=td.decode(u.subarray(p+46,p+46+nl));p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true);
   o.push({name,get:async()=>{const a=h+30+v.getUint16(h+26,true)+v.getUint16(h+28,true),d=u.slice(a,a+z);return how===0?d:gwInflate(d,"deflate-raw");}});}return o;}
 /* {r: recipes, bad: files with no recipe in them, pdf: how many of those are PDFs} */
-async function gwRecRead(files,app,tell){const out=[],seen=new Set();let bad=0,pdf=0,n=0;
- const eat=async(name,u,deep)=>{if(u[0]===0x50&&u[1]===0x4b&&deep<4){for(const e of gwUnzip(u)){if(/\/$/.test(e.name)||/(^|\/)(__MACOSX|\.)/.test(e.name)||/\.(jpe?g|png|gif|webp|heic|css|js)$/i.test(e.name))continue;let d=null;try{d=await e.get();}catch(x){bad++;continue;}await eat(e.name.split("/").pop(),d,deep+1);if(tell&&++n%50===0){tell(out.length);await new Promise(r=>setTimeout(r,0));}}return;}
+async function gwRecRead(files,app,tell){const out=[],seen=new Set();let bad=0,pdf=0,cb=0,n=0;
+ const eat=async(name,u,deep)=>{if(u[0]===0x50&&u[1]===0x4b&&deep<4){for(const e of gwUnzip(u)){if(/\/$/.test(e.name)||/(^|\/)(__MACOSX|\.)/.test(e.name)||/\.(jpe?g|png|gif|webp|heic|css|js)$|(^|\/)readme\.txt$/i.test(e.name))continue;let d=null;try{d=await e.get();}catch(x){bad++;continue;}await eat(e.name.split("/").pop(),d,deep+1);if(tell&&++n%50===0){tell(out.length);await new Promise(r=>setTimeout(r,0));}}return;}
   if(u[0]===0x1f&&u[1]===0x8b&&deep<5)return eat(name,await gwInflate(u,"gzip"),deep+1);if(/\.pdf$/i.test(name)||(u[0]===0x25&&u[1]===0x50&&u[2]===0x44&&u[3]===0x46)){pdf++;bad++;return;}
-  let r=[];try{r=gwRecFile(name,new TextDecoder().decode(u),app);}catch(e){}if(!r.length){bad++;return;}r.forEach(x=>{const k=gwRecKey(x.title)+"|"+x.text;if(!seen.has(k)){seen.add(k);out.push(x);}});};
+  let r=[];try{r=gwRecFile(name,new TextDecoder().decode(u),app);}catch(e){}if(!r.length){bad++;if(/\.cookbook$/i.test(name))cb++;return;}r.forEach(x=>{const k=gwRecKey(x.title)+"|"+x.text;if(!seen.has(k)){seen.add(k);out.push(x);}});};
  for(const f of files)await eat(f.name,new Uint8Array(await f.arrayBuffer()),0);
- out.sort((a,b)=>a.title.localeCompare(b.title));return {r:out,bad,pdf};}
+ out.sort((a,b)=>a.title.localeCompare(b.title));return {r:out,bad,pdf,cb};}
 /* the recipes, read once and then kept while the page is open */
 async function gwRecLoad(force){if(!(db&&uid))return [];if(gwRecP)return gwRecP;if(gwRecs&&!force&&Date.now()-gwRecAt<60000)return gwRecs;
  gwRecP=(async()=>{const a=await db.doc(gwRecBase()).get(),ix=a.exists?Object.assign({},a.data()):null;let L=gwRecs&&gwRecs.file&&ix&&gwRecIx&&gwRecIx.ver===ix.ver?gwRecs.file:null;
@@ -762,7 +771,7 @@ function gwShowRec(t){const m=String(t||"").match(/(?:^|\n)[ \t*_`]*SHOW RECIPE:
 function gwRecByName(n){const L=gwRecs||[],k=gwRecKey(n);if(!k)return null;const e=L.find(x=>gwRecKey(x.title)===k);if(e)return e;const w=[...new Set(gwRecTok(n))];if(!w.length)return null;const c=L.filter(r=>w.every(x=>r.w.t.has(x)));return c.sort((a,b)=>a.title.length-b.title.length)[0]||null;}
 const gwRecDay=x=>{const d=new Date(x);return isNaN(d)?"":d.toLocaleDateString([],{month:"short",day:"numeric"});};
 /* recipe apps whose export is confirmed. s: the steps, web: it has a website Claude can look at for new ones */
-const GWRAPP={CookBook:{re:/^(the)?cookbook(manager|app)?$/,web:1,s:"In CookBook, open the side menu, then Settings, then Backup / Export recipes. Pick CookBook (CB), not PDF, and save the ZIP file."},
+const GWRAPP={CookBook:{re:/^(the)?cookbook(manager|app)?$/,web:1,s:"In CookBook, open the side menu, then Settings, then Export all recipes, under Backup. Pick YAML files and press Backup. It saves a ZIP file."},
  Paprika:{re:/^paprika(recipemanager)?\d?$/,s:"In Paprika, open the menu, then Settings, then Export Recipes. Keep Paprika Recipe Format, press Export and save the file."},
  Mela:{re:/^mela$/,s:"In Mela on your Mac, right-click All in the left side menu, press All Recipes and save the file."},
  "Plan to Eat":{re:/^plantoeat$/,web:1,s:"On the Plan to Eat website, click the Account icon, then My Account. Under Export My Recipes, choose .csv and save the file."}};
@@ -815,7 +824,7 @@ function gwRecIn(app,again,o){const ka=app?gwRecApp(app):"CookBook",c=mk("div","
  const f=document.createElement("input");f.type="file";f.multiple=true;f.className="hide gwRecIn";const a=mk("button","hoff-b","Choose the file");a.type="button";a.onclick=()=>f.click();f.onchange=()=>{const F=Array.from(f.files||[]);f.value="";if(F.length)gwRecTake(F,false,o);};c.append(a,f);
  const z=mk("p",null,"I only read the file. Nothing changes in "+(app||"your app")+".");z.style.margin="10px 0 0";c.append(z);return c;}
 async function gwRecTake(files,quiet,o){if(busy||!(db&&uid))return false;busy=true;gwTalk("kitchen");const b=quiet?null:gwAdd("kitchen","Reading your recipes\u2026","think"),app=(o&&o.app)||(me.apps||{}).kitchen||"CookBook";let x;try{x=await gwRecRead(files,app,n=>{if(b)b.textContent="Reading your recipes\u2026 "+n;});}catch(e){x={r:[],bad:1,pdf:0};}busy=false;
- if(quiet&&x.r.length<3)return false;const box=b||gwAdd("kitchen","");box.classList.remove("think");if(!x.r.length){box.textContent=x.pdf?"Those are PDFs, and I can't read recipes from them. Export again and pick CookBook (CB) or Text.":"I found no recipes in that file. Export again and pick CookBook (CB) or Text, then choose the ZIP file.";return true;}
+ if(quiet&&x.r.length<3)return false;const box=b||gwAdd("kitchen","");box.classList.remove("think");if(!x.r.length){box.textContent=x.cb?"Only CookBook can open that format. Export again, pick YAML files, then choose the new ZIP file.":x.pdf?"Those are PDFs, and I can't read recipes from them. Export again and pick YAML or Text.":"I found no recipes in that file. Export again and pick YAML or Text, then choose the ZIP file.";return true;}
  gwRecCheck(box,x,app,o);return true;}
 function gwRecCheck(b,x,app,o){const off=new Set(),R=x.r;b.textContent="I found "+R.length+(R.length===1?" recipe":" recipes")+"."+(x.bad?" "+x.bad+(x.bad===1?" file":" files")+" had no recipe I could read.":"")+" Press Remove on any you don't want, then save.";
  const w=mk("div","gwRecL"),go=mk("button",null,""),say=()=>{const n=R.length-off.size;go.textContent="Save "+n+(n===1?" recipe":" recipes");go.disabled=!n;};go.type="button";
@@ -2910,7 +2919,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-22.59 · <a href="https://www.gnomework.ai/open#v=2026-12-22.59" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-22.60 · <a href="https://www.gnomework.ai/open#v=2026-12-22.60" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
