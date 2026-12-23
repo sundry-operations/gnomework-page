@@ -11,7 +11,7 @@
       {"server": "Google Calendar", "tools": ["list_events", "list_calendars", "create_event", "update_event"]},
       {"server": "Gmail", "tools": ["search_threads", "create_draft"]}
     ]},
-    "sample": {"images": true},
+    "sample": {"images": true, "webSearch": true},
     "tts": {},
     "user": {}
   }
