@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-22.60">
+<meta name="gnomework-version" content="2026-12-22.61">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. On a computer, any gnome can also be called for a voice chat. Also known as a family planner or household assistant.">
@@ -163,8 +163,9 @@ summary{cursor:pointer;font-weight:600}
     <div class="sghl"><a class="clink" href="https://www.gnomework.ai/help" target="_blank" rel="noopener">How Gnomework works</a></div>
    </div>
    <div class="sgp sgdanger" id="setReset"><h3>Start over</h3>
-    <p class="note">Deletes your household notes and setup in this page, so you can set up again from the beginning.</p>
+    <p class="note">Clears this page so you can set up again. You choose first what to keep.</p>
     <button class="alt" id="bReset">Start over</button>
+    <div id="gwErase" class="hide" role="group" aria-label="What do you want to keep?"></div>
    </div>
    <div class="sgp sgown hide" id="setOwner"><h3>Only you see this</h3></div>
   </details>
@@ -2016,7 +2017,7 @@ el("bPaste").onclick=async()=>{
  clearErr();el("bStart").onclick();
 };
 el("bStart").onclick=()=>{
- me={phone:pasteDev.phone||"",computer:pasteDev.computer||"",name:el("fName").value.trim(),hg:el("fHG").value.trim(),adults:el("fAdults").value.trim(),kids:el("fKids").value.trim(),pets:el("fPets").value.trim()};hgPill();
+ me=Object.assign({},me,{phone:pasteDev.phone||"",computer:pasteDev.computer||"",name:el("fName").value.trim(),hg:el("fHG").value.trim(),adults:el("fAdults").value.trim(),kids:el("fKids").value.trim(),pets:el("fPets").value.trim()});hgPill();
  el("basics").classList.add("hide");
  const parts=["Name: "+(me.name||"(not given)")];
  if(me.adults)parts.push("Other grown-up: "+me.adults);
@@ -2109,7 +2110,7 @@ async function writeNotes(){
  const prompt="Write short household notes in plain text, no markdown, no emoji.\nStart with these two lines exactly:\nMy name: "+(me.name||"(not given)")+"\nHead Gnome: "+hg()+"\nThen a Household section: adults, children (first names and ages only), pets, work and school times, regular activities, who usually handles what, what usually shifts. Use only what is below. Leave out anything not given. If the interview names another grown-up (like a partner), list them as an adult in the household using the name as given. Never comment on what is unclear or missing; just leave it out.\nThen a MY ROUTINES list, one line each, in this form: Helper | task | how often. Helper is one of Kitchen, Money, Nest, Party, Roam, Zoo, Play, or Family.\nBASICS\nOther grown-up: "+(me.adults||"none")+"\nChildren: "+(me.kids||"none")+"\nPets: "+(me.pets||"none")+(me.about?"\nIn their own words: "+me.about:"")+(me.phone||me.computer?"\nPhone: "+(me.phone||"not answered")+"\nComputer: "+(me.computer||"not answered")+"\n(Copy the Phone and Computer lines exactly into the TOOLS section.)":"")+(pasteBdays?"\n\nBIRTHDAYS (copy these lines exactly under a BIRTHDAYS heading after the household section)\n"+pasteBdays:"")+"\n\nINTERVIEW\n"+qa+(toolsLine?"\n\nTOOLS THEY USE\n"+toolsLine+"\nAdd a Tools section after the household section, one line per tool exactly as given. Never say anything is connected; connecting is up to the person.":"")+"\n\nOutput only the notes.";
  try{
   const t=await ask([{role:"user",content:"You are the Head Gnome of a household. "+RULES+"\n\n"+prompt}],x=>{if(x&&x.text)b.textContent="Writing your household notes…";});
-  b.parentNode.remove();notes=withTodos(gwCleanNotes(t));
+  b.parentNode.remove();notes=gwPartsBack(withTodos(gwCleanNotes(t)),me.startKept);
   add("hg","Here are your notes. Fix anything that is wrong, then press save.");
   el("notesText").value=notes;el("notesBox").classList.remove("hide");
  }catch(e){b.parentNode.remove();fail(e);el("askForm").classList.remove("hide");}
@@ -2251,6 +2252,8 @@ async function gwChatBack(){gwCh.on=false;gwCh.id=gwChNew();if(!db||!uid)return;
  if(S.length){const d=mk("details","gwOld gwOldL");d.append(mk("summary",null,"Earlier chats"));S.reverse().forEach(c=>{const q=c.m.find(x=>x.w==="me"),b=mk("button","alt",(c.k&&HELP[c.k]?gwName(c.k)+": ":"")+String(q?q.t:c.m[0].t).replace(/\s+/g," ").slice(0,60)+" ("+gwChWhen(c.at)+")");b.type="button";b.onclick=()=>{if(busy)return;const w=gwChShow(c);b.remove();d.open=false;if(!d.querySelector("button.alt"))d.remove();const at=el("msgs").querySelector(".gwHello");at?at.before(w):el("msgs").prepend(w);w.scrollIntoView({block:"start"});};d.append(b);});
   const x=mk("button","linkb","Clear earlier chats");x.type="button";x.onclick=async()=>{d.remove();const keep=gwCh.id;gwChBusy=gwChBusy.then(async()=>{const s=(await gwChAll()).filter(c=>c.id===keep);await gwChDoc().set({v:1,s});}).catch(()=>{});};d.append(x);el("msgs").prepend(d);}
  if(back)keepInView(el("msgs").lastElementChild);}
+/* a page that was just set up keeps its chats from here on */
+function gwChatStart(){[...el("msgs").children].forEach(r=>r.classList.add("gwHello"));gwCh.old=[];gwCh.last="";return gwChatBack();}
 async function gwChatClear(){gwCh.on=false;gwCh.old=[];gwCh.last="";clearTimeout(gwCh.t);if(db&&uid)try{await gwChBusy;await gwChDoc().delete();}catch(e){}}
 el("askForm").onsubmit=async ev=>{
  ev.preventDefault();let v=el("askInput").value.trim();if(attach&&!v&&!busy&&mode!=="setup")v="Please read the attached file and tell me what matters in it.";if(!v)return;if(busy){gwWait();return;}gwWaitOff();el("askInput").value="";
@@ -2320,7 +2323,7 @@ el("askInput").addEventListener("input",()=>{if(gwWaitT)gwWaitOff();});
 gwChatBox(el("askInput"));new MutationObserver(gwWhoDraw).observe(el("msgs"),{childList:true,subtree:true});
 let pendingEvening=false;let pendingWeek=false;
 async function runWeek(v){const nd=/^(nothing|no|none|nope|nothing different|no changes?|same)[.! ]*$/i.test(v||"");await run("Plan my week","Plan my week. "+(gwSun()?"Build the coming week, from tomorrow, Monday, to next Sunday, never today,":"Build the rest of this actual week, from today to Sunday,")+" from the regular week in the notes. Also put any birthday from the BIRTHDAYS list in the notes on its day, as \"Birthday: name\", and anything from the SCHOOL DATES list in the notes that falls in these days on its day, saying which child it is for. Write each child name exactly as it is spelled in the notes, and never swap it for another person's name from the calendar. If a day has no birthday, say nothing about birthdays; never write \"Birthday: none\" or \"none listed\". Never add a time of day or any detail that is not in the notes or calendar (for example, do not say it is in the morning unless it says so). A flag about a school break should only say when it starts and who it is for; never suggest childcare. Never add a date that is not in the notes. "+(gwSun()?"The week to plan":"This week")+" is "+weekDates(gwSun()?7:0)+". Put Christmas Eve, Christmas Day, Thanksgiving, New Year's Eve or New Year's Day on its day when it falls this week. Use the CALENDAR data when present. "+(!v?"":nd?"The person says nothing is different this week.":"The person says what is different this week: \""+v+"\". Put only what they said into the right days, and never add anything they did not say.")+medRule().replace("that day","on a day")+" Greeting: Here is your week, "+(me.name||"there")+".","week");}
-el("bSave").onclick=async()=>{{const t=gwCleanNotes(el("notesText").value);notes=gwEditBase===null?t:gwMerge(gwCleanNotes(gwEditBase),t,gwCleanNotes(notes));gwEditBase=null;}syncHg();const first=!me.savedOnce;me.savedOnce=true;await persist();gwAdd(first?"head":gwToNow(),first?"Saved. Your first to-dos are at the end of your notes: to find this page again, pin it. On a phone, press and hold the page in your Artifacts list, then choose Pin. On a computer, press Keep in the sidebar, or the ··· menu, then Pin. Delete any setup chat you used. Your morning brief, evening brief and weekly plan are under "+hg()+".":"Saved.");daily();if(first&&!isSet("head")&&!busy){setTimeout(()=>{try{if(!isSet("head")&&!busy)startTask(setupTask("head"));}catch(e){}},0);}};
+el("bSave").onclick=async()=>{{const t=gwCleanNotes(el("notesText").value);notes=gwEditBase===null?t:gwMerge(gwCleanNotes(gwEditBase),t,gwCleanNotes(notes));gwEditBase=null;}syncHg();const first=!me.savedOnce;me.savedOnce=true;delete me.startKept;await persist();if(!gwCh.on)gwChatStart();gwAdd(first?"head":gwToNow(),first?"Saved. Your first to-dos are at the end of your notes: to find this page again, pin it. On a phone, press and hold the page in your Artifacts list, then choose Pin. On a computer, press Keep in the sidebar, or the ··· menu, then Pin. Delete any setup chat you used. Your morning brief, evening brief and weekly plan are under "+hg()+".":"Saved.");daily();if(first&&!isSet("head")&&!busy){setTimeout(()=>{try{if(!isSet("head")&&!busy)startTask(setupTask("head"));}catch(e){}},0);}};
 el("bCopy").onclick=async()=>{try{await navigator.clipboard.writeText(el("notesText").value);el("bCopy").textContent="Copied";}catch(e){el("notesText").select();el("bCopy").textContent="Select and copy";}};
 el("bMorning").onclick=()=>{gwQ||add("me","Morning brief");return run("Morning brief","Morning brief: a short snapshot of things to know about today. Only real, specific things for today. Never write that something is missing or empty (no lines like No birthdays or school dates today, or Nothing before noon). Leave out routine jobs that happen the same way every day, such as pet feeding, dog walks or school drop-off. Blocks hold only things with a time of day. Each item appears once, in the part of the day where it starts, even if it runs longer: a 13:00 to 21:00 shift is one line in Block 2, like Sam works 1 to 9 PM, and never also in Block 1. Write times in 12-hour form, like 1 PM. Block 1, the morning: things that start before noon (a work shift, school or a trip that starts in the morning, calendar items). Block 2, the afternoon: things that start from noon to 5 PM (work shifts, calendar items), and after-school activities (gymnastics, practice, lessons, clubs), which always go here. Block 3, the evening: "+(gwHid("kitchen")?"if the notes or chore turns say who cooks tonight, start with that, like Theo cooks tonight. Otherwise say nothing about dinner or meals. If Block 3 has nothing, write only Free.":"dinner tonight first. ")+(gwHid("kitchen")?"":dinnerBlock()?"Use tonight's line from the DINNER PLAN below, with who cooks if the notes say.":"There is no dinner plan this week. If the notes or chore turns say who cooks tonight, write it exactly like: Theo cooks tonight. No meal picked yet. Otherwise write: No meal picked for tonight yet. Never tell them to press anything: a Make a dinner plan button is shown under this block.")+" Then turns that change by day, like Junie is on dishes, from the CHORE CHART if there is one, else from the notes, then calendar items from 17:00 on. If Block 1 or Block 2 has nothing, write only Free. Anything that starts at 5 PM or later, like a 6 PM meeting, goes in Block 3, never Block 2. Things with no time of day never go in a block: they go in the note (do not start it with a label), which holds at most three very short items separated by a middle dot, picked in this order: a birthday today (BIRTHDAYS) or a SCHOOL DATES item today with which child, a real clash you can see, a delivery or errand due today, TO-DO items dated today or overdue, an email from the EMAIL data that needs the person today (who and what). Use null if there is nothing. If the CALENDAR line says not connected, say so once in the note."+choreBlock()+dinnerBlock()+medRule()+" Use calendar and email data when present. Greeting: Good morning, "+(me.name||"there")+"! Here is your day.","morning");};
 el("bWeek").onclick=()=>{if(busy)return;add("me","Plan my week");add("hg","Anything different about "+(gwSun()?"the coming week":"this week")+"? Travel, late shifts, guests, days off. Or say \"nothing different\".");pendingWeek=true;gwTalk("head");el("askInput").focus();};
@@ -2333,9 +2336,58 @@ el("bar").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&
 el("bEvening").onclick=()=>{if(busy)return;gwQ||add("me","Evening brief");return run("Evening brief","Evening brief: a short wrap-up of today and a quick look at tomorrow, shorter than a morning brief. It is read after dinner, so never mention tonight's dinner or who cooks tonight. Exactly two blocks. Only real, specific things: never write that something is missing or empty (no lines like No birthdays tomorrow). Leave out routine jobs that happen the same way every day, such as pet feeding, dog walks or school drop-off. Each event appears once. Write times in 12-hour form, like 1 to 9 PM. Never hedge with if or whether: if something does not say which child, put that question in the note instead. Block 1, today: in one short sentence the main things that were on today from the calendar; then TO-DO items (to-dos and reminders) dated today or overdue that are not marked done, as Still open: and one short phrase each. Never say something got done unless the notes or the person say so. Block 2, tomorrow: who is where (work with hours, school, away), the first calendar item with its time, TO-DO items (to-dos and reminders) dated tomorrow, a birthday or SCHOOL DATES item tomorrow only if there is one, and dinner tomorrow: tomorrow's line from the DINNER PLAN if there is one, else who cooks tomorrow if the notes or chore turns say, like Sam cooks tomorrow. Skip anything that is not for today or tomorrow."+choreBlock()+dinnerBlock()+medRule().replace("that day","tomorrow")+" The note is the one thing to get ready tonight for tomorrow, or null if nothing. Greeting: Good evening, "+(me.name||"there")+"! Here is your day wrapped up.","evening");};
 el("bRename").onclick=async()=>{const v=el("fRename").value.trim().slice(0,30);if(!v)return;me.hg=v;if(/^Head Gnome:.*$/m.test(notes))notes=notes.replace(/^Head Gnome:.*$/m,"Head Gnome: "+v);await persist();gwTalk("head");hgPill();if(typeof refreshChips==="function")refreshChips("head");el("fRename").value="";add("hg","Done. I'm "+v+" now.");};
 el("bEdit").onclick=()=>{gwEditBase=notes;el("notesText").value=notes;el("notesBox").classList.remove("hide");el("notesBox").scrollIntoView({block:"nearest"});};
-let resetArmed=false,resetTimer=null;
-el("bReset").onclick=async()=>{if(!resetArmed){resetArmed=true;el("bReset").textContent="Press again to delete my setup";clearTimeout(resetTimer);resetTimer=setTimeout(()=>{resetArmed=false;el("bReset").textContent="Start over";},6000);return;}resetArmed=false;clearTimeout(resetTimer);el("bReset").textContent="Start over";notes="";gwBase=gwEditBase=null;me={};history=[];gwFiles=[];attClear();gwTalk("head");hgPill();try{["gw-cc","gw-cc-cal","gw-cc-mail"].forEach(n=>{const k=lk(n);if(k)localStorage.removeItem(k)});}catch(e){}CONN.cal=false;CONN.mail=false;if(db&&uid){try{await db.doc("data/users/"+uid+"/household").delete();}catch(e){}await gwChatClear();}
- ["bar","askForm","settings","notesBox","toolsBox","holBox"].forEach(i=>el(i).classList.add("hide"));el("greet").textContent="Your home's AI assistant";startBasics();gwHolUI();gwScene();};
+/*gwStartOver: pick what stays, the rest goes */
+const GWSTAY=["plan","planKey","purchase","trialCall","pinned","ideasSheet"];
+/* one part of the notes: its lines, and the notes without it */
+function gwPart(n,title){const re=new RegExp("(^|\\n)"+title+"[ \\t]*\\n([\\s\\S]*?)(?=\\n\\n[A-Z][A-Z0-9 -]+\\n|$)"),m=String(n||"").match(re);if(!m)return {t:"",n:String(n||"")};
+ return {t:m[2].split("\n").filter(x=>x.trim()&&!/^\(.*\)$/.test(x.trim())).join("\n"),n:n.replace(re,"$1").replace(/\n{3,}/g,"\n\n").trim()};}
+/* kept parts go into notes that were just written again */
+function gwPartsBack(n,P){Object.keys(P||{}).forEach(k=>{const a=gwPart(n,k),have=new Set(a.t.split("\n").map(x=>x.trim().toLowerCase())),L=(a.t?a.t.split("\n"):[]).concat(String(P[k]).split("\n").filter(x=>x.trim()&&!have.has(x.trim().toLowerCase())));if(L.length)n=a.n.trimEnd()+"\n\n"+k+"\n"+L.join("\n");});return n;}
+const gwEraseN=(n,one,many)=>n+" "+(n===1?one:many);
+/* what is saved: id, name, how much, its parts of the notes, its fields. Only what is really there */
+async function gwEraseHas(){const L=[],add=(id,n,x,parts,keys)=>L.push({id,n,x,parts:parts||[],keys:keys||[]}),W=t=>gwPart(notes,t).t,cnt=t=>W(t)?W(t).split("\n").length:0,G=me.gifts||{},g=(G.items||[]).length+(G.ideas||[]).length+(Array.isArray(me.giftsArchive)?me.giftsArchive:[]).reduce((a,x)=>a+((x.items||[]).length),0),rec=(me.recent||[]);
+ if(notes)add("notes","Household notes","Who is at home, your week, pets, bills, trips, and each gnome's setup");
+ if(cnt("TO-DO"))add("todo","To-do list",gwEraseN(cnt("TO-DO"),"to-do","to-dos"),["TO-DO"],["todoDone","remImported"]);
+ if(cnt("BIRTHDAYS"))add("bdays","Birthdays",gwEraseN(cnt("BIRTHDAYS"),"birthday","birthdays"),["BIRTHDAYS"]);
+ let r=0;try{r=(await gwRecLoad()).length;}catch(e){}if(!r&&gwRecIx)r=gwRecIx.n||0;if(r)add("recipes","Recipe box",gwEraseN(r,"recipe","recipes"),[],["recStep"]);
+ if(gwPan().length)add("pantry","Pantry list",gwEraseN(gwPan().length,"item","items"),[],["pantry"]);
+ const gr=gwGro().length,dn=Object.keys(gwDin()).length||rec.some(x=>x&&/dinner plan/i.test(x.job));if(gr||dn)add("dinners",dn&&gr?"Dinner plan and grocery list":dn?"Dinner plan":"Grocery list",gr?gwEraseN(gr,"thing","things")+" to buy":"",[],["dinners","grocery"]);
+ if(rec.some(x=>x&&/Chore chart/.test(x.job)))add("chores","Chore chart","");
+ if(g||me.pendingGifts||cnt("GIFT IDEAS"))add("gifts","Gift list",g?gwEraseN(g,"gift or idea","gifts and ideas"):"",["GIFT IDEAS"],["gifts","giftsArchive","pendingGifts"]);
+ if(bcAll().length)add("books","Book club",bcAll().map(c=>c.book||c.name).filter(Boolean).slice(0,2).join(", "),[],["books"]);
+ if((me.holidays||[]).length||me.bday)add("hols","Your holidays and birthday","For the garden picture",[],["holidays","bday","holAt"]);
+ return L;}
+/* the household as it will be: K = ids that stay */
+function gwErasePlan(L,K){const on=id=>K.has(id),m2={},cp=k=>{if(me[k]!==undefined)m2[k]=JSON.parse(JSON.stringify(me[k]));};let n2="";
+ if(on("notes")){n2=notes;const off=new Set(["recent","pendingAsk","pendingImport","setupDraft","startKept"]);L.forEach(x=>{if(!on(x.id)){x.keys.forEach(k=>off.add(k));x.parts.forEach(t=>{n2=gwPart(n2,t).n;});}});Object.keys(me).forEach(k=>{if(!off.has(k))cp(k);});}
+ else{GWSTAY.forEach(cp);const P={};L.forEach(x=>{if(on(x.id)){x.keys.forEach(cp);x.parts.forEach(t=>{const b=gwPart(notes,t).t;if(b)P[t]=b;});}});if(Object.keys(P).length)m2.startKept=P;if(on("recipes")&&(me.kept||[]).some(x=>x.h==="kitchen"))m2.kept=me.kept.filter(x=>x.h==="kitchen");}
+ const r=(me.recent||[]).filter(x=>x&&(on("dinners")&&/dinner plan/i.test(x.job)||on("chores")&&/Chore chart/.test(x.job)));if(r.length)m2.recent=JSON.parse(JSON.stringify(r));
+ return {notes:n2,me:m2};}
+async function gwEraseRecipes(){const B=gwRecBase(),del=p=>db.doc(p).delete(),a=await db.doc(B).get(),ix=a.exists?a.data():null;
+ if(db.collection)for(const c of ["/new","/parts"]){let D=[];try{D=(await db.collection(B+c).get()).docs;}catch(e){D=[];}for(const d of D)if(d.id)await del(B+c+"/"+d.id);}
+ if(ix){for(let i=0;i<(ix.parts||0);i++)await del(B+"/parts/"+ix.ver+"-"+i);await del(B+"/parts/names");await del(B+"/parts/checked");await del(B);}
+ gwRecs=null;gwRecIx=null;gwRecAt=0;}
+/* true = done, "some" = the page is clean but something could not be deleted, false = nothing was touched */
+async function gwEraseDo(L,K){if(await persist()===false)return false;const S=gwErasePlan(L,K),H=db&&uid?db.doc("data/users/"+uid+"/household"):null,some=[];
+ if(H)try{if(S.notes||Object.keys(S.me).length)await H.set(S);else await H.delete();}catch(e){return false;}
+ await gwChatClear();runLog.length=0;if(H)for(const f of [()=>db.doc("data/users/"+uid+"/runs").delete(),()=>db.doc("data/users/"+uid+"/fetched").delete(),()=>K.has("recipes")?null:gwEraseRecipes()])try{await f();}catch(e){some.push(1);}
+ try{(S.notes?["gw-cc"]:["gw-cc","gw-cc-cal","gw-cc-mail"]).forEach(n=>{const k=lk(n);if(k)localStorage.removeItem(k)});}catch(e){}
+ notes=S.notes;gwBase=notes||null;gwEditBase=null;me=JSON.parse(JSON.stringify(S.me));history=[];gwFiles=[];attClear();pendingTask=null;pendingWeek=false;pendingTodo=false;gwPark=null;pendingKit=false;gwTalk("head");hgPill();
+ if(!notes){CONN.cal=false;CONN.mail=false;["bar","askForm","settings","notesBox","toolsBox","holBox"].forEach(i=>el(i).classList.add("hide"));el("greet").textContent="Your home's AI assistant";startBasics();}
+ else{el("notesBox").classList.add("hide");el("settings").open=false;el("msgs").textContent="";add("hg","Done. This page is cleared, and I kept what you ticked. What do you need?");try{refreshChips();}catch(e){}gwChatStart();}
+ const k=L.filter(x=>K.has(x.id)).map(x=>x.n.toLowerCase());if(!notes&&k.length)add("hg","I kept: "+k.join(", ")+". They will be here when you have set up again.");
+ gwHolUI();gwScene();window.gwPlanUI&&gwPlanUI();return some.length?"some":true;}
+el("bReset").onclick=async()=>{const B=el("gwErase");if(!B.classList.contains("hide")){B.classList.add("hide");return;}if(busy)return;B.replaceChildren(mk("p","note","Looking at what is saved\u2026"));B.classList.remove("hide");
+ try{await gwGroFresh();}catch(e){}const L=await gwEraseHas(),K=new Set();B.replaceChildren();let armed=0;
+ const go=mk("button","gwEraseGo"),no=mk("button","alt","Cancel"),er=mk("p","note"),name=()=>{armed=0;go.classList.remove("on");go.textContent=K.size?"Delete everything else":"Delete everything";};go.type=no.type="button";er.setAttribute("aria-live","polite");
+ if(L.length){B.append(mk("p","gwEraseQ","What do you want to keep?"));L.forEach(x=>{const l=mk("label","gwEraseR"),c=mk("input"),t=mk("span");c.type="checkbox";c.value=x.id;c.onchange=()=>{c.checked?K.add(x.id):K.delete(x.id);name();};t.append(mk("b",null,x.n));if(x.x)t.append(mk("small",null,x.x));l.append(c,t);B.append(l);});
+  const all=mk("button","linkb","Tick all");all.type="button";all.onclick=()=>{const v=K.size<L.length;B.querySelectorAll("input").forEach(c=>{c.checked=v;v?K.add(c.value):K.delete(c.value);});all.textContent=v?"Untick all":"Tick all";name();};B.append(all);}
+ B.append(mk("p","note","Everything you don't tick is deleted, with your saved chats and the gnomes' earlier answers."+(gwPaid()?" Your Gnomework key always stays.":"")),er);
+ go.onclick=async()=>{if(busy)return;if(!armed){armed=1;go.classList.add("on");go.textContent="Press again to delete. This can't be undone";return;}
+  busy=true;go.disabled=no.disabled=true;B.querySelectorAll("input").forEach(c=>c.disabled=true);go.textContent="Deleting\u2026";let r=false;try{r=await gwEraseDo(L,K);}catch(e){}busy=false;
+  if(r===false){go.disabled=no.disabled=false;B.querySelectorAll("input").forEach(c=>c.disabled=false);name();er.textContent="That didn't work, and nothing was deleted. Try again in a minute.";return;}
+  B.classList.add("hide");B.replaceChildren();if(r==="some")showErr("The page is cleared, but something could not be deleted. Press Start over again in a minute.");};
+ no.onclick=()=>{B.classList.add("hide");};name();const w=mk("div","bar");w.append(go,no);B.append(w);B.scrollIntoView({block:"nearest"});};
 (async()=>{
  startBasics();
  try{sample=await claude.use("sample");}catch(e){sample=null;}
@@ -2343,6 +2395,7 @@ el("bReset").onclick=async()=>{if(!resetArmed){resetArmed=true;el("bReset").text
 try{CONN.cal=localStorage.getItem(lk("gw-cc-cal")||"x")==="1";CONN.mail=localStorage.getItem(lk("gw-cc-mail")||"x")==="1";}catch(e){}
  if(!sample)showErr("Heads up: this view can't ask Claude, so the gnome can't answer here.");
  const d=await load();
+ if(d&&!d.notes&&d.me){const m=d.me;GWSTAY.concat(["startKept","todoDone","remImported","recStep","pantry","dinners","grocery","recent","gifts","giftsArchive","pendingGifts","books","holidays","bday","holAt","kept"]).forEach(k=>{if(m[k]!==undefined)me[k]=JSON.parse(JSON.stringify(m[k]));});}
  if(d&&d.notes){notes=d.notes;gwBase=d.notes;me=JSON.parse(JSON.stringify(d.me||{}));if(me.conn){CONN.cal=CONN.cal||!!me.conn.cal;CONN.mail=CONN.mail||!!me.conn.mail;}syncHg();el("msgs").textContent="";add("hg","Welcome back"+(me.name?", "+me.name:"")+". What do you need?");el("basics").classList.add("hide");daily();try{refreshChips();}catch(e){}try{await gwChatBack();}catch(e){}setTimeout(()=>{try{gwAutoCheck()}catch(e){}},300);}
  try{gwScene();window.gwHolUI&&gwHolUI();}catch(e){}
 })();
@@ -2729,6 +2782,12 @@ document.addEventListener("submit",ev=>{if(ev.target!==af)return;const v=(el("as
 })();
 </script>
 
+<style id="gwEraseCss">
+#gwErase{margin-top:14px;padding-top:12px;border-top:1px solid #eadfba;font-family:system-ui,sans-serif}.gwEraseQ{margin:0 0 6px;font-weight:700}
+#gwErase .gwEraseR{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:8px 0;cursor:pointer;font-weight:400}.gwEraseR input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--green)}.gwEraseR span{min-width:0;overflow-wrap:anywhere}.gwEraseR b,.gwEraseR small{display:block}.gwEraseR small{font-size:14px;opacity:.8}
+#gwErase .linkb{background:none;border:0;padding:8px 0;min-height:44px;color:var(--green);text-decoration:underline;font-size:15px}#gwErase .bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+#gwErase .gwEraseGo{background:#fff;color:#9a3b26;border:2px solid #9a3b26}#gwErase .gwEraseGo.on{background:#9a3b26;color:#fff}
+</style>
 <style id="gwChatsCss">
 .gwOld .bub{white-space:pre-wrap;overflow-wrap:anywhere}.gwOldH{margin:4px 0 10px;text-align:center;font:600 13px system-ui,sans-serif;opacity:.75}
 .gwOldL{margin:0 0 14px;font-family:system-ui,sans-serif}.gwOldL summary{cursor:pointer;font-weight:700;color:var(--green);min-height:44px;display:flex;align-items:center}.gwOldL summary::before{content:"\25B8";margin-right:8px}.gwOldL[open] summary::before{content:"\25BE"}
@@ -2919,7 +2978,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-22.60 · <a href="https://www.gnomework.ai/open#v=2026-12-22.60" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-22.61 · <a href="https://www.gnomework.ai/open#v=2026-12-22.61" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
