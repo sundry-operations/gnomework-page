@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-22.54">
+<meta name="gnomework-version" content="2026-12-22.56">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. On a computer, any gnome can also be called for a voice chat. Also known as a family planner or household assistant.">
@@ -2508,8 +2508,8 @@ const af=el("askForm"),line=mk("div","sgline");line.id="sgLine";const lb=mk("a",
 document.addEventListener("submit",ev=>{if(ev.target!==af)return;const v=(el("askInput").value||"").trim();try{if(typeof mode!=="undefined"&&mode==="setup")return;}catch(e){}if(!v||!SG_RE.test(v))return;const k=sgNow();let n=0;const t=setInterval(()=>{n++;let b=false;try{b=busy;}catch(e){}if(b&&n<240)return;clearInterval(t);
  const bb=addH(k,"That sounds like an idea for every household. Want me to send it to the Gnomework team?");const w=mk("div","bar");w.style.margin="8px 0 0";const y=mk("a","alt","Send as an idea"),x=mk("button","alt","No thanks");x.type="button";y.href=sgHref(k,v);y.target="_blank";y.rel="noopener";y.style.cssText="display:inline-block;padding:10px 18px;border-radius:999px;border:2px solid var(--green);color:var(--green);background:#fff;font:600 15px system-ui,sans-serif;text-decoration:none";y.onclick=()=>{setTimeout(()=>w.remove(),300);};x.onclick=()=>w.remove();w.append(y,x);bb.append(w);},500);},true);
 /* owner-only review, grouped by gnome */
-(async()=>{let own=false;try{const u=await claude.use("user");own=!!(u&&u.isOwner&&await u.isOwner())&&!!(u.id&&await u.id()==="u_V0Si9bh3NMtFbBx5CTcsMg");}catch(e){}if(!own)return;
- const st=el("settings"),bar=mk("div","bar");bar.style.marginTop="10px";const rb=mk("button","alt","Older ideas saved in this page");rb.type="button";const sl=mk("a","clink","Read everyone's ideas (only you see this)");sl.href="https://docs.google.com/spreadsheets/d/16e2O3USbcj3hCK4GgaiarPYtJpHdx_crVQwpKgKqElc/edit";sl.target="_blank";sl.rel="noopener";sl.style.alignSelf="center";bar.append(sl);{const ob=el("setOwner");if(ob){bar.style.marginTop="0";ob.append(bar);ob.classList.remove("hide");}else st.append(bar);}
+(async()=>{const sheet=()=>{try{return /^https:\/\/docs\.google\.com\/spreadsheets\//.test(me.ideasSheet||"")?me.ideasSheet:"";}catch(e){return "";}};for(let i=0;i<40&&!sheet();i++)await new Promise(r=>setTimeout(r,500));if(!sheet())return;
+ const st=el("settings"),bar=mk("div","bar");bar.style.marginTop="10px";const rb=mk("button","alt","Older ideas saved in this page");rb.type="button";const sl=mk("a","clink","Read everyone's ideas (only you see this)");sl.href=sheet();sl.target="_blank";sl.rel="noopener";sl.style.alignSelf="center";bar.append(sl);{const ob=el("setOwner");if(ob){bar.style.marginTop="0";ob.append(bar);ob.classList.remove("hide");}else st.append(bar);}
  rb.onclick=async()=>{st.open=false;const c=mk("div","sgcard");c.append(mk("b",null,"Ideas from users"),mk("p",null,"Only you see this. Grouped by gnome, newest first."));const body=mk("p",null,"Loading\u2026");c.append(body);el("msgs").append(c);c.scrollIntoView({block:"nearest"});
   const tm=setTimeout(()=>{body.textContent="Can't reach the ideas yet. Try again in a moment.";},10000);
   try{const d=await sgDb();if(!d)throw 0;const q=await d.collection("suggestions").get();clearTimeout(tm);const all=[];q.docs.forEach(s=>{const it=(s.data()||{}).items;if(Array.isArray(it))it.forEach(i=>all.push({t:String(i.t||""),g:String(i.g||"head"),d:String(i.d||""),u:s.id}));});
@@ -2703,7 +2703,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-22.54 · <a href="https://www.gnomework.ai/open#v=2026-12-22.54" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-22.56 · <a href="https://www.gnomework.ai/open#v=2026-12-22.56" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
