@@ -38,7 +38,7 @@ A Home Screen and Lock Screen widget with the Head Gnome: what's on the person's
 4. Find the person's own artifact titled `Gnomework` (one they own, not one shared with them). In `widget.js`, set `PAGE` to `https://www.gnomework.ai/open#page=` plus the last part of that artifact's link. No such page: leave `PAGE` empty.
 5. In `HOLIDAYS`, keep only the holidays this household celebrates. If you can read that page's saved household data (document `data/users/<their id>/household`), use its `me.holidays` list as it is. If it has none, keep the list in the file. Read nothing else there, and put nothing else from it in the widget.
 6. Read the names of their calendars once and ask which to leave off, for example a work calendar. Put those names in `LEAVE_OUT`, exactly as Google shows them. If they want all of them, leave it empty.
-7. Run the skill's check, then create the widget as a NEW artifact titled `Gnomework widget`. Never put it in the `Gnomework` page's artifact.
+7. Run the skill's check, then create the widget as a NEW artifact titled `Head Gnome`. Never put it in the `Gnomework` page's artifact.
 8. End with how to add it, in the skill's words: Access, Add it, Lock Screen, Settings. Say that a tap on a day or an event opens it in Google Calendar.
 
 ### The mail widget
@@ -46,7 +46,7 @@ A Home Screen and Lock Screen widget with the Head Gnome: what's on the person's
 A second widget in the same look: the person's unread Gmail of the last 7 days, without ads and social mail. A Claude widget can use only one app, so mail has its own. Make it only if Gmail is connected in their Claude and they say yes to it: after the calendar widget, ask once, "Do you want your mail on a matching widget too?"
 
 1. Follow the steps above with the files in `widget-mail/` in place of `widget/`. It has no `PAGE`, `HOLIDAYS` or `LEAVE_OUT`: use both files unchanged. The skill's one question is about reading their Gmail.
-2. Create it as another NEW artifact, titled `Gnomework mail`.
+2. Create it as another NEW artifact, titled `Head Gnome Mail`.
 3. Say that a tap on an email opens it in Gmail, or in the browser if the Gmail app is signed in to another account. A widget can't open Apple Mail.
 4. Say how to place both, and let them choose: the biggest size (it fills a screen, iOS 27) on two screens side by side, or both in medium or large in one spot, by dragging one on top of the other and swiping between them. The biggest size can't be put in one spot.
 5. Say that mail can take 15 to 60 minutes to show, that "Checked" says when it last looked, and that the round arrow checks now.

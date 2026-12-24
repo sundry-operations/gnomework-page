@@ -1,7 +1,7 @@
 {
  "skill": "e73a1e9e.f5d07c11",
  "harness": "1.1",
- "name": "Gnomework mail",
+ "name": "Head Gnome Mail",
  "prompt": "A Gnomework mail widget to match the Gnomework calendar widget: the unread Gmail that needs a look, with the Head Gnome, and a tap that opens each mail",
  "look": {
   "level": 3,
