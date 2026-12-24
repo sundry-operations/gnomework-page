@@ -51,4 +51,10 @@ A second widget in the same look: the person's unread Gmail of the last 7 days, 
 4. Say how to place both, and let them choose: the biggest size (it fills a screen, iOS 27) on two screens side by side, or both in medium or large in one spot, by dragging one on top of the other and swiping between them. The biggest size can't be put in one spot.
 5. Say that mail can take 15 to 60 minutes to show, that "Checked" says when it last looked, and that the round arrow checks now.
 
+### Changing a widget they already have
+
+1. Change the same artifact, never make a second one. Keep `hosts`, the connector and its tools as they are if you can: a change that needs no new access usually installs by itself, with no set time.
+2. If it does need new access (a new host, tool or connector), the iPhone keeps the old version until they agree. Tell them: "Open the widget in the Claude app and tap Update or Allow if it shows."
+3. They don't have to remove the widget and add it again. The round arrow on the widget only loads new events or mail, not a new design.
+
 `src/` holds the same page as separate files, for development only. Never publish from `src/`.
