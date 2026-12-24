@@ -40,4 +40,12 @@ A Home Screen and Lock Screen widget with the Head Gnome: what's on the person's
 6. Run the skill's check, then create the widget as a NEW artifact titled `Gnomework widget`. Never put it in the `Gnomework` page's artifact.
 7. End with how to add it, in the skill's words: Access, Add it, Lock Screen, Settings.
 
+### The mail widget
+
+A second widget in the same look: the person's unread Gmail of the last 7 days, without ads and social mail. A Claude widget can use only one app, so mail has its own. Make it only if Gmail is connected in their Claude and they say yes to it: after the calendar widget, ask once, "Do you want your mail on a matching widget too?"
+
+1. Follow the steps above with the files in `widget-mail/` in place of `widget/`. It has no `PAGE` and no `HOLIDAYS`: use both files unchanged. The skill's one question is about reading their Gmail.
+2. Create it as another NEW artifact, titled `Gnomework mail`.
+3. Say how to put both in one spot: add them in the same size, then drag one on top of the other and swipe between them.
+
 `src/` holds the same page as separate files, for development only. Never publish from `src/`.

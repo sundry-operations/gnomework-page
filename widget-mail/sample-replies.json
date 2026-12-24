@@ -1,0 +1,217 @@
+{
+ "search_threads": {
+  "resultCountEstimate": "7",
+  "threads": [
+   {
+    "id": "t1",
+    "messageCount": 1,
+    "messages": [
+     {
+      "addressDisplayNames": [
+       {
+        "displayName": "Oakhill School Office",
+        "emailAddress": "office@school.example.com"
+       }
+      ],
+      "date": "2026-12-24T09:59:36Z",
+      "id": "m1",
+      "labelIds": [
+       "UNREAD",
+       "IMPORTANT",
+       "CATEGORY_UPDATES",
+       "INBOX"
+      ],
+      "sender": "office@school.example.com",
+      "snippet": "",
+      "subject": "Spring term dates and the new pick-up times",
+      "threadId": "t1",
+      "toRecipients": [
+       "family@example.com"
+      ]
+     }
+    ],
+    "viewUrl": "https://mail.google.com/mail/?authuser=family@example.com#all/thread-f:1885451194752044201"
+   },
+   {
+    "id": "t2",
+    "messageCount": 1,
+    "messages": [
+     {
+      "addressDisplayNames": [
+       {
+        "displayName": "Parcel Post",
+        "emailAddress": "tracking@parcel.example.com"
+       }
+      ],
+      "date": "2026-12-24T08:50:11Z",
+      "id": "m2",
+      "labelIds": [
+       "UNREAD",
+       "IMPORTANT",
+       "CATEGORY_UPDATES",
+       "INBOX"
+      ],
+      "sender": "tracking@parcel.example.com",
+      "snippet": "",
+      "subject": "Out for delivery: order #204-5512",
+      "threadId": "t2",
+      "toRecipients": [
+       "family@example.com"
+      ]
+     }
+    ],
+    "viewUrl": "https://mail.google.com/mail/?authuser=family@example.com#all/thread-f:1885451194752044202"
+   },
+   {
+    "id": "t3",
+    "messageCount": 1,
+    "messages": [
+     {
+      "addressDisplayNames": [
+       {
+        "displayName": "Grandma Ruth",
+        "emailAddress": "ruth@example.com"
+       }
+      ],
+      "date": "2026-12-24T07:13:53Z",
+      "id": "m3",
+      "labelIds": [
+       "UNREAD",
+       "IMPORTANT",
+       "CATEGORY_UPDATES",
+       "INBOX"
+      ],
+      "sender": "ruth@example.com",
+      "snippet": "",
+      "subject": "What time should we come tomorrow?",
+      "threadId": "t3",
+      "toRecipients": [
+       "family@example.com"
+      ]
+     }
+    ],
+    "viewUrl": "https://mail.google.com/mail/?authuser=family@example.com#all/thread-f:1885451194752044203"
+   },
+   {
+    "id": "t4",
+    "messageCount": 1,
+    "messages": [
+     {
+      "addressDisplayNames": [
+       {
+        "displayName": "Dr. Patel's Dental Practice",
+        "emailAddress": "desk@dental.example.com"
+       }
+      ],
+      "date": "2026-12-23T19:36:20Z",
+      "id": "m4",
+      "labelIds": [
+       "UNREAD",
+       "IMPORTANT",
+       "CATEGORY_UPDATES",
+       "INBOX"
+      ],
+      "sender": "desk@dental.example.com",
+      "snippet": "",
+      "subject": "Please confirm: checkup for both kids on January 5 at 9:00 AM",
+      "threadId": "t4",
+      "toRecipients": [
+       "family@example.com"
+      ]
+     }
+    ],
+    "viewUrl": "https://mail.google.com/mail/?authuser=family@example.com#all/thread-f:1885451194752044204"
+   },
+   {
+    "id": "t5",
+    "messageCount": 1,
+    "messages": [
+     {
+      "addressDisplayNames": [
+       {
+        "displayName": "City Library",
+        "emailAddress": "notices@library.example.com"
+       }
+      ],
+      "date": "2026-12-23T12:20:25Z",
+      "id": "m5",
+      "labelIds": [
+       "UNREAD",
+       "IMPORTANT",
+       "CATEGORY_UPDATES",
+       "INBOX"
+      ],
+      "sender": "notices@library.example.com",
+      "snippet": "",
+      "subject": "3 books are due on Wednesday",
+      "threadId": "t5",
+      "toRecipients": [
+       "family@example.com"
+      ]
+     }
+    ],
+    "viewUrl": "https://mail.google.com/mail/?authuser=family@example.com#all/thread-f:1885451194752044205"
+   },
+   {
+    "id": "t6",
+    "messageCount": 1,
+    "messages": [
+     {
+      "addressDisplayNames": [
+       {
+        "displayName": "Neighborhood News",
+        "emailAddress": "hello@news.example.com"
+       }
+      ],
+      "date": "2026-12-22T18:36:01Z",
+      "id": "m6",
+      "labelIds": [
+       "UNREAD",
+       "IMPORTANT",
+       "CATEGORY_UPDATES",
+       "INBOX"
+      ],
+      "sender": "hello@news.example.com",
+      "snippet": "",
+      "subject": "Tree pick-up starts January 4",
+      "threadId": "t6",
+      "toRecipients": [
+       "family@example.com"
+      ]
+     }
+    ],
+    "viewUrl": "https://mail.google.com/mail/?authuser=family@example.com#all/thread-f:1885451194752044206"
+   },
+   {
+    "id": "t7",
+    "messageCount": 1,
+    "messages": [
+     {
+      "addressDisplayNames": [
+       {
+        "displayName": "Swim Club",
+        "emailAddress": "coach@swim.example.com"
+       }
+      ],
+      "date": "2026-12-21T18:36:01Z",
+      "id": "m7",
+      "labelIds": [
+       "UNREAD",
+       "IMPORTANT",
+       "CATEGORY_UPDATES",
+       "INBOX"
+      ],
+      "sender": "coach@swim.example.com",
+      "snippet": "",
+      "subject": "New lanes for the winter group",
+      "threadId": "t7",
+      "toRecipients": [
+       "family@example.com"
+      ]
+     }
+    ],
+    "viewUrl": "https://mail.google.com/mail/?authuser=family@example.com#all/thread-f:1885451194752044207"
+   }
+  ]
+ }
+}
