@@ -46,6 +46,7 @@ A second widget in the same look: the person's unread Gmail of the last 7 days, 
 
 1. Follow the steps above with the files in `widget-mail/` in place of `widget/`. It has no `PAGE` and no `HOLIDAYS`: use both files unchanged. The skill's one question is about reading their Gmail.
 2. Create it as another NEW artifact, titled `Gnomework mail`.
-3. Say how to put both in one spot: add them in the same size, then drag one on top of the other and swipe between them.
+3. Say how to place both, and let them choose: the biggest size (it fills a screen, iOS 27) on two screens side by side, or both in medium or large in one spot, by dragging one on top of the other and swiping between them. The biggest size can't be put in one spot.
+4. Say that mail can take 15 to 60 minutes to show, that "Checked" says when it last looked, and that the round arrow checks now.
 
 `src/` holds the same page as separate files, for development only. Never publish from `src/`.
