@@ -86,6 +86,8 @@ const gnome = size => ZStack({ align: "topLeading", frameAlign: "topLeading", wi
 // PAGE is where a tap goes that is not on a day, an event, a mail or a button. Where nothing takes a tap, the iPhone opens the page of the widget itself.
 const home = (node, to = PAGE) => (to ? Link(to, node) : node);
 const door = (align, padding, width, height, to = PAGE) => (to ? VStack({ ...FULL, frameAlign: align, padding }, Link(to, Rectangle({ width, height, fill: "clear", label: "Open Gnomework" }))) : null);
+// All of a picture with no rows to tap takes the tap, but the corner at the top right, where the page arrows or the refresh button are.
+const doors = (W, H, to = PAGE, top = W > 162 ? 64 : 60) => [door("topLeading", { top: 8, leading: 8 }, W - 86, top - 24, to), door("bottomLeading", { bottom: 8, leading: 8 }, W - 16, H - top, to)];
 const mat = (w, h, top, node, to = PAGE) => VStack({ padding: { top: 8, leading: 16 } }, home(VStack({ width: w - 32, height: h - 16, frameAlign: "topLeading", padding: { top: top - 8, leading: 4 } }, node), to));
 
 // How many days of events show. It is no setting on purpose: a wrong value on the iPhone would hide events without a word.
@@ -161,12 +163,12 @@ widget = {
     if (!rows.length) { const [big, note] = failed(ctx) ? ["No calendar", "Not loaded"] : !s.at ? ["Hello", "One moment"] : [s.found ? "All clear" : "No events", "Next " + DAYS + " days"];
       const size = small ? 70 : medium ? 122 : f === "large" ? 160 : wide ? 300 : 280;
       return ZStack(root, her(size), at("topLeading", { align: "leading", spacing: 6, padding: 20 }, second(small ? short : say({ weekday: "long", month: "short", day: "numeric" })), t(big, small ? 20 : medium ? 28 : 34, "bold", { accentable: true, width: small ? 122 : medium ? 182 : 250, frameAlign: "leading", minScale: 0.75 }), second(note),
-        small || medium || !s.at || failed(ctx) ? null : VStack({ padding: { top: wide ? 30 : 10 }, width: wide ? 380 : W - 40 }, week)), small || medium ? null : again); }
+        small || medium || !s.at || failed(ctx) ? null : VStack({ padding: { top: wide ? 30 : 10 }, width: wide ? 380 : W - 40 }, week)), small || medium ? null : again, small || medium ? doors(W, H, PAGE || dayLink(today)) : door("bottomTrailing", { bottom: 8, trailing: 8 }, size, size - 8, PAGE || dayLink(today))); }
     const line = (e, size) => { const w = whenOf(ctx, e); return second(w.on ? "Now \u00B7 to " + w.end : (w.day ? w.day + (w.time ? " \u00B7 " : "") : "") + (e.holiday ? w.time : w.day && e.all ? "all day" : w.time), size, e.holiday ? {} : P); };
     const tap = (e, node) => (e.note ? node : Link(e.u || dayLink(e.day), node));
     if (small) return ZStack(root, her(72), List({ id: "day", spacing: 0, padding: { top: 12, horizontal: 20, bottom: 16 } }, Header({ height: 32 }, t(short, 15, "semibold", { ...LEFT, minScale: 0.85 })),
-      rows.map(e => { const w = whenOf(ctx, e); return home(VStack({ align: "leading", spacing: 4, height: H - 60, maxWidth: "infinity", frameAlign: "topLeading" }, t(e.t, 15, "bold", { ...P, lineLimit: 2, textAlign: "leading", accentable: true, ...LEFT }),
-        VStack({ align: "leading", spacing: 4, width: 68, frameAlign: "leading" }, w.day ? second(w.day, 13, { ...P, minScale: 0.8 }) : null, w.time ? second(w.time, 13, { ...P, minScale: 0.8 }) : null)), PAGE || dayLink(today)); })));
+      rows.map(e => { const w = whenOf(ctx, e); return VStack({ align: "leading", spacing: 4, height: H - 60, maxWidth: "infinity", frameAlign: "topLeading" }, t(e.t, 15, "bold", { ...P, lineLimit: 2, textAlign: "leading", accentable: true, ...LEFT }),
+        VStack({ align: "leading", spacing: 4, width: 68, frameAlign: "leading" }, w.day ? second(w.day, 13, { ...P, minScale: 0.8 }) : null, w.time ? second(w.time, 13, { ...P, minScale: 0.8 }) : null)); })), doors(W, H, PAGE || dayLink(today)));
     // A long name in a narrow row: the time goes before it, and both share the 2 lines.
     const row = (h, size, room) => e => { const w = whenOf(ctx, e), gap = { align: "leading", spacing: size > 13 ? 6 : 4, height: h, ...LEFT };
       // From large on, a holiday says at the end of its row how far off it is.
@@ -174,7 +176,7 @@ widget = {
       if (e.t.length <= room) return tap(e, VStack(gap, t(e.t, size, "semibold", { ...P, ...LEFT }), line(e, size)));
       return tap(e, VStack(gap, t((w.day ? w.day + " " : "") + (w.day && e.all ? "" : w.time + " ") + "\u00B7 " + e.t, size, "semibold", { ...P, lineLimit: 2, textAlign: "leading", ...LEFT }))); };
     if (medium) return ZStack(root, at("bottomLeading", { padding: { leading: 8 } }, face(122)),
-      List({ id: "day", spacing: 0, padding: { top: 16, bottom: 18, trailing: 20, leading: 142 } }, Header({ height: 32 }, t(rows.length > 2 ? short : !mine ? free : say({ weekday: "short", month: "short", day: "numeric" }), 15, "bold", { ...LEFT, minScale: 0.85, accentable: true })), rows.map(row(48, 13, 21))), door("topLeading", { top: 16, leading: 16 }, 112, H - 32, PAGE || dayLink(today)));
+      List({ id: "day", spacing: 0, padding: { top: 16, bottom: 18, trailing: 20, leading: 142 } }, Header({ height: 32 }, home(t(rows.length > 2 ? short : !mine ? free : say({ weekday: "short", month: "short", day: "numeric" }), 15, "bold", { ...LEFT, height: 32, minScale: 0.85, accentable: true }), PAGE || dayLink(today))), rows.map(row(48, 13, 21))), door("topLeading", { top: 16, leading: 16 }, 112, H - 32, PAGE || dayLink(today)));
     // From large on: the day's count beside her on a green hill, then the rows.
     const few = rows.length < (xl ? 4 : 3), pitch = few ? 56 : 0, band = wide ? H : few ? H - (xl ? 140 : 49) - rows.length * pitch : xl ? 140 : 117, colW = wide ? 339 : W;
     const open = PAGE ? HStack({ height: xl || wide ? 36 : 32, padding: { horizontal: 16 }, background: ink, clip: "capsule" }, t("Open Gnomework", 15, "semibold", { color: ground })) : null;

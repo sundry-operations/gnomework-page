@@ -82,6 +82,8 @@ const gnome = size => ZStack({ align: "topLeading", frameAlign: "topLeading", wi
 // PAGE is where a tap goes that is not on a day, an event, a mail or a button. Where nothing takes a tap, the iPhone opens the page of the widget itself.
 const home = (node, to = PAGE) => (to ? Link(to, node) : node);
 const door = (align, padding, width, height, to = PAGE) => (to ? VStack({ ...FULL, frameAlign: align, padding }, Link(to, Rectangle({ width, height, fill: "clear", label: "Open Gnomework" }))) : null);
+// All of a picture with no rows to tap takes the tap, but the corner at the top right, where the page arrows or the refresh button are.
+const doors = (W, H, to = PAGE, top = W > 162 ? 64 : 60) => [door("topLeading", { top: 8, leading: 8 }, W - 86, top - 24, to), door("bottomLeading", { bottom: 8, leading: 8 }, W - 16, H - top, to)];
 const mat = (w, h, top, node, to = PAGE) => VStack({ padding: { top: 8, leading: 16 } }, home(VStack({ width: w - 32, height: h - 16, frameAlign: "topLeading", padding: { top: top - 8, leading: 4 } }, node), to));
 
 const { well, ink, t, second, round, root: base } = system({ ground: { light: "#EAF0EB", dark: "#1E2A21" }, well: { light: "#CFDDD1", dark: "#2E4033" }, ink: { light: "#2F4231", dark: "#EEF3EE" }, gray: { light: "#2F4231CC", dark: "#EEF3EEB3" } });
@@ -119,15 +121,15 @@ widget = {
     const count = rows.length + (s.more ? "+" : "");
     if (!rows.length) { const [big, note] = failed(ctx) ? ["No mail now", "Not loaded"] : !s.at ? ["Hello", "One moment"] : ["All read", checked(ctx)], size = small ? 70 : medium ? 122 : f === "large" ? 220 : wide ? 300 : 340;
       return ZStack(root, at("bottomTrailing", {}, gnome(size)), at("topLeading", { align: "leading", spacing: 6, padding: 20 }, second("Mail"), t(big, small ? 20 : medium ? 28 : 34, "bold", { accentable: true, width: small ? 122 : medium ? 182 : 250, frameAlign: "leading", minScale: 0.75 }), second(note, 15, { minScale: 0.7, width: small ? 122 : 200, frameAlign: "leading" }), small || !s.at || failed(ctx) ? null : second("Last 7 days")),
-        small ? null : at("topTrailing", { padding: { top: 16, trailing: 20 } }, round("arrow-clockwise", "Refresh", "refresh", {}, { frameAlign: "trailing" }))); }
+        small ? null : at("topTrailing", { padding: { top: 16, trailing: 20 } }, round("arrow-clockwise", "Refresh", "refresh", {}, { frameAlign: "trailing" })), doors(W, H)); }
     const tap = (m, node) => (m.u ? Link(m.u, node) : node);
     if (small) return ZStack(root, at("bottomTrailing", {}, gnome(60)), List({ id: "mail", spacing: 0, padding: { top: 12, horizontal: 20, bottom: 16 } }, Header({ height: 32 }, t(count + (count === "1" ? " email" : " emails"), 15, "semibold", { ...LEFT, minScale: 0.85, contentTransition: "numericText" })),
-      rows.map(m => home(VStack({ align: "leading", spacing: 4, height: H - 60, maxWidth: "infinity", frameAlign: "topLeading" }, t(m.from, 15, "bold", { ...P, accentable: true, ...LEFT }), second(m.about, 13, { ...P, lineLimit: 2, textAlign: "leading", ...LEFT }), second(whenOf(ctx, m), 13, { ...P, width: 68, frameAlign: "leading", minScale: 0.8 }))))));
+      rows.map(m => VStack({ align: "leading", spacing: 4, height: H - 60, maxWidth: "infinity", frameAlign: "topLeading" }, t(m.from, 15, "bold", { ...P, accentable: true, ...LEFT }), second(m.about, 13, { ...P, lineLimit: 2, textAlign: "leading", ...LEFT }), second(whenOf(ctx, m), 13, { ...P, width: 68, frameAlign: "leading", minScale: 0.8 })))), doors(W, H));
     // Who it is from and when, and under it what it is about.
     const row = (h, size, timed) => m => tap(m, VStack({ align: "leading", spacing: size > 13 ? 6 : 4, height: h, ...LEFT },
       HStack({ spacing: 8, maxWidth: "infinity" }, t(m.from, size, "semibold", { ...P, ...LEFT }), timed ? second(whenOf(ctx, m), size, { ...P, width: 76, frameAlign: "trailing", minScale: 0.8 }) : null), second(m.about, size, { ...P, lineLimit: h > 70 ? 2 : 1, textAlign: "leading", ...LEFT })));
     if (medium) return ZStack(root, at("bottomLeading", { padding: { leading: 8 } }, gnome(122)),
-      List({ id: "mail", spacing: 0, padding: { top: 16, bottom: 18, trailing: 20, leading: 142 } }, Header({ height: 32 }, t(count + (count === "1" ? " email" : " emails"), 15, "bold", { ...LEFT, minScale: 0.85, accentable: true, contentTransition: "numericText" })), rows.map(row(48, 13, false))), door("topLeading", { top: 16, leading: 16 }, 112, H - 32));
+      List({ id: "mail", spacing: 0, padding: { top: 16, bottom: 18, trailing: 20, leading: 142 } }, Header({ height: 32 }, home(t(count + (count === "1" ? " email" : " emails"), 15, "bold", { ...LEFT, height: 32, minScale: 0.85, accentable: true, contentTransition: "numericText" }))), rows.map(row(48, 13, false))), door("topLeading", { top: 16, leading: 16 }, 112, H - 32));
     const few = rows.length < (xl ? 4 : wide ? 4 : 3), pitch = few ? 78 : 0, band = wide ? H : few ? H - 49 - rows.length * pitch : xl ? 160 : 117, colW = wide ? 339 : W;
     const words = VStack({ align: "leading", spacing: 2 }, second("Mail"), t(count + " new", 28, "bold", { contentTransition: "numericText", accentable: true }));
     const hill = (w, h, size, pad) => ZStack({ align: "topLeading", width: w, height: h, background: well }, VStack({ width: w, height: h, frameAlign: "bottomTrailing" }, gnome(size)), mat(w, h, pad.top, words));

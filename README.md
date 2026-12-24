@@ -42,8 +42,8 @@ A Home Screen and Lock Screen widget with the Head Gnome: what's on the person's
 5. Find the person's own artifact titled `Gnomework` (one they own, not one shared with them). In `widget.js`, set `PAGE` to `https://www.gnomework.ai/open#page=` plus the last part of that artifact's link. No such page: leave `PAGE` empty. A tap that is not on a day, an event or a button opens `PAGE`.
 6. In `HOLIDAYS`, keep only the holidays this household celebrates. If you can read that page's saved household data (document `data/users/<their id>/household`), use its `me.holidays` list as it is. If it has none, keep the list in the file. Read nothing else there, and put nothing else from it in the widget.
 7. Read the names of their calendars once and ask which to leave off, for example a work calendar. Put those names in `LEAVE_OUT`, exactly as Google shows them. If they want all of them, leave it empty.
-8. Run the skill's check. A `design(small)` line about how much room the controls take is known and wanted: all of the small widget opens Gnomework. Don't change the layout or the code for it. If the check asks to mend it, add an empty comment line at the end of `widget.js` and run it once more. Then create the widget as a NEW artifact titled `Head Gnome Calendar`. Never put it in the `Gnomework` page's artifact.
-9. End with how to add it, in the skill's words: Access, Add it, Lock Screen, Settings. Say that a tap on a day or an event opens it in Google Calendar, and a tap anywhere else, on the Head Gnome too, opens a small gnomework.ai page with the button "Open my Gnomework". In the small size every tap does that. (With `PAGE` empty, leave that out.)
+8. Run the skill's check. A `design(small)` line about how much room the controls take is known and wanted: nearly all of the small widget opens Gnomework. Don't change the layout or the code for it. If the check asks to mend it, add an empty comment line at the end of `widget.js` and run it once more. Then create the widget as a NEW artifact titled `Head Gnome Calendar`. Never put it in the `Gnomework` page's artifact.
+9. End with how to add it, in the skill's words: Access, Add it, Lock Screen, Settings. Say that a tap on a day or an event opens it in Google Calendar, and a tap anywhere else, on the Head Gnome too, opens a small gnomework.ai page with the button "Open my Gnomework". In the small size every tap does that, except on the two small arrows. (With `PAGE` empty, leave that out.)
 
 ### The mail widget
 
@@ -51,7 +51,7 @@ A second widget in the same look: the person's unread Gmail of the last 7 days, 
 
 1. Follow the steps above with the files in `widget-mail/` in place of `widget/`. Set the same `PAGE` in its `widget.js`. It has no `HOLIDAYS` or `LEAVE_OUT`; use the rest unchanged. The skill's one question is about reading their Gmail.
 2. Create it as another NEW artifact, titled `Head Gnome Mail`.
-3. Say that a tap outside the emails opens Gnomework, the same way as on the calendar, and in the small size every tap does. A tap on an email opens it in Gmail, or in the browser if the Gmail app is signed in to another account. A widget can't open Apple Mail.
+3. Say that a tap outside the emails opens Gnomework, the same way as on the calendar, and in the small size every tap does, except on the two small arrows. A tap on an email opens it in Gmail, or in the browser if the Gmail app is signed in to another account. A widget can't open Apple Mail.
 4. Say how to place both, and let them choose: the biggest size (it fills a screen, iOS 27) on two screens side by side, or both in medium or large in one spot, by dragging one on top of the other and swiping between them. The biggest size can't be put in one spot.
 5. Say that mail can take 15 to 60 minutes to show, that "Checked" says when it last looked, and that the round arrow checks now.
 
