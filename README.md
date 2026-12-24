@@ -30,13 +30,14 @@ The page can only use connectors listed in its own declaration, so the gnomes ca
 
 ## For Claude: how to add the iPhone widget
 
-A Home Screen and Lock Screen widget with the Head Gnome: what's on the person's Google Calendar today and in the next days. Widgets can't be shared, so you make it as this person's own.
+A Home Screen and Lock Screen widget with the Head Gnome: what's on the person's Google Calendar today and in the next days, and the next holidays. Widgets can't be shared, so you make it as this person's own.
 
 1. It needs a paid Claude plan (Pro or higher), an iPhone or iPad with iOS 26.4 or later, the newest Claude app, and Google Calendar connected in Claude. If they have an Android phone, say the Gnomework widget is only for iPhone for now, and stop.
 2. Load your `iphone-widget-builder` skill and follow its steps for a widget with a connector, its one question about reading the calendar too. This is a finished widget to keep as it is: don't make a new design.
-3. Download `widget.js` and `widget.json` from https://raw.githubusercontent.com/sundry-operations/gnomework-page/main/widget/ into the widget's folder. Use them unchanged, except `PAGE` in step 4. For the skill's check, `sample-replies.json` is a made-up calendar in the right shape: save it as `replies.json`, and never publish it.
+3. Download `widget.js` and `widget.json` from https://raw.githubusercontent.com/sundry-operations/gnomework-page/main/widget/ into the widget's folder. Use them unchanged, except `PAGE` and `HOLIDAYS` in steps 4 and 5. For the skill's check, `sample-replies.json` is a made-up calendar in the right shape: save it as `replies.json`, and never publish it.
 4. Find the person's own artifact titled `Gnomework` (one they own, not one shared with them). In `widget.js`, set `PAGE` to `https://www.gnomework.ai/open#page=` plus the last part of that artifact's link. No such page: leave `PAGE` empty.
-5. Run the skill's check, then create the widget as a NEW artifact titled `Gnomework widget`. Never put it in the `Gnomework` page's artifact.
-6. End with how to add it, in the skill's words: Access, Add it, Lock Screen, Settings.
+5. In `HOLIDAYS`, keep only the holidays this household celebrates. If you can read that page's saved household data (document `data/users/<their id>/household`), use its `me.holidays` list as it is. If it has none, keep the list in the file. Read nothing else there, and put nothing else from it in the widget.
+6. Run the skill's check, then create the widget as a NEW artifact titled `Gnomework widget`. Never put it in the `Gnomework` page's artifact.
+7. End with how to add it, in the skill's words: Access, Add it, Lock Screen, Settings.
 
 `src/` holds the same page as separate files, for development only. Never publish from `src/`.
