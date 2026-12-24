@@ -38,7 +38,7 @@
   {
    "kind": "clock",
    "origin": "inferred",
-   "every": 30
+   "every": 1440
   }
  ]
 }

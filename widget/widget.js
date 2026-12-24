@@ -178,9 +178,8 @@ widget = {
     const seen = new Set(), all = got.flatMap(r => r.value || []).filter(e => { const key = e.t.toLowerCase() + e.a; return !seen.has(key) && seen.add(key); });   // 1 event in 2 calendars shows once
     ctx.state.events = all.sort((x, y) => (x.all ? x.a * DAY : x.a) - (y.all ? y.a * DAY : y.a)).slice(0, 30); ctx.state.at = ctx.now; ctx.state.missed = got.filter(r => r.reason).length; ctx.state.read = got.length - ctx.state.missed; ctx.state.found = got.reduce((n, r) => n + (r.found ?? 0), 0);
   },
-  // A new picture when something starts or ends, and at midnight. 4 at most: the gnome is in each one.
-  timeline(ctx) { const at = ctx.state.events.filter(e => !e.all && e.b > ctx.now).slice(0, 4).flatMap(e => [e.a, e.b]);
-    return [...new Set([...at, new Date(ctx.now).setHours(24, 0, 1), ctx.loadError ? ctx.state.at + LATE + 1000 : 0])].filter(x => x > ctx.now).sort((x, y) => x - y).slice(0, 4).map(at => ({ at, state: {} })); },
+  // 1 picture ahead, for midnight, and no more. Each one holds the whole gnome: with 4 ahead, a calendar with events in it stayed gray on a real Home Screen (it did load in the app). The reload each half hour does the rest.
+  timeline(ctx) { return [{ at: new Date(ctx.now).setHours(24, 0, 1), state: {} }]; },
   relevantNow(ctx) { return ctx.state.events.some(e => !e.all && ctx.now >= e.a - HOUR / 2 && ctx.now < e.a); },
   actions: { async refresh(ctx) { await widget.load(ctx); } },
   render(ctx) {
