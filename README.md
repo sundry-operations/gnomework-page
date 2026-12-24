@@ -32,18 +32,22 @@ The page can only use connectors listed in its own declaration, so the gnomes ca
 
 A Home Screen and Lock Screen widget with the Head Gnome: what's on the person's Google Calendar today and in the next days, and the next holidays. Widgets can't be shared, so you make it as this person's own.
 
-1. It needs a paid Claude plan (Pro or higher), an iPhone or iPad with iOS 26.4 or later, the newest Claude app, and Google Calendar connected in Claude. If they have an Android phone, say the Gnomework widget is only for iPhone for now, and stop.
-2. Load your `iphone-widget-builder` skill and follow its steps for a widget with a connector, its one question about reading the calendar too. This is a finished widget to keep as it is: don't make a new design.
-3. Download `widget.js` and `widget.json` from https://raw.githubusercontent.com/sundry-operations/gnomework-page/main/widget/ into the widget's folder. Use them unchanged, except `PAGE`, `HOLIDAYS` and `LEAVE_OUT` in steps 4 to 6. For the skill's check, `sample-replies.json` is a made-up calendar in the right shape: save it as `replies.json`, and never publish it.
-4. Find the person's own artifact titled `Gnomework` (one they own, not one shared with them). In `widget.js`, set `PAGE` to `https://www.gnomework.ai/open#page=` plus the last part of that artifact's link. No such page: leave `PAGE` empty.
-5. In `HOLIDAYS`, keep only the holidays this household celebrates. If you can read that page's saved household data (document `data/users/<their id>/household`), use its `me.holidays` list as it is. If it has none, keep the list in the file. Read nothing else there, and put nothing else from it in the widget.
-6. Read the names of their calendars once and ask which to leave off, for example a work calendar. Put those names in `LEAVE_OUT`, exactly as Google shows them. If they want all of them, leave it empty.
-7. Run the skill's check, then create the widget as a NEW artifact titled `Head Gnome Calendar`. Never put it in the `Gnomework` page's artifact.
-8. End with how to add it, in the skill's words: Access, Add it, Lock Screen, Settings. Say that a tap on a day or an event opens it in Google Calendar.
+1. It needs a paid Claude plan (Pro or higher), an iPhone or iPad with iOS 26.4 or later, and the newest Claude app. If they have an Android phone, say the Gnomework widget is only for iPhone for now, and stop.
+2. Check that Google Calendar is connected in this Claude, before you make or read anything. If it isn't, say: "The widget shows your Google Calendar, and it isn't connected to Claude yet. Do you want to connect it?" Then wait.
+   - Yes: they open Settings, then Connectors, in Claude, choose Google Calendar and sign in themselves. It is the Google account that holds their calendar, and it can be another address than the one they use for Claude. When they say it's done, check again and go on.
+   - No, or they don't use Google Calendar: make no widget, because it would have nothing to read. Say that it works only with Google Calendar for now, that the Gnomework page works without it, and that they can ask for the widget again once a calendar is connected. Then stop.
+   - Connected, but with no events in it: that is fine, go on. The widget shows the next holidays, and new events as they come.
+3. Load your `iphone-widget-builder` skill and follow its steps for a widget with a connector, its one question about reading the calendar too. This is a finished widget to keep as it is: don't make a new design.
+4. Download `widget.js` and `widget.json` from https://raw.githubusercontent.com/sundry-operations/gnomework-page/main/widget/ into the widget's folder. Use them unchanged, except `PAGE`, `HOLIDAYS` and `LEAVE_OUT` in steps 5 to 7. For the skill's check, `sample-replies.json` is a made-up calendar in the right shape: save it as `replies.json`, and never publish it.
+5. Find the person's own artifact titled `Gnomework` (one they own, not one shared with them). In `widget.js`, set `PAGE` to `https://www.gnomework.ai/open#page=` plus the last part of that artifact's link. No such page: leave `PAGE` empty.
+6. In `HOLIDAYS`, keep only the holidays this household celebrates. If you can read that page's saved household data (document `data/users/<their id>/household`), use its `me.holidays` list as it is. If it has none, keep the list in the file. Read nothing else there, and put nothing else from it in the widget.
+7. Read the names of their calendars once and ask which to leave off, for example a work calendar. Put those names in `LEAVE_OUT`, exactly as Google shows them. If they want all of them, leave it empty.
+8. Run the skill's check, then create the widget as a NEW artifact titled `Head Gnome Calendar`. Never put it in the `Gnomework` page's artifact.
+9. End with how to add it, in the skill's words: Access, Add it, Lock Screen, Settings. Say that a tap on a day or an event opens it in Google Calendar.
 
 ### The mail widget
 
-A second widget in the same look: the person's unread Gmail of the last 7 days, without ads and social mail. A Claude widget can use only one app, so mail has its own. Make it only if Gmail is connected in their Claude and they say yes to it: after the calendar widget, ask once, "Do you want your mail on a matching widget too?"
+A second widget in the same look: the person's unread Gmail of the last 7 days, without ads and social mail. A Claude widget can use only one app, so mail has its own. Make it only if Gmail is connected in their Claude and they say yes to it. No Gmail connected: don't bring it up, unless they ask for mail; then they connect it the same way as the calendar. Else, after the calendar widget, ask once, "Do you want your mail on a matching widget too?"
 
 1. Follow the steps above with the files in `widget-mail/` in place of `widget/`. It has no `PAGE`, `HOLIDAYS` or `LEAVE_OUT`: use both files unchanged. The skill's one question is about reading their Gmail.
 2. Create it as another NEW artifact, titled `Head Gnome Mail`.
