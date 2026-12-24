@@ -126,8 +126,8 @@ const GNOME = FACE.split("\n").map(row => { const at = row.indexOf(" "), d = [];
   return { d, fill: "#" + row.slice(0, at) }; });
 const gnome = size => ZStack({ width: size, height: size, label: "The Head Gnome" }, GNOME.map(p => Path({ d: p.d, fill: p.fill, width: size, height: size })));
 
-// A setting that is missing, or of another kind, takes its default. An empty set of settings must never hide the events.
-const settingsOf = ctx => Object.fromEntries(Object.entries(widget.settings).map(([key, s]) => { const v = ctx.settings?.[key]; return [key, s.type === "number" ? (+v >= s.min && +v <= s.max ? +v : s.default) : typeof v === typeof s.default ? v : s.default]; }));
+// How many days of events show. It is no setting on purpose: a wrong value on the iPhone would hide events without a word.
+const DAYS = 7;
 const { well, ink, ground, t, second, round, root: base } = system({ ground: { light: "#EAF0EB", dark: "#1E2A21" }, well: { light: "#CFDDD1", dark: "#2E4033" }, ink: { light: "#2F4231", dark: "#EEF3EE" }, gray: { light: "#2F4231CC", dark: "#EEF3EEB3" } });
 // The holidays, with the names and dates of the Gnomework page: key, name, how many days, first day in the year y. HOLIDAYS picks which ones show.
 const easter = y => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - (b >> 2) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, l = (32 + 2 * (b % 4) + 2 * (c >> 2) - h - (c % 4)) % 7, p = h + l - 7 * Math.floor((a + 11 * h + 22 * l) / 451) + 114; return dayAt(y, Math.floor(p / 31), (p % 31) + 1); };
@@ -150,8 +150,8 @@ const rowsOf = d => { if (d && d.timeZone && d.events === undefined && !d.nextPa
 const soon = (ctx, today) => holidays(today).filter(h => !ctx.state.events.some(e => e.t.toLowerCase().includes(h.t.toLowerCase().replace(/'s day$/, "")) && (e.all ? e.a : dayOf(e.a, ctx.timeZone)) === h.a)).slice(0, 3);
 // A calendar that did not answer is named as a row of its own, so that a gap never looks like a free day.
 const missing = ({ state: { missed: n } }, today) => (n ? [{ t: n + (n === 1 ? " calendar" : " calendars") + " not read", holiday: true, note: true, all: false, a: 0, b: 0, u: "", day: today }] : []);
-const ahead = ctx => { const o = settingsOf(ctx), now = ctx.now, today = dayOf(now, ctx.timeZone);
-  return ctx.state.events.map(e => ({ ...e, day: Math.max(today, e.all ? e.a : dayOf(e.a, ctx.timeZone)) })).filter(e => (e.all ? o.showAllDayEvents && Math.max(e.b, e.a + 1) > today : e.b > now) && e.day < today + o.daysAhead)
+const ahead = ctx => { const now = ctx.now, today = dayOf(now, ctx.timeZone);
+  return ctx.state.events.map(e => ({ ...e, day: Math.max(today, e.all ? e.a : dayOf(e.a, ctx.timeZone)) })).filter(e => (e.all ? Math.max(e.b, e.a + 1) > today : e.b > now) && e.day < today + DAYS)
     .concat(soon(ctx, today), missing(ctx, today)).sort((x, y) => x.day - y.day || x.all - y.all || x.a - y.a); };
 const failed = ctx => !!ctx.loadError && ctx.now - ctx.state.at > LATE;
 const whenOf = (ctx, e) => { const today = dayOf(ctx.now, ctx.timeZone), off = e.day - today, clock = formatOf(ctx.locale, { hour: "numeric", minute: "2-digit", hour12: ctx.units.hours === 12, timeZone: ctx.timeZone });
@@ -162,8 +162,7 @@ const whenOf = (ctx, e) => { const today = dayOf(ctx.now, ctx.timeZone), off = e
 
 widget = {
   layout: 2,
-  settings: { daysAhead: { title: "Days ahead", type: "number", min: 1, max: 14, step: 1, default: 7 }, showAllDayEvents: { title: "Show all-day events", type: "toggle", default: true } },
-  initialState: { events: [], at: 0, missed: 0, read: 0 }, refreshMinutes: EVERY,
+  initialState: { events: [], at: 0, missed: 0, read: 0, found: 0 }, refreshMinutes: EVERY,
   leftOut: { small: ["refresh"], medium: ["refresh"] },
   async load(ctx) {
     // Each calendar of the household, as the Gnomework page reads them: 1 call for the list, 7 at most for the events.
@@ -171,10 +170,13 @@ widget = {
     if (!list || !Array.isArray(list.calendars)) throw new Error("list_calendars gave another shape");
     const off = LEAVE_OUT.map(x => x.trim().toLowerCase()), ids = list.calendars.filter(c => !off.includes(String(c?.summary || "").trim().toLowerCase())).map(c => String(c?.id || "")).filter(id => id && !/#holiday@|group\.v\.calendar/.test(id)).slice(0, 7);
     const today = dayOf(ctx.now, ctx.timeZone), at = day => new Date(day * DAY).toISOString().slice(0, 10) + "T00:00:00";
-    const got = await Promise.allSettled((ids.length ? ids : ["primary"]).map(async calendarId => rowsOf((await connector.call("list_events", { calendarId, startTime: at(today), endTime: at(today + 14), timeZone: ctx.timeZone, orderBy: "startTime", pageSize: 25 })).data)));
-    if (got.every(r => r.status === "rejected")) throw got[0].reason;
+    // One after the other: the iPhone gets no 2 questions of the same tool at once. None starts after 12 s, and one that did not answer is counted as missed.
+    const got = [], from = Date.now();
+    for (const calendarId of ids.length ? ids : ["primary"]) { try { if (Date.now() - from > 12000) throw new Error("no time left");
+      const { data } = await connector.call("list_events", { calendarId, startTime: at(today), endTime: at(today + 14), timeZone: ctx.timeZone, orderBy: "startTime", pageSize: 25 }); got.push({ value: rowsOf(data), found: data.events?.length ?? 0 }); } catch (reason) { got.push({ reason }); } }
+    if (got.every(r => r.reason)) throw got[0].reason;
     const seen = new Set(), all = got.flatMap(r => r.value || []).filter(e => { const key = e.t.toLowerCase() + e.a; return !seen.has(key) && seen.add(key); });   // 1 event in 2 calendars shows once
-    ctx.state.events = all.sort((x, y) => (x.all ? x.a * DAY : x.a) - (y.all ? y.a * DAY : y.a)).slice(0, 30); ctx.state.at = ctx.now; ctx.state.missed = got.filter(r => r.status === "rejected").length; ctx.state.read = got.length - ctx.state.missed;
+    ctx.state.events = all.sort((x, y) => (x.all ? x.a * DAY : x.a) - (y.all ? y.a * DAY : y.a)).slice(0, 30); ctx.state.at = ctx.now; ctx.state.missed = got.filter(r => r.reason).length; ctx.state.read = got.length - ctx.state.missed; ctx.state.found = got.reduce((n, r) => n + (r.found ?? 0), 0);
   },
   // A new picture when something starts or ends, and at midnight. 4 at most: the gnome is in each one.
   timeline(ctx) { const at = ctx.state.events.filter(e => !e.all && e.b > ctx.now).slice(0, 4).flatMap(e => [e.a, e.b]);
@@ -192,8 +194,8 @@ widget = {
     const week = HStack({ spacing: 0, height: 74, maxWidth: "infinity" }, Array.from({ length: 7 }, (_, i) => { const n = rows.filter(e => !e.note && e.day === today + i).length;
       return Link(dayLink(today + i), VStack({ spacing: 5, maxWidth: "infinity" }, t(sayDay(today + i, ctx.locale, { weekday: "short" }), 13, i ? "regular" : "bold"),
         ZStack({ width: 34, height: 34, background: i ? well : ink, clip: "circle" }, t(sayDay(today + i, ctx.locale, { day: "numeric" }), 15, i ? "semibold" : "bold", { color: i ? ink : ground })), Circle({ width: 6, height: 6, fill: ink, hidden: !n, label: "Something on" }))); }));
-    const free = failed(ctx) ? "Not loaded" : !s.at ? "One moment" : s.missed ? "Some missing" : "Free today";
-    if (!rows.length) { const [big, note] = failed(ctx) ? ["No calendar", "Not loaded"] : !s.at ? ["Hello", "One moment"] : ["All clear", settingsOf(ctx).daysAhead > 1 ? "Next " + settingsOf(ctx).daysAhead + " days" : "Today"];
+    const free = failed(ctx) ? "Not loaded" : !s.at ? "One moment" : s.missed ? "Some missing" : !s.found ? "No events found" : "Free today";
+    if (!rows.length) { const [big, note] = failed(ctx) ? ["No calendar", "Not loaded"] : !s.at ? ["Hello", "One moment"] : [s.found ? "All clear" : "No events", "Next " + DAYS + " days"];
       const size = small ? 70 : medium ? 122 : f === "large" ? 160 : wide ? 300 : 280;
       return ZStack(root, her(size), at("topLeading", { align: "leading", spacing: 6, padding: 20 }, second(small ? short : say({ weekday: "long", month: "short", day: "numeric" })), t(big, small ? 20 : medium ? 28 : 34, "bold", { accentable: true, width: small ? 122 : medium ? 182 : 250, frameAlign: "leading", minScale: 0.75 }), second(note),
         small || medium || !s.at || failed(ctx) ? null : VStack({ padding: { top: wide ? 30 : 10 }, width: wide ? 380 : W - 40 }, week)), small || medium ? null : again); }
@@ -214,7 +216,7 @@ widget = {
     const few = rows.length < (xl ? 4 : 3), pitch = few ? 56 : 0, band = wide ? H : few ? H - (xl ? 140 : 49) - rows.length * pitch : xl ? 140 : 117, colW = wide ? 339 : W;
     const open = PAGE ? Link(PAGE, HStack({ height: xl || wide ? 36 : 32, padding: { horizontal: 16 }, background: ink, clip: "capsule" }, t("Open Gnomework", 15, "semibold", { color: ground }))) : null;
     const count = mine ? mine + (mine === 1 ? " thing" : " things") + " today" : free;
-    const words = VStack({ align: "leading", spacing: 2 }, second(say({ weekday: "long", month: "short", day: "numeric" })), t(count, 28, "bold", { contentTransition: "numericText", accentable: true }), (xl || wide) && !PAGE && s.read ? second(s.read + (s.read === 1 ? " calendar" : " calendars")) : null);
+    const words = VStack({ align: "leading", spacing: 2 }, second(say({ weekday: "long", month: "short", day: "numeric" })), t(count, 28, "bold", { contentTransition: "numericText", accentable: true }), (xl || wide) && !PAGE && s.read ? second(s.read + (s.read === 1 ? " calendar, " : " calendars, ") + s.found + (s.found === 1 ? " event" : " events")) : null);
     const hill = (w, h, size, pad) => ZStack({ align: "topLeading", width: w, height: h, background: well, clip: undefined }, VStack({ width: w, height: h, frameAlign: "bottomTrailing" }, gnome(size)), VStack({ align: "leading", spacing: xl || wide ? 14 : 8, padding: pad }, Link(dayLink(today), words), open));
     if (wide) return HStack({ ...root, spacing: 0, align: "top" }, hill(colW, H, 214, 20), VStack({ spacing: 8, ...FULL, padding: { top: 16, bottom: 14, leading: 32, trailing: 20 } }, week, ZStack({ align: "topTrailing", ...FULL }, List({ id: "day", spacing: 0 }, Header({ height: 32, padding: { trailing: 32 } }, t("Coming up", 17, "semibold", LEFT)), rows.map(row(Math.floor((H - 144) / (H < 380 ? 3 : 4)), 15, 32))), round("arrow-clockwise", "Refresh", "refresh", {}, { frameAlign: "trailing" }))));
     const body = H - band - (xl ? 12 : 4) - (xl ? 14 : 13) - (xl ? 82 : 0), n = xl ? 5 : 4;

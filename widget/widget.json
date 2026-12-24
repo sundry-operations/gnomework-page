@@ -1,5 +1,5 @@
 {
- "skill": "e73a1e9e.13860ba2",
+ "skill": "e73a1e9e.c9bcea4c",
  "harness": "1.1",
  "name": "Gnomework widget",
  "prompt": "A Gnomework widget: the household's day at a glance from Google Calendar, with the Head Gnome, and a tap that opens the Gnomework page",
@@ -17,7 +17,6 @@
   "www.gnomework.ai"
  ],
  "location": false,
- "input": true,
  "settings": [],
  "connector": {
   "name": "Google Calendar",
