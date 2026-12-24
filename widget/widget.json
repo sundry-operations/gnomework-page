@@ -1,6 +1,4 @@
 {
- "skill": "e73a1e9e.b5934fc4",
- "harness": "1.1",
  "name": "Gnomework widget",
  "prompt": "A Gnomework widget: the household's day at a glance from Google Calendar, with the Head Gnome, and a tap that opens the Gnomework page",
  "look": {
@@ -8,12 +6,13 @@
   "style": "Head Gnome on her hill",
   "idea": "What the household has today and what comes next",
   "hero": "The Head Gnome beside today's count and the next thing",
+  "verdict": "3 things today / Free today / All clear",
   "archetype": "picture",
   "palette": "Gnomework greens: pale leaf ground, deep green ink, dark green twin",
   "type": "rounded, hero 28, titles 15 and 13 semibold"
  },
  "hosts": [
-  "www.google.com",
+  "calendar.google.com",
   "www.gnomework.ai"
  ],
  "location": false,
@@ -22,10 +21,6 @@
  "connector": {
   "name": "Google Calendar",
   "tools": [
-   "list_calendars",
-   "list_events"
-  ],
-  "reads": [
    "list_calendars",
    "list_events"
   ]
