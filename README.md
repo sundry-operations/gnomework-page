@@ -54,7 +54,7 @@ A second widget in the same look: the person's unread Gmail of the last 7 days, 
 ### Changing a widget they already have
 
 1. Change the same artifact, never make a second one. Keep `hosts`, the connector and its tools as they are if you can, so they don't have to allow anything new.
-2. Don't tell them it arrives by itself. On a real iPhone, a change that needed no new access still wasn't there after more than an hour. Always give them this step: "Remove the widget from your Home Screen and add it again." The round arrow on the widget only loads new events or mail, not a new version.
+2. Don't tell them it arrives by itself. On a real iPhone, a change that needed no new access still wasn't there after more than an hour. Give them this step: "Remove the widget from your Home Screen and add it again." On that same iPhone, one changed widget stayed gray after that. If it stays gray, make a new widget with the same files, and tell them to add that one. The round arrow on the widget only loads new events or mail, not a new version.
 3. On the calendar widget, the biggest size says how many calendars and events it read. "No events found" with events in their calendar means the reading failed: say so, and don't call it a free day.
 
 `src/` holds the same page as separate files, for development only. Never publish from `src/`.
