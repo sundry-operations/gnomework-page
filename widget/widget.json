@@ -1,7 +1,7 @@
 {
  "skill": "e73a1e9e.c9bcea4c",
  "harness": "1.1",
- "name": "Head Gnome",
+ "name": "Head Gnome Calendar",
  "prompt": "A Gnomework widget: the household's day at a glance from Google Calendar, with the Head Gnome, and a tap that opens the Gnomework page",
  "look": {
   "level": 3,

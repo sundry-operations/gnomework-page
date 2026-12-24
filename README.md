@@ -38,7 +38,7 @@ A Home Screen and Lock Screen widget with the Head Gnome: what's on the person's
 4. Find the person's own artifact titled `Gnomework` (one they own, not one shared with them). In `widget.js`, set `PAGE` to `https://www.gnomework.ai/open#page=` plus the last part of that artifact's link. No such page: leave `PAGE` empty.
 5. In `HOLIDAYS`, keep only the holidays this household celebrates. If you can read that page's saved household data (document `data/users/<their id>/household`), use its `me.holidays` list as it is. If it has none, keep the list in the file. Read nothing else there, and put nothing else from it in the widget.
 6. Read the names of their calendars once and ask which to leave off, for example a work calendar. Put those names in `LEAVE_OUT`, exactly as Google shows them. If they want all of them, leave it empty.
-7. Run the skill's check, then create the widget as a NEW artifact titled `Head Gnome`. Never put it in the `Gnomework` page's artifact.
+7. Run the skill's check, then create the widget as a NEW artifact titled `Head Gnome Calendar`. Never put it in the `Gnomework` page's artifact.
 8. End with how to add it, in the skill's words: Access, Add it, Lock Screen, Settings. Say that a tap on a day or an event opens it in Google Calendar.
 
 ### The mail widget
