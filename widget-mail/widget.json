@@ -1,4 +1,6 @@
 {
+ "skill": "e73a1e9e.f5d07c11",
+ "harness": "1.1",
  "name": "Gnomework mail",
  "prompt": "A Gnomework mail widget to match the Gnomework calendar widget: the unread Gmail that needs a look, with the Head Gnome, and a tap that opens each mail",
  "look": {
@@ -6,7 +8,6 @@
   "style": "Head Gnome with the mail",
   "idea": "Which mail waits to be read, and from whom",
   "hero": "The Head Gnome beside the count of new mail",
-  "verdict": "4 new / All read",
   "archetype": "picture",
   "palette": "Gnomework greens: pale leaf ground, deep green ink, dark green twin",
   "type": "rounded, hero 28, titles 15 and 13 semibold"
@@ -19,6 +20,9 @@
  "connector": {
   "name": "Gmail",
   "tools": [
+   "search_threads"
+  ],
+  "reads": [
    "search_threads"
   ]
  },
