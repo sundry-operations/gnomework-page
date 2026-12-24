@@ -53,8 +53,8 @@ A second widget in the same look: the person's unread Gmail of the last 7 days, 
 
 ### Changing a widget they already have
 
-1. Change the same artifact, never make a second one. Keep `hosts`, the connector and its tools as they are if you can: a change that needs no new access usually installs by itself, with no set time.
-2. Tell them how to get it at once: "Open the widget in the Claude app and tap Update or Allow if it shows. Still the old one? Remove the widget from your Home Screen and add it again." On a real iPhone, a change with a new host came only after removing and adding it. The round arrow on the widget only loads new events or mail, not a new design.
+1. Change the same artifact, never make a second one. Keep `hosts`, the connector and its tools as they are if you can, so they don't have to allow anything new.
+2. Don't tell them it arrives by itself. On a real iPhone, a change that needed no new access still wasn't there after more than an hour. Always give them this step: "Remove the widget from your Home Screen and add it again." The round arrow on the widget only loads new events or mail, not a new version.
 3. On the calendar widget, the biggest size says how many calendars and events it read. "No events found" with events in their calendar means the reading failed: say so, and don't call it a free day.
 
 `src/` holds the same page as separate files, for development only. Never publish from `src/`.
