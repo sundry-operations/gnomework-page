@@ -1,0 +1,221 @@
+{
+ "list_calendars": {
+  "calendars": [
+   {
+    "id": "family@example.com",
+    "summary": "Family",
+    "timeZone": "Europe/Lisbon"
+   },
+   {
+    "description": "Holidays",
+    "id": "en.usa#holiday@group.v.calendar.google.com",
+    "summary": "Holidays in United States",
+    "timeZone": "Europe/Lisbon"
+   }
+  ]
+ },
+ "list_events": {
+  "accessRole": "owner",
+  "events": [
+   {
+    "created": "2026-12-14T13:48:41Z",
+    "creator": {
+     "email": "family@example.com",
+     "self": true
+    },
+    "end": {
+     "dateTime": "2026-12-24T12:00:00Z",
+     "timeZone": "Europe/Lisbon"
+    },
+    "eventType": "DEFAULT",
+    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ01&ctz=Europe/Lisbon",
+    "id": "example01",
+    "organizer": {
+     "email": "family@example.com",
+     "self": true
+    },
+    "start": {
+     "dateTime": "2026-12-24T11:30:00Z",
+     "timeZone": "Europe/Lisbon"
+    },
+    "status": "confirmed",
+    "summary": "Pick up the holiday pies",
+    "updated": "2026-12-14T18:04:56Z"
+   },
+   {
+    "created": "2026-12-14T13:48:41Z",
+    "creator": {
+     "email": "family@example.com",
+     "self": true
+    },
+    "end": {
+     "dateTime": "2026-12-24T17:00:00Z",
+     "timeZone": "Europe/Lisbon"
+    },
+    "eventType": "DEFAULT",
+    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ02&ctz=Europe/Lisbon",
+    "id": "example02",
+    "organizer": {
+     "email": "family@example.com",
+     "self": true
+    },
+    "start": {
+     "dateTime": "2026-12-24T15:00:00Z",
+     "timeZone": "Europe/Lisbon"
+    },
+    "status": "confirmed",
+    "summary": "Cookie baking with Grandma",
+    "updated": "2026-12-14T18:04:56Z"
+   },
+   {
+    "created": "2026-12-14T13:48:41Z",
+    "creator": {
+     "email": "family@example.com",
+     "self": true
+    },
+    "end": {
+     "dateTime": "2026-12-24T22:00:00Z",
+     "timeZone": "Europe/Lisbon"
+    },
+    "eventType": "DEFAULT",
+    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ03&ctz=Europe/Lisbon",
+    "id": "example03",
+    "organizer": {
+     "email": "family@example.com",
+     "self": true
+    },
+    "start": {
+     "dateTime": "2026-12-24T19:00:00Z",
+     "timeZone": "Europe/Lisbon"
+    },
+    "status": "confirmed",
+    "summary": "Family dinner at the Parkers'",
+    "updated": "2026-12-14T18:04:56Z"
+   },
+   {
+    "created": "2026-12-14T13:48:41Z",
+    "creator": {
+     "email": "family@example.com",
+     "self": true
+    },
+    "end": {
+     "date": "2026-12-26"
+    },
+    "eventType": "DEFAULT",
+    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ04&ctz=Europe/Lisbon",
+    "id": "example04",
+    "organizer": {
+     "email": "family@example.com",
+     "self": true
+    },
+    "start": {
+     "date": "2026-12-25"
+    },
+    "status": "confirmed",
+    "summary": "Christmas Day",
+    "updated": "2026-12-14T18:04:56Z"
+   },
+   {
+    "created": "2026-12-14T13:48:41Z",
+    "creator": {
+     "email": "family@example.com",
+     "self": true
+    },
+    "end": {
+     "dateTime": "2026-12-27T16:00:00Z",
+     "timeZone": "Europe/Lisbon"
+    },
+    "eventType": "DEFAULT",
+    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ05&ctz=Europe/Lisbon",
+    "id": "example05",
+    "organizer": {
+     "email": "family@example.com",
+     "self": true
+    },
+    "start": {
+     "dateTime": "2026-12-27T14:00:00Z",
+     "timeZone": "Europe/Lisbon"
+    },
+    "status": "confirmed",
+    "summary": "Ice skating",
+    "updated": "2026-12-14T18:04:56Z"
+   },
+   {
+    "created": "2026-12-14T13:48:41Z",
+    "creator": {
+     "email": "family@example.com",
+     "self": true
+    },
+    "end": {
+     "dateTime": "2026-12-29T10:45:00Z",
+     "timeZone": "Europe/Lisbon"
+    },
+    "eventType": "DEFAULT",
+    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ06&ctz=Europe/Lisbon",
+    "id": "example06",
+    "organizer": {
+     "email": "family@example.com",
+     "self": true
+    },
+    "start": {
+     "dateTime": "2026-12-29T10:15:00Z",
+     "timeZone": "Europe/Lisbon"
+    },
+    "status": "confirmed",
+    "summary": "Vet visit for Biscuit",
+    "updated": "2026-12-14T18:04:56Z"
+   },
+   {
+    "created": "2026-12-14T13:48:41Z",
+    "creator": {
+     "email": "family@example.com",
+     "self": true
+    },
+    "end": {
+     "date": "2026-12-31"
+    },
+    "eventType": "DEFAULT",
+    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ07&ctz=Europe/Lisbon",
+    "id": "example07",
+    "organizer": {
+     "email": "family@example.com",
+     "self": true
+    },
+    "start": {
+     "date": "2026-12-30"
+    },
+    "status": "confirmed",
+    "summary": "Library books due",
+    "updated": "2026-12-14T18:04:56Z"
+   },
+   {
+    "created": "2026-12-14T13:48:41Z",
+    "creator": {
+     "email": "family@example.com",
+     "self": true
+    },
+    "end": {
+     "dateTime": "2027-01-05T10:00:00Z",
+     "timeZone": "Europe/Lisbon"
+    },
+    "eventType": "DEFAULT",
+    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ08&ctz=Europe/Lisbon",
+    "id": "example08",
+    "organizer": {
+     "email": "family@example.com",
+     "self": true
+    },
+    "start": {
+     "dateTime": "2027-01-05T09:00:00Z",
+     "timeZone": "Europe/Lisbon"
+    },
+    "status": "confirmed",
+    "summary": "Dentist, both kids",
+    "updated": "2026-12-14T18:04:56Z"
+   }
+  ],
+  "summary": "Family",
+  "timeZone": "Europe/Lisbon",
+  "updated": "2026-12-23T19:49:31Z"
+ }
+}
