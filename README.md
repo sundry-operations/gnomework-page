@@ -58,7 +58,15 @@ A second widget in the same look: the person's unread Gmail of the last 7 days, 
 ### Changing a widget they already have
 
 1. Change the same artifact, never make a second one. Keep `hosts`, the connector and its tools as they are if you can, so they don't have to allow anything new.
-2. Don't tell them it arrives by itself. On a real iPhone, a change still wasn't there after more than an hour. Give them this step: "Open the widget once in the Claude app. If the Home Screen still shows the old one, remove it and add it again." The round arrow on the widget only loads new events or mail, not a new version. If it loads in the Claude app but stays gray on the Home Screen, it is most likely too heavy for the iPhone, and removing and adding it again doesn't help. The gnome drawing weighs the most. Add no detail to `FACE` and no more pictures to `timeline`: on the calendar the picture for the new day leaves her out on purpose, until the next refresh.
+2. Don't tell them it arrives by itself. On a real iPhone, a change still wasn't there after more than an hour. Give them this step: "Open the widget once in the Claude app. If the Home Screen still shows the old one, remove it and add it again." The round arrow on the widget only loads new events or mail, not a new version. For a widget that stays gray or keeps asking for permission, see "Gray, or needs your permission" below. If it is still gray after those steps, it is most likely too heavy for the iPhone. The gnome drawing weighs the most. Add no detail to `FACE` and no more pictures to `timeline`: on the calendar the picture for the new day leaves her out on purpose, until the next refresh.
 3. On the calendar widget, the biggest size says how many calendars and events it read. "No events found" with events in their calendar means the reading failed: say so, and don't call it a free day.
+
+### Gray, or "needs your permission"
+
+The Home Screen can keep an old picture although the widget works. Give the person one step at a time, and stop when it loads:
+
+1. Open the widget in the Claude app, tap Allow if it asks, and wait until the events or mails show there. Then look at the Home Screen again.
+2. Still gray, or still "This widget needs your permission": touch and hold it, tap Edit Widget and pick another widget. Wait until that one shows, then pick the Gnomework one again. On a real iPhone this cleared both.
+3. No other widget to pick, or no change: remove it from the Home Screen and add it again. That deletes nothing in Claude. Don't have them turn off its access under Permissions: that deletes the widget's data.
 
 `src/` holds the same page as separate files, for development only. Never publish from `src/`.
