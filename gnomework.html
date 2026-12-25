@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-25.4">
+<meta name="gnomework-version" content="2026-12-25.5">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. On a computer, any gnome can also be called for a voice chat. Also known as a family planner or household assistant.">
@@ -210,6 +210,9 @@ function gwPressed(k){gwPressN++;const p=gwPark;
  if(pendingTask&&pendingTask.h!==k){gwPark={h:pendingTask.h,T:pendingTask};pendingTask=null;}else if((pendingWeek||pendingTodo)&&k!=="head"){gwPark={h:"head",w:pendingWeek};pendingWeek=false;pendingTodo=false;}
  if(p&&p.h===k&&!pendingTask&&!pendingWeek){if(gwPark===p)gwPark=null;if(p.T)pendingTask=p.T;else if(p.w)pendingWeek=true;}
  gwTalk(k);}
+/* a bare yes or no belongs to the last question in the chat, whichever gnome was pressed since */
+const GWBARE=/^(?:(?:yes|yep|yeah|yup|ok|okay|sure|please|no|nope|thanks?|thank you|add it|do it|go ahead)[\s,.!]*)+$/i;
+function gwYesTo(v){if(!GWBARE.test(v))return;const r=el("msgs").lastElementChild,i=r&&!r.classList.contains("me")&&r.querySelector("img"),b=r&&(r.classList.contains("card")?r.querySelector(".sticky"):r.querySelector(".bub"));if(!i||!b||!/\?/.test(b.textContent))return;const k=Object.keys(HELP).find(x=>HELP[x].img===i.getAttribute("src"));if(k&&k!==gwWhoNow()&&gwCanTalk(k))gwPressed(k);}
 function gwCanTalk(k){return !gwHid(k)&&!(window.gwLocked&&gwLocked(k))&&(isSet(k)||!!(pendingTask&&pendingTask.h===k)||!!(gwPark&&gwPark.h===k));}
 function gwToNow(){if(gwTo!=="head"&&(gwHid(gwTo)||(window.gwLocked&&gwLocked(gwTo))))gwTalk("head");return gwTo;}
 function gwFace(b,k){const i=b.parentNode&&b.parentNode.querySelector("img");if(!i)return;const n=document.createElement("img");n.alt="";n.onerror=function(){n.src=FACE};n.src=HELP[k].img;i.replaceWith(n);}/* a new picture: the thinking animation puts the old src back on the old one */
@@ -945,8 +948,9 @@ const gwOnDay=(y,m,d)=>new Date(y,m,Math.min(d,new Date(y,m+1,0).getDate()));
 const gwNth=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
 /* the next date of a bill that comes back */
 function gwStep(d,f,day){return f==="weekly"?new Date(d.getFullYear(),d.getMonth(),d.getDate()+7):f==="fortnightly"?new Date(d.getFullYear(),d.getMonth(),d.getDate()+14):gwOnDay(d.getFullYear(),d.getMonth()+(f==="yearly"?12:f==="quarterly"?3:f==="every 2 months"?2:1),day||d.getDate());}
+const GWNEAR=new RegExp("\\b(?:about|around|usually|roughly|approximately)\\s+(?:on\\s+)?(?:the\\s+)?(?:\\d{1,2}(?:st|nd|rd|th)\\b|(?:"+GWMON+")\\b)","i");
 function gwBillParse(line){const l=gwLine(line),b={line:l,name:l,amt:null,cur:"",freq:"",auto:null,day:0,at:null,once:false};if(!l)return null;
- b.auto=GWHAND.test(l)?false:GWAUTO.test(l)?true:null;let r=l;
+ b.auto=GWHAND.test(l)?false:GWAUTO.test(l)?true:null;b.near=GWNEAR.test(l);let r=l;
  const take=(re,f)=>{const m=r.match(re);if(m){f(m);r=r.slice(0,m.index)+" "+r.slice(m.index+m[0].length);}return !!m;};
  const Y=gwNow0(),put=(y,m,d)=>{b.at=gwOnDay(y||Y.getFullYear(),m,d);b.year=!!y;b.day=d;};
  take(/\b(20\d\d)-(\d\d)-(\d\d)\b/,m=>put(+m[1],m[2]-1,+m[3]))||take(new RegExp("\\b("+GWMON+")\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?!\\s*(?:EUR|USD|GBP|[\u20ac$\u00a3]))(?:,?\\s+(20\\d\\d)\\b)?","i"),m=>put(+m[3]||0,gwMonNo(m[1]),+m[2]))||take(new RegExp("\\b(\\d{1,2})(?:st|nd|rd|th)?(?: of)? ("+GWMON+")\\b\\.?(?:,?\\s+(20\\d\\d)\\b)?","i"),m=>put(+m[3]||0,gwMonNo(m[2]),+m[1]))||take(/\b(\d{1,2})(?:st|nd|rd|th)\b(?: (?:of|every|each)(?: the| every| each)? month)?|\bday (\d{1,2})\b/i,m=>{b.day=+(m[1]||m[2]);});
@@ -1002,16 +1006,16 @@ async function gwBillLook(B){let i=0,bad=null;const find=gwBillFind;
  await Promise.all([one(),one(),one(),one()]);return bad;}
 const gwBillMoney=(a,c)=>(Math.round(a*100)/100).toLocaleString("en-US",{minimumFractionDigits:a%1?2:0})+(c?" "+c:"");
 /* one bill as the list shows it */
-function gwBillSay(b,all){const f=b.app||{},own=!!b.at,md=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric"});b.next=own?b.at:f.next||null;b.fq=b.once?"":f.freq||b.freq;b.by=b.auto!=null?b.auto:all?true:f.auto!=null?f.auto:null;
+function gwBillSay(b,all){const f=b.app||{},own=!!b.at&&!(b.near&&f.next),md=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric"});b.next=own?b.at:f.next||null;b.fq=b.once?"":f.freq||b.freq;b.by=b.auto!=null?b.auto:all?true:f.auto!=null?f.auto:null;
  const c=f.c||b.cur,moved=f.freq&&b.amt&&f.same&&Math.abs(f.a-b.amt)>b.amt*.02&&!(!b.cur&&Math.abs(f.e-b.amt)<=b.amt*.06)&&(!b.cur||!f.c||b.cur===f.c);b.moved=moved?f.a:0;
  const amt=f.freq&&!f.same?gwBillMoney(Math.round(f.lo),"")+" to "+gwBillMoney(Math.round(f.hi),c):f.freq&&f.same&&(!b.cur||!f.c||b.cur===f.c)?gwBillMoney(f.a,c):b.amt!=null?gwBillMoney(b.amt,b.cur||c):f.a?gwBillMoney(f.a,c):"";b.money=amt;
  const L=[b.name,amt+(b.fq?(amt?" ":"")+(b.fq==="fortnightly"?"every 2 weeks":b.fq):"")];if(b.by===true)L.push("automatic");else if(b.by===false)L.push(b.auto===false?"you pay it":"sent by hand");
  if(b.found)L.push("not on your list yet");if(!own&&f.next&&f.wide>=3)L.push("usually the "+gwNth(f.from)+" to the "+gwNth(f.to));if(!own&&!f.next&&f.last)L.push((f.stopped?"last charged ":"last paid ")+md(f.last));
- b.lab=own?md(b.at):f.next?"About "+md(f.next):f.last?"No set date":"No date yet";return b.lab+": "+L.filter(Boolean).join(", ");}
+ b.lab=own?(b.near?"About ":"")+md(b.at):f.next?"About "+md(f.next):f.last?"No set date":"No date yet";return b.lab+": "+L.filter(Boolean).join(", ");}
 /* the whole list. how: "app" when their money app is connected, "err" when it did not answer */
 async function gwBillList(say){const B=gwBills(),all=gwBillAllAuto();let how="",err=null;const SV=await gwServers();if(SV.some(x=>x.server==="PocketSmith Complete Access")){how="app";const A=B.filter(b=>!b.once);if(A.length){if(say)say("PocketSmith");try{err=await gwBillLook(A);}catch(e){err=e;}if(err)how="err";}if(!err)try{(await gwBillNew(B)).forEach(b=>B.push(b));}catch(e){}}
  /* one that should have been paid by now and wasn't is a question, not a bill */
- const quiet=[],nq=gwNow0();if(how==="app")for(let i=B.length-1;i>=0;i--){const b=B[i],f=b.app;if(!b.once&&!b.at&&f&&f.last&&!f.next&&GWPER[f.freq||b.freq]&&gwDays(f.last,nq)>Math.max(45,GWPER[f.freq||b.freq]*1.6))quiet.unshift(B.splice(i,1)[0]);}
+ const quiet=[],nq=gwNow0();if(how==="app")for(let i=B.length-1;i>=0;i--){const b=B[i],f=b.app;if(!b.once&&(!b.at||b.near)&&f&&f.last&&!f.next&&GWPER[f.freq||b.freq]&&gwDays(f.last,nq)>Math.max(45,GWPER[f.freq||b.freq]*1.6))quiet.unshift(B.splice(i,1)[0]);}
  B.forEach(b=>{b.row=gwBillSay(b,all);});B.sort((x,y)=>(x.next?+x.next:9e15)-(y.next?+y.next:9e15));const n=gwNow0(),soon=B.filter(b=>b.next&&gwDays(n,b.next)<=30),nm=L=>gwAnd(L.map(b=>b.name)),N=[];
  const hand=soon.filter(b=>b.by===false),q=soon.filter(b=>b.by==null),none=B.filter(b=>b.lab==="No date yet");
  if(hand.length)N.push("Pay yourself in the next 30 days: "+gwAnd(hand.map(b=>b.name+(b.money?" ("+b.money+")":"")))+".");
@@ -1091,7 +1095,10 @@ const gwBillKey=x=>gwPlain(String(x).split(":")[0]).replace(/\b(?:the|my|our|bil
 const gwBillHit=v=>gwListHit(secItems("BILLS").filter(l=>!gwBillAll(l)),l=>gwBillKey(gwBillParse(l).name),gwBillKey(v));
 function gwBillSwap(was,now){const re=/(^|\n)(BILLS[ \t]*\n)([\s\S]*?)(?=\n\n[A-Z][A-Z0-9 -]+\n|$)/;if(!re.test(notes)){if(now)notes=notes.trimEnd()+"\n\nBILLS\n- "+now;return;}notes=notes.replace(re,(a,p,h,t)=>{const L=t.split("\n").filter(x=>x.trim()&&!/^\(.*\)$/.test(x.trim())),i=was?L.findIndex(x=>gwLine(x)===was):-1;if(i>=0)L.splice(i,1,...(now?["- "+now]:[]));else if(now)L.push("- "+now);return p+h+(L.join("\n")||"(none)");});}
 function gwBillLine(v){const n=gwNow0(),b=gwBillParse(v);let t=gwLine(v).replace(/[.\s]+$/,"");t=t[0].toUpperCase()+t.slice(1);if(b.once&&b.at&&!b.year){const d=b.at<n?gwOnDay(b.at.getFullYear()+1,b.at.getMonth(),b.at.getDate()):b.at;t=t.replace(new RegExp("\\b(?:"+GWMON+")\\.? \\d{1,2}(?:st|nd|rd|th)?\\b|\\b\\d{1,2}(?:st|nd|rd|th)?(?: of)? (?:"+GWMON+")\\b\\.?","i"),d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}));}return t;}
-const gwBillRule=()=>"\nBILL ADD: name: amount with its currency, then once on its date or how often and which day, then automatic if it pays by itself. Like BILL ADD: Plumber: 90 USD, once on Mar 4, or BILL ADD: Rent: 1200 USD, monthly on the 1st, automatic. For a bill they tell you about, ask to add or change: the page puts it on their bill list, and a bill with the same name takes the new line. Only what they said; ask for the currency first when it isn't clear. A bill goes on the bill list, not on the to-dos too, unless they ask for a to-do or a reminder. One line for each bill they say is automatic or not, with what the list already says about it.\nBILL OFF: the name as it stands on the list, when it is paid for good, cancelled or should go, also for one found in their account that they do not want on the list.\nSHOW LIST: bills, when they ask to see their bills. The page shows the whole bill list under your answer after each of these, so never write it out yourself.\nTHEIR BILL LIST NOW: "+(secItems("BILLS").join("; ")||"(empty)")+".";
+/* a day that came from past charges and not from the person is "around" that day */
+let gwSaidNow="";
+function gwBillNear(t){const q=gwSaidNow,w=gwBillWords(gwBillParse(t)).map(gwPlain);if(GWNEAR.test(t)||/\d|\b(?:first|last|second|third)\b/i.test(q))return t;return ((gwBillC["\nrec"]||{}).v||[]).some(y=>y.bill&&w.length&&w.every(x=>(" "+gwPlain(y.n).replace(/[^\p{L}\p{N}&.]+/gu," ")+" ").includes(" "+x+" ")))?t.replace(/\b(?:on )?(the \d{1,2}(?:st|nd|rd|th))\b/i,"around $1"):t;}
+const gwBillRule=()=>"\nBILL ADD: name: amount with its currency, then once on its date or how often and which day, then automatic if it pays by itself. Like BILL ADD: Plumber: 90 USD, once on Mar 4, or BILL ADD: Rent: 1200 USD, monthly on the 1st, automatic. For a bill they tell you about, ask to add or change: the page puts it on their bill list, and a bill with the same name takes the new line. A day you only know from past charges is written as around the 4th, never on the 4th. Only what they said; ask for the currency first when it isn't clear. A bill goes on the bill list, not on the to-dos too, unless they ask for a to-do or a reminder. One line for each bill they say is automatic or not, with what the list already says about it.\nBILL OFF: the name as it stands on the list, when it is paid for good, cancelled or should go, also for one found in their account that they do not want on the list.\nSHOW LIST: bills, when they ask to see their bills. The page shows the whole bill list under your answer after each of these, so never write it out yourself.\nTHEIR BILL LIST NOW: "+(secItems("BILLS").join("; ")||"(empty)")+".";
 const gwBillClaims=(v,t)=>!/\?[\s"\u201d)*]*$/.test(t)&&(/\b(?:add|put|take|remove|delete|drop|change|update|cancel)\b[^.?!\n]{0,60}\bbills?\b|\bbills?\b[^.?!\n]{0,60}\b(?:due|off)\b/i.test(v)||/\b(?:added|put|saved|updated|changed|taken|took|removed)\b[^.?!\n]{0,60}\bbills?(?: list| reminders)?\b/i.test(t));
 const gwBillSee=v=>/^\W*(?:money[:,]? )?(?:please |can you |could you )?(?:(?:show|see|give|list|open|check|update|refresh|run|what(?:'|\u2019)?s on|what are)\b[^.?!\n]{0,20}\b(?:bills|bill (?:list|reminders?)))\b[^.?!\n]{0,20}[.?!]*$/i.test(v);
 const GWKNOWN={"PocketSmith Complete Access":{app:"PocketSmith",use:(k,t)=>!/^Allowances /.test(t)&&(k==="money"||GWPAYX.test(t)||/\btransactions?\b|\bwhen did (?:i|we) (?:last )?pay\b/i.test(t)||GWMONEY.test(t)),read:async(t,cv,k)=>{if(k&&k!=="money"&&GWPAYX.test(t)&&!/\b(?:budget|afford|categor\w+|over|left)\b/i.test(t)){const x=await gwTxLook(t,cv);if(x||!GWMONEY.test(t))return x||"No payment had to be looked up.";}const W=/\b(?:budget|spen[dt]\w*|sav(?:e|ings?)|afford|left|categor\w+)\b/i;if(/^Yearly renewals /.test(t))return gwYearRead();if(/\bsubscriptions?\b/i.test(t)){const x=await gwSubsRead();return x+(W.test(t)?"\n\n"+await gwPocket(t):"");}if(/^Bill reminders /.test(t)&&!secItems("BILLS").length)return gwRecurNew();const B=/\b(?:bills?|due|direct debit|autopay|automatic\w*|(?:get|gets|getting|is|are|was|when\b.{0,40}) ?charged?)\b/i.test(t)&&secItems("BILLS").length,tx=!/^(?:Budgeting|Bill reminders|Savings goals) /.test(t)&&GWTXQ.test(t)&&(!B||/\b(?:transactions?|find|search|review)\b/i.test(t))?await gwTxLook(t,cv):"";if(!B)return (tx?tx+"\n\n":"")+await gwPocket(t);const r=await gwBillList();return (tx?tx+"\n\n":"")+"THEIR BILLS, with the usual dates from past charges. Automatic ones pay by themselves: never tell the person to pay or remember those.\n"+r.rows.concat(r.quiet).join("\n")+(W.test(t)?"\n\n"+await gwPocket(t):"");}}};
@@ -1952,7 +1959,7 @@ async function gwOpsRun0(ops){
  for(const [k,v0,from,grp] of ops){const n=k.split(" ")[0],w=W[n],v=/ ADD$/.test(k)?v0[0].toUpperCase()+v0.slice(1):v0;
   if(k==="SAVE TODO"){const t=v[0].toUpperCase()+v.slice(1);if(todoLines().some(x=>gwTodoKey(x)===gwTodoKey(t))){same.push(t);continue;}if(addTodo(t)){put.push(t);back.push(()=>gwTodoDrop(t));}}
   else if(k==="TODO OFF"){const q=todoLines().map(gwLine),hit=gwListHit(q,gwTodoKey,gwTodoKey(v))||gwListHit(q,gwTodoTask,gwTodoTask(v));if(hit&&gwTodoDrop(hit)){const was=me.todoDone;me.todoDone=(was||[]).filter(y=>y.t!==hit).concat([{t:hit,at:new Date().toISOString().slice(0,10)}]).slice(-40);off.push(hit);back.push(()=>{addTodo(hit);me.todoDone=(me.todoDone||[]).filter(y=>y.t!==hit);});}else miss.push(v);}
-  else if(k==="BILL ADD"){const t=gwBillLine(v),nm=gwBillParse(t).name,was=secItems("BILLS").map(gwLine).find(l=>gwBillKey(gwBillParse(l).name)===gwBillKey(nm));if(was===t){bSame.push(t);continue;}gwBillSwap(was,t);(was?bCh:bAdd).push(t);const nb=me.noBill;if(nb)me.noBill=nb.filter(x=>gwBillKey(x)!==gwBillKey(nm));back.push(()=>{gwBillSwap(t,was);if(nb)me.noBill=nb;});}
+  else if(k==="BILL ADD"){const t=gwBillNear(gwBillLine(v)),nm=gwBillParse(t).name,was=secItems("BILLS").map(gwLine).find(l=>gwBillKey(gwBillParse(l).name)===gwBillKey(nm));if(was===t){bSame.push(t);continue;}gwBillSwap(was,t);(was?bCh:bAdd).push(t);const nb=me.noBill;if(nb)me.noBill=nb.filter(x=>gwBillKey(x)!==gwBillKey(nm));back.push(()=>{gwBillSwap(t,was);if(nb)me.noBill=nb;});}
   else if(k==="BILL OFF"){const h=gwBillHit(v),nb=me.noBill||[],no=x=>{me.noBill=nb.filter(y=>y!==x).concat([x]).slice(-40);};if(!h){const w=gwBillWords({name:gwLine(v)}).map(gwPlain),y=((gwBillC["\nrec"]||{}).v||[]).find(y=>y.bill&&w.length&&w.every(x=>(" "+gwPlain(y.n).replace(/[^\p{L}\p{N}&.]+/gu," ")+" ").includes(" "+x+" ")));if(!y){bMiss.push(v);continue;}const x=gwLine(v);no(x);bOff.push(x);back.push(()=>{me.noBill=nb;});continue;}const t=gwLine(h),nm=gwBillParse(t).name;gwBillSwap(t,"");no(nm);bOff.push(nm);back.push(()=>{gwBillSwap("",t);me.noBill=nb;});}
   else if(k==="DINNER SET"){const d=gwDinRead(v);if(!d){dBad.push(v);continue;}const D0=gwDin(),had=d.i in D0,was=D0[d.i],old=gwDinOn(d.i),nt=gwDinNone(d.t)?"":d.t;if(old===nt)continue;gwDinSet(Object.assign({},D0,{[d.i]:nt}));dSet.push(gwDayName(d.i)+": "+(nt||"Nothing planned"));
    /* what only the dropped dish needed comes off the list */
@@ -3814,6 +3821,7 @@ function gwChatStart(){[...el("msgs").children].forEach(r=>r.classList.add("gwHe
 async function gwChatClear(){gwCh.on=false;gwCh.old=[];gwCh.last="";clearTimeout(gwCh.t);if(db&&uid)try{await gwChBusy;await gwChDoc().delete();}catch(e){}}
 el("askForm").onsubmit=async ev=>{
  ev.preventDefault();let v=el("askInput").value.trim();if(attach&&!v&&!busy&&mode!=="setup")v="Please read the attached file and tell me what matters in it.";if(!v)return;if(busy){gwWait();return;}gwWaitOff();el("askInput").value="";
+ if(mode!=="setup"&&!attach&&!pendingTodo&&!pendingWeek&&!pendingEvening&&(!pendingTask||pendingTask.done))gwYesTo(v);
  if(mode!=="setup"&&!attach&&!pendingTodo&&!pendingWeek&&!pendingEvening&&(!pendingTask||pendingTask.done)){const go=gwTyped(v);if(go){add("me",v);await go();return;}}
  const now=async(shown,tx)=>{add("me",shown);busy=true;const r=await gwOpsRun(tx.split("\n").map(gwLine).filter(Boolean).map(x=>["SAVE TODO",x]));busy=false;if(r.say.length)gwOpsShow(add("hg",""),r,true);history.push({role:"user",content:shown},{role:"assistant",content:r.say.join(". ")});};
  if(pendingTodo&&mode!=="setup"){pendingTodo=false;if(!attach&&!gwAsksThing(v)&&!gwChat(v)&&!/^(nothing|nvm|forget it|cancel)\b/i.test(v))return now(v,v);}
@@ -3852,7 +3860,7 @@ el("askForm").onsubmit=async ev=>{
  }
  if(pendingWeek){pendingWeek=false;await runWeek(v);return;}
  if(pendingEvening){pendingEvening=false;return;}
- busy=true;clearErr();gwGiftOn=gwGiftAsk(v);if(gwAskHead(v))gwTalk("head");const pn=gwPressN;const tk0=gwToNow();let tk=tk0;const b=gwAdd(tk0,"One moment…","think");
+ busy=true;clearErr();gwGiftOn=gwGiftAsk(v);if(gwAskHead(v))gwTalk("head");gwSaidNow=String(v);const pn=gwPressN;const tk0=gwToNow();let tk=tk0;const b=gwAdd(tk0,"One moment…","think");
  const att=attach;attClear();gwJobIs({k:tk0,q:v,att:!!att});gwShowSent(mb,att);gwSent(att,v);const files=gwWith(att);
  try{
   gwAlarmOn=!gwNoAlarm(tk0,v);const convo=gwHist((r,c)=>r+": "+(r==="user"?gwWhole(c):gwAlarmHist(r,c)),"\n");
@@ -4577,7 +4585,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-25.4 · <a href="https://www.gnomework.ai/open#v=2026-12-25.4" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-25.5 · <a href="https://www.gnomework.ai/open#v=2026-12-25.5" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
