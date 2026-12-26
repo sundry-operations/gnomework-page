@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Open Claude | Gnomework</title>
+<link rel="stylesheet" href="site.css">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+.go{max-width:520px;margin:0 auto;padding:36px 0 60px;text-align:center}
+.go h1{font:500 38px/1.12 Georgia,serif;letter-spacing:-.03em;margin:0 0 12px}
+.go p{font-size:18px;color:#5d695b;margin:0 0 20px}
+.go .button{font-size:18px;padding:17px 28px;margin:4px 0 22px}
+.go .small{font-size:15px}
+.go [hidden]{display:none}
+</style>
+</head>
+<body>
+<header class="wrap top"><a class="brand" href="index.html" aria-label="Gnomework home"><img src="assets/home-gnome-hat-small.png" alt="">Gnomework</a></header>
+<main class="wrap"><div class="go" aria-live="polite">
+<h1 id="t">One moment&hellip;</h1>
+<p id="p"></p>
+<p class="small" id="c" hidden></p>
+<a class="button" id="b" href="https://claude.ai/new" hidden>Open Claude</a>
+<p class="small" id="s" hidden></p>
+</div></main>
+<script>
+// The Gnomework page links here instead of straight to claude.ai. A phone won't open the Claude app from a
+// claude.ai link pressed inside that same app, but it can from a link on another site, like this one.
+// What to do comes after the # so it never reaches our server:
+//   #v=2026-12-22.1  check that page version, offer the update     #ask=<message>  open a chat with an import message
+//   #app=<message>   the same, from the Claude app on a computer: that app sends page links to the browser and blocks
+//                    claude:// links inside pages, so the button here goes back to the app, where the person is signed in
+//   #call=<message>  open a chat as one of the gnomes, ready for Claude's voice mode (no link can start voice itself)
+//   #apps            open Claude's connector list
+//   #page=<id>       from the iPhone widget: open the person's own Gnomework page in the Claude app
+// The button must be a real tap on a plain link: an automatic redirect stays in the browser.
+const $ = id => document.getElementById(id);
+const phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const chat = q => "https://claude.ai/new?q=" + encodeURIComponent(q);
+const appChat = q => "claude://claude.ai/new?q=" + encodeURIComponent(q);
+// Only the Gnomework page's own import messages, so this page can't be used to pass along anything else.
+const OURS = /^(Head Gnome|(Kitchen|Money|Nest|Party|Roam|Zoo|Play) gnome), bring in my [^\n]* for my Gnomework /;
+const UPDATE = "Update my Gnomework page to the newest version. Follow the update steps in https://github.com/sundry-operations/gnomework-page";
+const VERSION = "https://raw.githubusercontent.com/sundry-operations/gnomework-page/main/version.json";
+
+// Claude shows a caution on messages filled in by a link. Say what the message should be, so people can check it.
+const caution = what => "Claude may ask you to check the message first, because it came from a link. It should only ask to " + what + ".";
+function show(title, text, link, label, small, check){
+  $("c").hidden = !check; $("c").textContent = check || "";
+  $("t").textContent = title; $("p").textContent = text; $("b").hidden = !link; $("s").hidden = !small;
+  if (link){ $("b").href = link; $("b").textContent = label; }
+  $("s").textContent = small || "";
+}
+// "2026-12-22.10" is newer than "2026-12-22.9": compare number by number.
+function older(a, b){
+  const x = a.split(/\D+/).map(Number), y = b.split(/\D+/).map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0);
+  return false;
+}
+const back = phone ? "You can close this window and go back to the Claude app." : "You can close this tab and go back to your Gnomework page.";
+const openLabel = phone ? "Open the Claude app" : "Open Claude";
+
+async function update(mine){
+  let newest = "";
+  try { const r = await fetch(VERSION, {cache: "no-store"}); if (r.ok) newest = String((await r.json()).version || ""); } catch (e) {}
+  if (mine && newest && !older(mine, newest)) return show("You have the newest version.", back);
+  show(newest && mine ? "There’s a newer version." : "Get the newest version.",
+    "Press the button, then press Send in Claude. Everything you saved stays.", chat(UPDATE), openLabel,
+    phone ? "When Claude says it’s done, tap Artifacts, then Gnomework." : "When Claude says it’s done, go back to your Gnomework page.", caution("update your Gnomework page"));
+}
+function start(){
+  const h = location.hash.slice(1);
+  if (h === "apps") return show("Connect an app.", "Pick the app you use, press Connect and sign in.",
+    phone ? "https://claude.ai/settings/connectors" : "https://claude.ai/customize/connectors", openLabel, phone ? "Then tap Artifacts, then Gnomework." : "Then go back to your Gnomework page.");
+  const mine = h.match(/^page=([A-Za-z0-9-]{16,40})$/);
+  if (mine) return show("Go to your Gnomework.", "Press the button to open your page.", "https://claude.ai/artifact/" + mine[1], "Open my Gnomework");
+  if (h.startsWith("ask=")){
+    let q = ""; try { q = decodeURIComponent(h.slice(4)); } catch (e) {}
+    if (OURS.test(q))
+      return show("Bring in your list.", "Press the button, then press Send in Claude.", chat(q), openLabel,
+        phone ? "When Claude says it’s done, tap Artifacts, then Gnomework." : "When Claude says it’s done, go back to your Gnomework page.", caution("bring in your list for Gnomework"));
+  }
+  if (h.startsWith("app=")){
+    let q = ""; try { q = decodeURIComponent(h.slice(4)); } catch (e) {}
+    if (OURS.test(q))
+      return show("Go back to the Claude app.", "Press the button. If your browser asks, allow it to open Claude. Then press Send in Claude.", appChat(q), "Open the Claude app",
+        "When Claude says it’s done, go back to your Gnomework page.", caution("bring something into Gnomework"));
+  }
+  if (h.startsWith("call=")){
+    let q = ""; try { q = decodeURIComponent(h.slice(5)); } catch (e) {}
+    // Only the Gnomework page's own call message, word for word at the start.
+    const g = q.match(/^(Head Gnome|(?:Kitchen|Money|Nest|Party|Roam|Zoo|Play) gnome), bring in my household for my Gnomework call\. /);
+    if (g) return show("Call your " + g[1] + ".", "Press the button, then press Send in Claude. When your gnome answers, tap the voice button (sound waves) and talk.", chat(q), openLabel,
+      "To save something from the call, say so, or type save when you’re done.", caution("read your Gnomework notes and be your " + g[1]));
+  }
+  const m = h.match(/^v=([\d.-]+)$/);
+  update(m ? m[1] : "");
+}
+addEventListener("hashchange", start);
+start();
+</script>
+</body></html>

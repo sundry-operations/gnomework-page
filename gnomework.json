@@ -2,16 +2,13 @@
   "title": "Gnomework",
   "icon": "home",
   "capabilities": {
-    "db": {"rules": [
-      {"path": "suggestions", "read": "owner", "write": "owner"},
-      {"path": "suggestions/{self}", "read": "view", "write": "interact"}
-    ]},
+    "db": {},
     "dictation": {},
     "mcp": {"servers": [
       {"server": "Google Calendar", "tools": ["list_events", "list_calendars"]},
       {"server": "Gmail", "tools": ["search_threads"]}
     ]},
-    "sample": {"images": true},
+    "sample": {"images": true, "webSearch": true},
     "user": {}
   }
 }
