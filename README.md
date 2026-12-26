@@ -1,6 +1,6 @@
-# Gnomework page, short version (test)
+# Gnomework page, version for free Claude (test)
 
-This branch holds the short version of the Gnomework page, for testing. The page customers have today is on the `main` branch.
+This branch holds the version of the Gnomework page for free Claude plans, for testing. The page customers have today is on the `main` branch.
 
 These are the files of the Gnomework page: a Head Gnome and seven helper gnomes for running a home. Your own Claude installs them as your own private Gnomework page in your Claude account. Start at https://www.gnomework.ai.
 
@@ -8,35 +8,62 @@ The paid parts stay locked until a Gnomework key from gnomework.ai is entered on
 
 ## For Claude: how to install
 
-1. In your sandbox, download `gnomework.html` and `gnomework.json` from https://raw.githubusercontent.com/sundry-operations/gnomework-page/claude/project-thread-61m1d7/ (or `git clone --depth 1 --branch claude/project-thread-61m1d7 https://github.com/sundry-operations/gnomework-page`).
-2. Read `gnomework.html` the way you read any page before you publish it. It is about 274,000 characters without its pictures (the whole file is about 7.3 million, nearly all of it pictures), which are inside it as data URLs. The section "What the page sends where" below says what to expect in it.
-3. Publish it, unchanged, as a NEW artifact titled `Gnomework`.
-4. Declare the capabilities in `gnomework.json` ("capabilities") on that new artifact, exactly as written.
+GitHub's web pages may be closed to your page reader. The files download fine in your sandbox.
+
+1. Get the files with one command:
+
+   ```
+   mkdir -p /tmp/gnomework && cd /tmp/gnomework && for f in gnomework.html gnomework.json; do curl -fsSLO https://raw.githubusercontent.com/sundry-operations/gnomework-page/claude/project-thread-61m1d7/$f; done; ls -l
+   ```
+
+   If that is blocked, use `git clone --depth 1 --branch claude/project-thread-61m1d7 https://github.com/sundry-operations/gnomework-page`.
+2. Read `gnomework.html` the way you read any page before you publish it. It is about 263,618 characters of code, plus pictures inside it as data URLs (the whole file is about 7 million characters). To read the code without scrolling past picture data, this makes a copy with only the picture data taken out and everything else as it is:
+
+   ```
+   sed -E 's#data:image/[a-z]+;base64,[A-Za-z0-9+/=]+#[picture]#g' gnomework.html > code.txt
+   ```
+
+   Read `code.txt` from start to end, in parts as large as your tool shows at once. That takes fewer steps than many small parts, which matters on a free plan. The section "What the page sends where" below says what to expect in it.
+3. Look in the person's artifacts for one of their own titled `Gnomework`. If a setup was stopped halfway, go by "If setup was stopped halfway" below, so they don't end up with two pages. Otherwise publish `gnomework.html`, unchanged, straight from the file as a NEW artifact titled `Gnomework` (served as `index.html`). Don't show or share the file in the chat first: a preview there looks like the finished page, but it can't work.
+4. Declare the capabilities in `gnomework.json` ("capabilities") on that new artifact, exactly as written. The page can't answer until this is done.
 5. Give the person the link, then end with exactly this message: "Your Gnomework page is ready. Close this setup chat and open Gnomework from Your library (on your phone, it's under Artifacts). Press Allow, then pin it: press ··· at the top and choose Pin. Use it from there from now on." Stop there: add nothing after it. (You can't pin it for them.)
 
-## What is not in this version
+## For Claude: if setup was stopped halfway
 
-This is a shorter page than the one on `main`. Left out: the recipe box, the holiday gift tracker with deliveries (a simple gift list is in), the book club tracker, the saved pantry list, moving pictures, and reading or changing other connected apps in depth, such as finding bill dates in a money app or receipts in email. The page never sends, books, buys or pays anything, never writes email, and never deletes calendar events. If something is added later, it is a change to these files that the person's Claude reads and installs when the person asks for the update.
+A free plan can run out of messages during setup. When the person comes back and says "continue", or sends the setup message again, finish what is left and don't start over:
 
-A smaller version, without calendar changes, web search beyond recipes, saved chats, the second check of answers and holiday pictures, is in the `safe` folder with its own steps.
+- **No Gnomework page was published yet:** go on with the step you were at. What you already read in this chat you have read. If the files are gone from your sandbox, download them again; if `gnomework.html` is not the same version as the one you were reading, read the new one.
+- **The page was published, but its capabilities were not declared** (read its declaration to see): do step 4 on that same artifact, then step 5. Don't publish a second one. In a new chat, read the page first, as in step 2.
+- **The page was published and its capabilities are declared:** setup is done. Do step 5 only.
+- **There is a working Gnomework page from before, and the person asked for a new setup:** ask whether they want to keep using that one or want a new, empty one. Never delete the old one or publish over it.
+
+## What comes later: the pieces
+
+This page is the first part of Gnomework: Head Gnome with the chat, notes, to-dos, morning and evening brief, and reading the calendar and inbox. The rest is in separate files in the `pieces` folder: the seven helper gnomes, plan my week, adding things to the calendar, looking things up on the web, a second check of answers, and a few more. **They are not part of the first install.** The person adds one when they want it, with a button on the page that opens a new chat. Their Claude then reads that piece and adds it, going by [pieces/README.md](pieces/README.md).
+
+That is why the end of `gnomework.html` has a list of script files that are not there yet. The browser skips a file that isn't there. The page loads nothing from GitHub: a piece runs only after the person's Claude has put it in their own artifact.
+
+The capabilities in `gnomework.json` are declared once, for the page with all its pieces. Two of them are used only by pieces: `create_event` and `update_event` by the calendar piece, and `webSearch` by the web piece.
+
+Left out on purpose, also from the pieces: the recipe box, the holiday gift tracker with deliveries (a simple gift list is in), the book club tracker, calls and voices, moving pictures, and reading or changing other connected apps. The page never sends, books, buys or pays anything, never writes email, and never deletes calendar events.
 
 ## For Claude: how to update
 
-1. Download `gnomework.html`, `gnomework.json` and `version.json` as above.
+1. Download `gnomework.html`, `gnomework.json` and `version.json` the same way (add `version.json` to the command in install step 1).
 2. Find the person's own artifact titled `Gnomework` (one they own, not one shared with them). Its page has `<meta name="gnomework-version" content="...">`. If that equals `version` in version.json, say exactly: "You already have the newest version. Close this chat and go back to your Gnomework page." Then stop.
 3. If its page does not have `<meta name="gnomework-edition" content="short">`, it is the full page, which has more in it than this one. Never put this version over it. Say: "You have the full Gnomework page, and this update isn't for that one. Nothing was changed." Then stop.
-4. Otherwise read the new page and republish it, unchanged, to that SAME artifact (same slug, with its current version as base_version). Never make a new artifact and never delete one: what the person saved lives with that artifact and stays.
+4. List the files of that artifact. Download the new version of every piece it already has (`pieces/NAME.js`). Read the new page as in install step 2, and those pieces, and publish them together, unchanged, to that SAME artifact (same slug, with its current version as base_version): `gnomework.html` as `index.html`, and each piece under its own name. Add no pieces that it did not have, unless the person asked for one. Never make a new artifact and never delete one: what the person saved lives with that artifact and stays.
 5. Declare the capabilities in `gnomework.json` on it again, exactly as written, plus every other entry its `mcp.servers` already had (read its declaration first), so apps the person added keep working.
 6. End with exactly this message: "Done! You have the newest version, and everything you saved is still there. Close this chat and go back to your Gnomework page."
 
 ## What the page sends where
 
-The page has no server of its own. The household notes and lists, the chats of the last 7 days (40 messages at most) and a log of the last 40 answers are saved in the page's own storage in the person's Claude account, under that person's private path. Start over on the page deletes them.
+The page has no server of its own. The household notes and lists, and a log of the last 40 answers are saved in the page's own storage in the person's Claude account, under that person's private path. With the piece `more`, the page also keeps the last chats for 7 days, and its Start over button deletes all of it.
 
-- **Claude:** what the person types or attaches, with their household notes, and calendar and inbox lines when connected, so a gnome can answer. Most answers go to Claude a second time, to be checked before the person sees them. This uses the person's own Claude plan. Answers to a call can be read aloud in Claude's voice.
-- **The web, through Claude's own web search:** one question at a time, when an answer needs a fact from outside, or for a recipe. The search never gets the notes. The gnome is told to leave private details out of the question, and the page also takes out the names in the notes, street addresses, phone numbers and emails. A town can stay in.
-- **Google Calendar and Gmail:** through the person's own Claude connectors, after they press Allow. The declaration in `gnomework.json` lists every tool. Gmail is only read. In Google Calendar the page can add an event or move one: it shows what it would change on a card, and does nothing until the person presses Yes. It never moves an event that has other guests, and it can't delete.
-- **cdn.jsdelivr.net:** when the person attaches a PDF or a zip, the page loads the reader for it (pdf.js, jszip). The file itself is read in the browser and is not sent there.
+- **Claude:** what the person types or attaches, with their household notes, and calendar and inbox lines when connected, so a gnome can answer. This uses the person's own Claude plan. With the piece for a second check, most answers go to Claude twice before the person sees them.
+- **The web, through Claude's own web search (only with the web piece):** one question at a time, when an answer needs a fact from outside, or for a recipe. The search never gets the notes. The gnome is told to leave private details out of the question, and the page also takes out the names in the notes, street addresses, phone numbers and emails. A town can stay in.
+- **Google Calendar and Gmail:** through the person's own Claude connectors, after they press Allow. The declaration in `gnomework.json` lists every tool. Gmail is only read. In Google Calendar the page only reads, until the calendar piece is added. With it the page can add an event or move one: it shows what it would change on a card, and does nothing until the person presses Yes. It never moves an event that has other guests, and it can't delete.
+- **cdn.jsdelivr.net:** when the person attaches a PDF or a zip, the page loads the reader for it (pdf.js, and jszip with the pieces). The file itself is read in the browser and is not sent there.
 
 ### Links to gnomework.ai
 
@@ -46,9 +73,8 @@ Nothing goes to gnomework.ai until the person presses one of these links.
 | --- | --- |
 | Upgrade (`/guided`) | A short account code, worked out from the Claude user id with SHA-256. It is kept with the payment, because a key works in one account only. |
 | Get my key (`/thanks`) | The purchase number and the account code. |
-| Suggest an idea (`/suggest`), How Gnomework works (`/help`) | Nothing. |
+| Suggest an idea (`/suggest`, in the piece `more`), How Gnomework works (`/help`) | Nothing. |
 | Something's wrong? Tell us (`/report`) | The page version, after the `#`. The rest is what the person types there. |
 | Check for a new version (`/open#v=`) | The page version, after the `#`. |
-| On a phone: bring in a list or read an app (`/open#ask=`) | The message for Claude, after the `#`. It can hold what the person asked a gnome. |
 
 Phones won't open the Claude app from a claude.ai link pressed inside that same app, so those links pass through gnomework.ai/open. A browser does not send the part after the `#` to a server. The script on that page does read it: it puts the message into a claude.ai link behind a button. It saves nothing and sends the message nowhere. Its only request of its own is for `version.json` in this repository. The full source is in `site-open.html` here, and can be compared with the live page.
