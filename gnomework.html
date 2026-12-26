@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-25.6">
+<meta name="gnomework-version" content="2026-12-26.2">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. On a computer, any gnome can also be called for a voice chat. Also known as a family planner or household assistant.">
@@ -2698,18 +2698,23 @@ function gwIdeasTidy(o){const who=x=>{x=String(x);const i=x.search(/:(\s|$)/);re
  if(typeof o.note==="string")o.note=o.note.split(/(?<=[.!?])\s+/).filter(x=>!/\balready (?:bought|have|got)\b/i.test(x)).join(" ").trim();}
 /* the calendar and the inbox without gifts. An order becomes "a package", unless the tracker says it is for the household */
 const GWPKG=/\byour (?:order|package|parcel|shipment|delivery)\b|\border (?:number|confirm\w*|#|no\b|has|is|was|update)|\bout for delivery\b|\btracking (?:number|code)|\b(?:has|have|been|was) (?:shipped|dispatched|delivered)\b|\bready for (?:pick ?up|collection)\b|\b(?:encomenda|pedido|expedid\w*|expedi\u00e7\u00e3o)\b/i;
-function gwGiftData(d,kind){if(gwGiftOn)return d;let x=d;if(typeof d==="string"){try{x=JSON.parse(d);}catch(e){return d;}}else x=JSON.parse(JSON.stringify(d||null));
+/* where to read more about the orders in the last inbox that became "a package" */
+let gwPkIn=new Set();
+const gwPkKept=W=>gwGiftHome()&&((me.gifts&&me.gifts.packages)||[]).some(q=>{const w=q&&!q.home?gtWords(q.shop):[];return w.length>0&&w.every(y=>W.has(y));});
+function gwPkSay(o,kind){if(!gwPkIn.size)return;const add=t=>{t=String(t||"").trim();return t+(/[.!?]$/.test(t)?"":".")+" Details are in "+[...gwPkIn].sort().reverse().join(" or ")+".";},P=/\bpackages?\b/i;
+ for(const k of kind==="week"?["days","flags"]:["blocks"]){const L=o[k],i=Array.isArray(L)?L.findIndex(x=>P.test(x)):-1;if(i>=0){L[i]=add(L[i]);return;}}if(o.note&&P.test(o.note.text||""))o.note.text=add(o.note.text);}
+function gwGiftData(d,kind){if(gwGiftOn)return d;if(kind==="mail")gwPkIn=new Set();let x=d;if(typeof d==="string"){try{x=JSON.parse(d);}catch(e){return d;}}else x=JSON.parse(JSON.stringify(d||null));
  const home=((me.gifts&&me.gifts.packages)||[]).filter(q=>q&&q.home).map(q=>gtWords(q.shop)).filter(w=>w.length);
  const mail=t=>{const M=Array.isArray(t.messages)?t.messages:[t],txt=M.map(m=>[m.subject,m.snippet,m.sender].concat((m.addressDisplayNames||[]).map(a=>a&&a.displayName)).filter(Boolean).join(" ")).join(" ")+" "+(t.subject||"")+" "+(t.snippet||""),W=new Set(gtWords(txt));
-  const pk=GWPKG.test(txt);if(pk?home.some(w=>w.every(y=>W.has(y))):!gwGiftLine(txt.slice(0,600),true))return t;if(!pk)return null;
-  const st=(txt.match(/out for delivery|ready for (?:pick ?up|collection)|delivered|shipped|dispatched/i)||["on its way"])[0].toLowerCase(),due=(txt.match(/\b(?:arriv\w*|expected|deliver\w*)\b.{0,25}?\b(today|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2})\b/i)||[])[1];
+  const pk=GWPKG.test(txt);if(pk?home.some(w=>w.every(y=>W.has(y))):!gwGiftLine(txt.slice(0,600),true))return t;if(!pk)return null;gwPkIn.add(gwPkKept(W)?"the gift tracker":"your email");
+  const st=(txt.match(/out for delivery|ready for (?:pick ?up|collection)|delivered|shipped|dispatched/i)||[/\btracking|\bon (?:its|the) way\b/i.test(txt)?"on its way":"ordered"])[0].toLowerCase(),due=(txt.match(/\b(?:arriv\w*|expected|deliver\w*)\b.{0,25}?\b(today|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2})\b/i)||[])[1];
   return {date:(M[M.length-1]||{}).date,subject:"A package, "+st+(due?", expected "+due:"")+" (say only: a package)"};};
  const go=n=>{if(Array.isArray(n))return n.map(go).filter(y=>y!==null);if(!n||typeof n!=="object")return n;if(kind==="mail"&&Array.isArray(n.threads))return Object.assign({},n,{threads:n.threads.map(mail).filter(Boolean)});
   if(kind==="cal"&&(n.title||n.summary)&&n.start){if(gwGiftLine(n.title||n.summary,true))return null;["notes","description"].forEach(k=>{if(typeof n[k]==="string")n[k]=gwGiftCut(n[k]);});return n;}Object.keys(n).forEach(k=>{if(n[k]&&typeof n[k]==="object")n[k]=go(n[k]);});return n;};
  const r=go(x);return typeof d==="string"?JSON.stringify(r):r;}
 /* the second lock: a finished brief, week or Head Gnome card, without any gift that slipped in */
-function gwGiftSafe(kind,o){if(kind==="morning"||kind==="evening"){o.blocks=o.blocks.map((x,i)=>gwGiftCut(x).trim()||(kind==="evening"&&!i?"A quiet day.":"Free."));const n=o.note&&(o.note.text||(typeof o.note==="string"?o.note:"")),k=n?gwHolNote(gwGiftCut(n)):"";o.note=k?{text:k}:null;o.hol=gwHolSay(kind);}
- if(kind==="week"){o.days=o.days.map(x=>{const d=String(x),i=d.search(/:(\s|$)/);return i>0?d.slice(0,i)+": "+(gwGiftCut(d.slice(i+1)).trim()||"Free."):gwGiftCut(d);});if(Array.isArray(o.flags))o.flags=o.flags.map(gwGiftCut).filter(x=>String(x||"").trim());if(typeof o.question==="string")o.question=gwGiftCut(o.question);}
+function gwGiftSafe(kind,o){if(kind==="morning"||kind==="evening"){o.blocks=o.blocks.map((x,i)=>gwGiftCut(x).trim()||(kind==="evening"&&!i?"A quiet day.":"Free."));const n=o.note&&(o.note.text||(typeof o.note==="string"?o.note:"")),k=n?gwHolNote(gwGiftCut(n)):"";o.note=k?{text:k}:null;o.hol=gwHolSay(kind);gwPkSay(o,kind);}
+ if(kind==="week"){o.days=o.days.map(x=>{const d=String(x),i=d.search(/:(\s|$)/);return i>0?d.slice(0,i)+": "+(gwGiftCut(d.slice(i+1)).trim()||"Free."):gwGiftCut(d);});if(Array.isArray(o.flags))o.flags=o.flags.map(gwGiftCut).filter(x=>String(x||"").trim());if(typeof o.question==="string")o.question=gwGiftCut(o.question);gwPkSay(o,kind);}
  if(kind==="card"){o.rows=o.rows.map(gwGiftCut).filter(x=>x.trim());o.groups=o.groups.map(g=>Object.assign({},g,{title:gwGiftCut(g.title),items:(g.items||[]).map(gwGiftCut).filter(x=>x.trim())})).filter(g=>g.items.length&&g.title);if(typeof o.note==="string")o.note=gwGiftCut(o.note);if(typeof o.handoff==="string")o.handoff=gwGiftCut(o.handoff);}
  if(typeof o.greeting==="string")o.greeting=gwGiftCut(o.greeting).trim()||(kind==="evening"?"Good evening!":"Hello!");return o;}
 /* gift to-dos: still in TO-DO in the notes, shown in the tracker */
@@ -4625,7 +4630,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-25.6 · <a href="https://www.gnomework.ai/open#v=2026-12-25.6" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-26.2 · <a href="https://www.gnomework.ai/open#v=2026-12-26.2" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
