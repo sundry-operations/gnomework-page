@@ -17,7 +17,7 @@ GitHub's web pages may be closed to your page reader. The files download fine in
    ```
 
    If that is blocked, use `git clone --depth 1 --branch claude/project-thread-61m1d7 https://github.com/sundry-operations/gnomework-page`.
-2. Read `gnomework.html` the way you read any page before you publish it. It is about 258,886 characters of code, plus pictures inside it as data URLs (the whole file is about 7 million characters). To read the code without scrolling past picture data, this makes a copy with only the picture data taken out and everything else as it is:
+2. Read `gnomework.html` the way you read any page before you publish it. It is about 258,731 characters of code, plus pictures inside it as data URLs (the whole file is about 7 million characters). To read the code without scrolling past picture data, this makes a copy with only the picture data taken out and everything else as it is:
 
    ```
    sed -E 's#data:image/[a-z]+;base64,[A-Za-z0-9+/=]+#[picture]#g' gnomework.html > code.txt
@@ -39,7 +39,7 @@ A free plan can run out of messages during setup. When the person comes back and
 
 ## What comes later: the pieces
 
-This page is the first part of Gnomework: Head Gnome with the chat, notes, to-dos, morning and evening brief, and reading the calendar and inbox. The rest is in separate files in the `pieces` folder: the seven helper gnomes, plan my week and the list of appointments, adding things to the calendar and looking further than a week ahead in it, looking things up on the web, a second check of answers, and a few more, such as reading PDFs. **They are not part of the first install.** The person adds one when they want it, with a button on the page that opens a new chat. Their Claude then reads that piece and adds it, going by [the README of the pieces](pieces/2026-12-26.11/README.md).
+This page is the first part of Gnomework: Head Gnome with the chat, notes, to-dos, morning and evening brief, and reading the calendar and inbox. The rest is in separate files in the `pieces` folder: the seven helper gnomes, plan my week and the list of appointments, adding things to the calendar and looking further than a week ahead in it, looking things up on the web, a second check of answers, and a few more, such as reading PDFs. **They are not part of the first install.** The person adds one when they want it, with a button on the page that opens a new chat. Their Claude then reads that piece and adds it, going by [the README of the pieces](pieces/2026-12-26.13/README.md).
 
 That is why the end of `gnomework.html` has a list of script files that are not there yet. The browser skips a file that isn't there. The page loads nothing from GitHub: a piece runs only after the person's Claude has put it in their own artifact.
 
