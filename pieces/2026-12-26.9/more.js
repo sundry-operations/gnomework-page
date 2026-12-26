@@ -1,4 +1,4 @@
-/* Gnomework 2026-12-26.8, piece "more". Start over, ideas for Gnomework, kept chats, briefs by themselves, tidying past dates. */
+/* Gnomework 2026-12-26.9, piece "more". Start over, ideas for Gnomework, kept chats, briefs by themselves, tidying past dates. */
 function autoStep(T){const n=T.hq.length+1,b=addH("head","("+n+" of "+(n+(0))+") Want your briefs ready when you open this page? You get the morning brief the first time you open it each morning, the evening brief after 7 PM, and your week on Sundays."),r=mk("div","kpr"),bs=[];
  [["Yes, all three",["morning","evening","week"]],["Just the morning brief",["morning"]],["No, I'll ask",[]]].forEach((x,i)=>{const c=mk("button",i?"alt":null,x[0]);c.type="button";c.onclick=()=>{if(c.disabled)return;bs.forEach(y=>y.disabled=true);add("me",x[0]);gwAutoSet(x[1]);setupFinish(T);};bs.push(c);r.append(c);});b.append(r);pendingTask=T;}
 let GWREC=/\b(?:every|each|yearly|annual\w*|always|usual\w*|bought|since|born|last|serviced|inspected|installed|started|joined|moved|expire[sd]?|valid|warranty|paid|receipt|shots?|vaccin\w*|treated|married|anniversary|birthday|died)\b/i;

@@ -1,4 +1,4 @@
-/* Gnomework 2026-12-26.8, piece "money". Money: bills, budget, subscriptions. */
+/* Gnomework 2026-12-26.9, piece "money". Money: bills, budget, subscriptions. */
 let GWAUTO=/\b(?:auto(?:matic(?:ally)?|[- ]?pay)?|direct debit|standing order|(?:pays?|paid) (?:by )?(?:itself|themselves))\b/i;
 let GWHAND=/\b(?:not automatic(?:ally)?|by hand|manual(?:ly)?|(?:pay|send) (?:it )?(?:myself|ourselves|yourself))\b/i;
 let gwNow0=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate());};

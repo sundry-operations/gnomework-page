@@ -1,4 +1,4 @@
-/* Gnomework 2026-12-26.8, piece "play". Play: ideas, traditions, hobbies. */
+/* Gnomework 2026-12-26.9, piece "play". Play: ideas, traditions, hobbies. */
 function gwIdeaTidy(T,o,answer){const isI=g=>/\bideas?\b/i.test(String(g&&g.title||""));if(T.label==="Weekend ideas")o.rows=[];
  o.rows=o.rows.map(x=>{x=String(x);const i=x.indexOf(":");const v=gwLateCut(gwWorkCut(x.slice(i+1)));return v?x.slice(0,i+1)+" "+v:"";}).filter(Boolean);o.groups=o.groups.filter(g=>g&&Array.isArray(g.items)).map(g=>isI(g)?g:Object.assign({},g,{items:g.items.map(String).filter(x=>!GWHOMEWK.test(x))})).filter(g=>g.items.length).sort((a,b)=>isI(b)-isI(a));o.note=gwLateCut(gwWorkCut(o.note));o.said=String(answer||"");
  if(T.label==="Trip ideas"){const R=[...new Set(o.groups.filter(isI).flatMap(g=>g.items).map(x=>(gwDays2(x)[0]||[]).join("|")).filter(Boolean))];if(R.length===1){const f=o.groups.filter(isI).flatMap(g=>g.items).find(x=>gwDays2(x).length);gwTripTidy(o,String(f),"Trip ideas");}}}

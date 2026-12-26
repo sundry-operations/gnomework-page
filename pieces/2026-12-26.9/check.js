@@ -1,4 +1,4 @@
-/* Gnomework 2026-12-26.8, piece "check". Head Gnome reads an answer again before it is shown. */
+/* Gnomework 2026-12-26.9, piece "check". Head Gnome reads an answer again before it is shown. */
 let GWTHINK=/\bthe user\b|\bthe (?:right|correct|given|gnome['\u2019]?s|earlier) answer\b|\bthe answer(?:['\u2019]s)? (?:[A-Z ]{6,} line|claims|says|should)\b|\b(?:SHOW LIST|SHOW RECIPE|GROCERY ADD|DINNER SET|PANTRY ADD|SAVE TODO) line\b/;
 function gwNoAbout(t){const P=String(t).split(/\n\s*\n/);while(P.length&&GWTHINK.test(P[0]))P.shift();return P.join("\n\n").trim();}
 /* what the chat gets with a correction */

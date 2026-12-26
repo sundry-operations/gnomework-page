@@ -1,4 +1,4 @@
-/* Gnomework 2026-12-26.8, piece "web". Looking things up on the web. */
+/* Gnomework 2026-12-26.9, piece "web". Looking things up on the web. */
 let GWNOPE=/^\W*(?:no|nope|nah|never ?mind|not now|stop|forget it)\b/i;
 let GWPASSED=/\b(?:neither|none of (?:them|those|these)|(?:don(?:'|\u2019)?t|do not) (?:think|want|like)[^.?!]{0,20}\b(?:those|these|them|either|that|any)\b|not (?:those|these|either|that one|any of)|something else|a different one|other than)\b/i;
 let gwWebYes=v=>!GWNOPE.test(v)&&!/\?\s*$/.test(v)&&String(v).split(/\s+/).length<25&&GWOFFWEB.test(gwLastSaid());

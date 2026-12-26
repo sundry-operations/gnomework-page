@@ -1,4 +1,4 @@
-/* Gnomework 2026-12-26.8, piece "calendar". Adding and moving things in the calendar, always after a Yes. */
+/* Gnomework 2026-12-26.9, piece "calendar". Adding and moving things in the calendar, always after a Yes. */
 let GWWRITE=/(^|[_-])(create|update|delete|remove|send|add|assign|unassign|set|edit|write|post|pay|book|buy|cancel|move|refresh|trash|archive|upload|forward|reply|share|merge|insert|append|replace|mark|complete|close|submit|navigate|start|stop|run|execute|install|invite|approve|reject|transfer|order|purchase|schedule|save|restore|duplicate|import)([_-]|$)/i;
 let gwToolOk=t=>!!t&&!GWWRITE.test(String(t.name).replace(/([a-z])([A-Z])/g,"$1_$2"))&&!(t.annotations&&(t.annotations.readOnlyHint===false||t.annotations.destructiveHint===true));
 async function gwHeld(){if(!db||!uid||mode==="setup")return;let j=null;try{const x=await gwNowDoc().get();if(!x.exists)return;j=JSON.parse(JSON.stringify(x.data()||{}));/* kept by this page itself, just now */if(Date.parse(j.at)>=gwUp)return;await gwNowDoc().delete();}catch(e){return;}

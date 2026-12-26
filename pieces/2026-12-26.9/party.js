@@ -1,4 +1,4 @@
-/* Gnomework 2026-12-26.8, piece "party". Party: birthdays, holidays, gift list. */
+/* Gnomework 2026-12-26.9, piece "party". Party: birthdays, holidays, gift list. */
 let GWMONS="January February March April May June July August September October November December".split(" ");
 function gwPicked1(t,ops){const T=(ops||[]).filter(o=>o[0]==="SAVE TODO").map(o=>String(o[1]).match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?( \d{1,2})?\b/)).filter(Boolean);if(T.length!==1)return t;const m=GWMONS.find(x=>x.startsWith(T[0][1])),d=T[0][2]||"";
  return t.replace(/(?:Which|What) (?:month|date|day)\b[^.?!\n]*\?/i,d?"I put it on "+m+d+". Tell me if you want another day.":"I put it in "+m+". Tell me if you want another month.");}

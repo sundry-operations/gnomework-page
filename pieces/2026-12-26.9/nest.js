@@ -1,4 +1,4 @@
-/* Gnomework 2026-12-26.8, piece "nest". Nest: the home, repairs, papers. */
+/* Gnomework 2026-12-26.9, piece "nest". Nest: the home, repairs, papers. */
 let gwRan=(h,l)=>typeof history!=="undefined"&&Array.isArray(history)&&history.some(m=>m.role==="assistant"&&String(m.content).startsWith(HELP[h].n.toUpperCase()+" "+l.toUpperCase()+":"));
 /* a line of the upkeep list is not a repair */
 function gwNoUpkeep(o){const lb=t=>gwPlain(String(t).split(":")[0]),U=new Set(secItems("HOME MAINTENANCE").concat(secItems("HOME UPKEEP")).map(gwLine).filter(x=>/:/.test(x)).map(lb));if(!U.size||o.rows.length<2)return;const L=o.rows.filter(x=>!U.has(lb(x)));if(o.rows.length-L.length>=2){o.rows=L;if(!L.length&&!o.groups.length&&!o.note)o.note="Nothing is open right now. Tell me when something comes up.";}}

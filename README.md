@@ -17,7 +17,7 @@ GitHub's web pages may be closed to your page reader. The files download fine in
    ```
 
    If that is blocked, use `git clone --depth 1 --branch claude/project-thread-61m1d7 https://github.com/sundry-operations/gnomework-page`.
-2. Read `gnomework.html` the way you read any page before you publish it. It is about 263,618 characters of code, plus pictures inside it as data URLs (the whole file is about 7 million characters). To read the code without scrolling past picture data, this makes a copy with only the picture data taken out and everything else as it is:
+2. Read `gnomework.html` the way you read any page before you publish it. It is about 266,237 characters of code, plus pictures inside it as data URLs (the whole file is about 7 million characters). To read the code without scrolling past picture data, this makes a copy with only the picture data taken out and everything else as it is:
 
    ```
    sed -E 's#data:image/[a-z]+;base64,[A-Za-z0-9+/=]+#[picture]#g' gnomework.html > code.txt
@@ -39,11 +39,13 @@ A free plan can run out of messages during setup. When the person comes back and
 
 ## What comes later: the pieces
 
-This page is the first part of Gnomework: Head Gnome with the chat, notes, to-dos, morning and evening brief, and reading the calendar and inbox. The rest is in separate files in the `pieces` folder: the seven helper gnomes, plan my week, adding things to the calendar, looking things up on the web, a second check of answers, and a few more. **They are not part of the first install.** The person adds one when they want it, with a button on the page that opens a new chat. Their Claude then reads that piece and adds it, going by [pieces/README.md](pieces/README.md).
+This page is the first part of Gnomework: Head Gnome with the chat, notes, to-dos, morning and evening brief, and reading the calendar and inbox. The rest is in separate files in the `pieces` folder: the seven helper gnomes, plan my week, adding things to the calendar, looking things up on the web, a second check of answers, and a few more. **They are not part of the first install.** The person adds one when they want it, with a button on the page that opens a new chat. Their Claude then reads that piece and adds it, going by [the README of the pieces](pieces/2026-12-26.9/README.md).
 
 That is why the end of `gnomework.html` has a list of script files that are not there yet. The browser skips a file that isn't there. The page loads nothing from GitHub: a piece runs only after the person's Claude has put it in their own artifact.
 
 The capabilities in `gnomework.json` are declared once, for the page with all its pieces. Two of them are used only by pieces: `create_event` and `update_event` by the calendar piece, and `webSearch` by the web piece.
+
+Someone who moves to a paid Claude plan can get the full page instead: Settings, "On a paid Claude plan now?", opens a new chat that asks for the update in the README of the `main` branch. It goes over the same artifact, so what they saved stays.
 
 Left out on purpose, also from the pieces: the recipe box, the holiday gift tracker with deliveries (a simple gift list is in), the book club tracker, calls and voices, moving pictures, and reading or changing other connected apps. The page never sends, books, buys or pays anything, never writes email, and never deletes calendar events.
 
@@ -52,7 +54,7 @@ Left out on purpose, also from the pieces: the recipe box, the holiday gift trac
 1. Download `gnomework.html`, `gnomework.json` and `version.json` the same way (add `version.json` to the command in install step 1).
 2. Find the person's own artifact titled `Gnomework` (one they own, not one shared with them). Its page has `<meta name="gnomework-version" content="...">`. If that equals `version` in version.json, say exactly: "You already have the newest version. Close this chat and go back to your Gnomework page." Then stop.
 3. If its page does not have `<meta name="gnomework-edition" content="short">`, it is the full page, which has more in it than this one. Never put this version over it. Say: "You have the full Gnomework page, and this update isn't for that one. Nothing was changed." Then stop.
-4. List the files of that artifact. Download the new version of every piece it already has (`pieces/NAME.js`). Read the new page as in install step 2, and those pieces, and publish them together, unchanged, to that SAME artifact (same slug, with its current version as base_version): `gnomework.html` as `index.html`, and each piece under its own name. Add no pieces that it did not have, unless the person asked for one. Never make a new artifact and never delete one: what the person saved lives with that artifact and stays.
+4. List the files of that artifact. Download the new version of every piece it already has (`pieces/VERSION/NAME.js`, with the new version from `version.json`), and `common.js` and `gnomes.js` if they are there. Read the new page as in install step 2, and those pieces, and publish them together, unchanged, to that SAME artifact (same slug, with its current version as base_version): `gnomework.html` as `index.html`, and each piece under its own name. Add no pieces that it did not have, unless the person asked for one. Never make a new artifact and never delete one: what the person saved lives with that artifact and stays.
 5. Declare the capabilities in `gnomework.json` on it again, exactly as written, plus every other entry its `mcp.servers` already had (read its declaration first), so apps the person added keep working.
 6. End with exactly this message: "Done! You have the newest version, and everything you saved is still there. Close this chat and go back to your Gnomework page."
 

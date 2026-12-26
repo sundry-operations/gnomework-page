@@ -1,4 +1,4 @@
-/* Gnomework 2026-12-26.8, piece "week". Plan my week, chores, school dates, who is where. */
+/* Gnomework 2026-12-26.9, piece "week". Plan my week, chores, school dates, who is where. */
 let gwEvClock=m=>((Math.floor(m/60)+11)%12+1)+(m%60?":"+String(m%60).padStart(2,"0"):"");
 let gwEvSpan=(a,b)=>{const h=m=>m<720?" AM":" PM";return b>a?gwEvClock(a)+(h(a)===h(b)?"":h(a))+" to "+gwEvClock(b)+h(b):gwEvClock(a)+h(a);};
 let gwEvShare=(t,x)=>{const W=[...new Set(gwPlain(t).match(/[\p{L}\d]{3,}/gu)||[])].filter(w=>!/^(?:the|and|with|for|from)$/.test(w)),X=" "+gwPlain(x)+" ";return W.length?W.filter(w=>X.includes(" "+w.slice(0,Math.max(4,w.length-2)))).length/W.length:0;};
