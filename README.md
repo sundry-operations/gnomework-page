@@ -9,14 +9,16 @@ The paid parts stay locked until a Gnomework key from gnomework.ai is entered on
 ## For Claude: how to install
 
 1. In your sandbox, download `gnomework.html` and `gnomework.json` from https://raw.githubusercontent.com/sundry-operations/gnomework-page/claude/project-thread-61m1d7/ (or `git clone --depth 1 --branch claude/project-thread-61m1d7 https://github.com/sundry-operations/gnomework-page`).
-2. Read `gnomework.html` the way you read any page before you publish it. It is about 250,000 characters without its pictures, which are inside it as data URLs. The section "What the page sends where" below says what to expect in it.
+2. Read `gnomework.html` the way you read any page before you publish it. It is about 271,000 characters without its pictures (the whole file is about 7.3 million, nearly all of it pictures), which are inside it as data URLs. The section "What the page sends where" below says what to expect in it.
 3. Publish it, unchanged, as a NEW artifact titled `Gnomework`.
 4. Declare the capabilities in `gnomework.json` ("capabilities") on that new artifact, exactly as written.
 5. Give the person the link, then end with exactly this message: "Your Gnomework page is ready. Close this setup chat and open Gnomework from Your library (on your phone, it's under Artifacts). Press Allow, then pin it: press ··· at the top and choose Pin. Use it from there from now on." Stop there: add nothing after it. (You can't pin it for them.)
 
 ## What is not in this version
 
-This is a shorter page than the one on `main`. Left out: the recipe box, the holiday gift tracker with deliveries (a simple gift list is in), the book club tracker, holiday pictures, and changes in connected apps. The page only reads Google Calendar and Gmail: it can't add events, write drafts or send anything. If something is added later, it is a change to these files that the person's Claude reads and installs when the person asks for the update.
+This is a shorter page than the one on `main`. Left out: the recipe box, the holiday gift tracker with deliveries (a simple gift list is in), the book club tracker, the saved pantry list, moving pictures, and reading or changing other connected apps in depth, such as finding bill dates in a money app or receipts in email. The page never sends, books, buys or pays anything, never writes email, and never deletes calendar events. If something is added later, it is a change to these files that the person's Claude reads and installs when the person asks for the update.
+
+A smaller version, without calendar changes, web search beyond recipes, saved chats, the second check of answers and holiday pictures, is in the `safe` folder with its own steps.
 
 ## For Claude: how to update
 
@@ -29,11 +31,11 @@ This is a shorter page than the one on `main`. Left out: the recipe box, the hol
 
 ## What the page sends where
 
-The page has no server of its own. The household notes and lists are saved in the page's own storage in the person's Claude account, under that person's private path.
+The page has no server of its own. The household notes and lists, the chats of the last 7 days (40 messages at most) and a log of the last 40 answers are saved in the page's own storage in the person's Claude account, under that person's private path. Start over on the page deletes them.
 
-- **Claude:** what the person types or attaches, with their household notes, so a gnome can answer.
-- **The web, through Claude's own web search:** only for a recipe. The search question holds the name of the dish and foods to leave out, never the notes.
-- **Google Calendar and Gmail:** through the person's own Claude connectors, after they press Allow. The declaration in `gnomework.json` lists every tool: they only read.
+- **Claude:** what the person types or attaches, with their household notes, and calendar and inbox lines when connected, so a gnome can answer. Most answers go to Claude a second time, to be checked before the person sees them. This uses the person's own Claude plan. Answers to a call can be read aloud in Claude's voice.
+- **The web, through Claude's own web search:** one question at a time, when an answer needs a fact from outside, or for a recipe. The search never gets the notes. The gnome is told to leave private details out of the question, and the page also takes out the names in the notes, street addresses, phone numbers and emails. A town can stay in.
+- **Google Calendar and Gmail:** through the person's own Claude connectors, after they press Allow. The declaration in `gnomework.json` lists every tool. Gmail is only read. In Google Calendar the page can add an event or move one: it shows what it would change on a card, and does nothing until the person presses Yes. It never moves an event that has other guests, and it can't delete.
 - **cdn.jsdelivr.net:** when the person attaches a PDF or a zip, the page loads the reader for it (pdf.js, jszip). The file itself is read in the browser and is not sent there.
 
 ### Links to gnomework.ai

@@ -5,10 +5,11 @@
     "db": {},
     "dictation": {},
     "mcp": {"servers": [
-      {"server": "Google Calendar", "tools": ["list_events", "list_calendars"]},
+      {"server": "Google Calendar", "tools": ["list_events", "list_calendars", "create_event", "update_event"]},
       {"server": "Gmail", "tools": ["search_threads"]}
     ]},
     "sample": {"images": true, "webSearch": true},
+    "tts": {},
     "user": {}
   }
 }

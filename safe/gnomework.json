@@ -1,0 +1,14 @@
+{
+  "title": "Gnomework",
+  "icon": "home",
+  "capabilities": {
+    "db": {},
+    "dictation": {},
+    "mcp": {"servers": [
+      {"server": "Google Calendar", "tools": ["list_events", "list_calendars"]},
+      {"server": "Gmail", "tools": ["search_threads"]}
+    ]},
+    "sample": {"images": true, "webSearch": true},
+    "user": {}
+  }
+}
