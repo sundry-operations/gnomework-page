@@ -17,7 +17,7 @@ GitHub's web pages may be closed to your page reader. The files download fine in
    ```
 
    If that is blocked, use `git clone --depth 1 --branch claude/project-thread-61m1d7 https://github.com/sundry-operations/gnomework-page`.
-2. Read `gnomework.html` the way you read any page before you publish it. It is about 270,011 characters of code, plus pictures inside it as data URLs (the whole file is about 7 million characters). To read the code without scrolling past picture data, this makes a copy with only the picture data taken out and everything else as it is:
+2. Read `gnomework.html` the way you read any page before you publish it. It is about 258,886 characters of code, plus pictures inside it as data URLs (the whole file is about 7 million characters). To read the code without scrolling past picture data, this makes a copy with only the picture data taken out and everything else as it is:
 
    ```
    sed -E 's#data:image/[a-z]+;base64,[A-Za-z0-9+/=]+#[picture]#g' gnomework.html > code.txt
@@ -39,7 +39,7 @@ A free plan can run out of messages during setup. When the person comes back and
 
 ## What comes later: the pieces
 
-This page is the first part of Gnomework: Head Gnome with the chat, notes, to-dos, morning and evening brief, and reading the calendar and inbox. The rest is in separate files in the `pieces` folder: the seven helper gnomes, plan my week, adding things to the calendar, looking things up on the web, a second check of answers, and a few more. **They are not part of the first install.** The person adds one when they want it, with a button on the page that opens a new chat. Their Claude then reads that piece and adds it, going by [the README of the pieces](pieces/2026-12-26.10/README.md).
+This page is the first part of Gnomework: Head Gnome with the chat, notes, to-dos, morning and evening brief, and reading the calendar and inbox. The rest is in separate files in the `pieces` folder: the seven helper gnomes, plan my week and the list of appointments, adding things to the calendar and looking further than a week ahead in it, looking things up on the web, a second check of answers, and a few more, such as reading PDFs. **They are not part of the first install.** The person adds one when they want it, with a button on the page that opens a new chat. Their Claude then reads that piece and adds it, going by [the README of the pieces](pieces/2026-12-26.11/README.md).
 
 That is why the end of `gnomework.html` has a list of script files that are not there yet. The browser skips a file that isn't there. The page loads nothing from GitHub: a piece runs only after the person's Claude has put it in their own artifact.
 
@@ -65,7 +65,7 @@ The page has no server of its own. The household notes and lists, and a log of t
 - **Claude:** what the person types or attaches, with their household notes, and calendar and inbox lines when connected, so a gnome can answer. This uses the person's own Claude plan. With the piece for a second check, most answers go to Claude twice before the person sees them.
 - **The web, through Claude's own web search (only with the web piece):** one question at a time, when an answer needs a fact from outside, or for a recipe. The search never gets the notes. The gnome is told to leave private details out of the question, and the page also takes out the names in the notes, street addresses, phone numbers and emails. A town can stay in.
 - **Google Calendar and Gmail:** through the person's own Claude connectors, after they press Allow. The declaration in `gnomework.json` lists every tool. Gmail is only read. In Google Calendar the page only reads, until the calendar piece is added. With it the page can add an event or move one: it shows what it would change on a card, and does nothing until the person presses Yes. It never moves an event that has other guests, and it can't delete.
-- **cdn.jsdelivr.net:** when the person attaches a PDF or a zip, the page loads the reader for it (pdf.js, and jszip with the pieces). The file itself is read in the browser and is not sent there.
+- **cdn.jsdelivr.net:** only with the pieces: when the person attaches a PDF or a zip, the page loads the reader for it (pdf.js with the piece `more`, jszip with `common.js`). The file itself is read in the browser and is not sent there.
 
 ### Links to gnomework.ai
 
