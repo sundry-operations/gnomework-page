@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-26.14">
+<meta name="gnomework-version" content="2026-12-26.15">
 <meta name="gnomework-edition" content="short">
 <meta charset="utf-8">
 <title>Gnomework</title>
@@ -389,8 +389,7 @@ const gwListLess=()=>" LISTS: this page keeps the to-dos (TO-DO in the notes), o
 const gwDoneSay=k=>k==="head"?"My main jobs are ready to go. There's more in Settings, under \"Add to this page\", like planning your week and adding things to your calendar."+(gwPaid()?" Your helper gnomes are there too.":"")+" If the chat that set up this page is still open, close it now. From now on, open Gnomework where you pinned it: in the Claude sidebar, or under Artifacts on your phone.":"I have what I need, and I'll keep it up from here.";
 const gwOneMeal=f=>/\b(?:dinner|supper|lunch)\b/i.test(f)&&/\b(?:tonight|today|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day(?!s)|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d)/i.test(f)&&!/\b(?:every|each|always|usually|never|works?|allerg\w*|likes?|birthday|cooks?|turns?|off)\b/i.test(f);
 function gwPieceAsk(t,v){let k="",no=false;t=String(t||"").replace(/\n*^[*_` ]*ADD PIECE:\s*(\w+).*$/gim,(m,x)=>{x=x.toLowerCase();if(gwMissing().includes(x))k=x;return "";});if(!gwHere("calendar"))t=t.replace(/\n*^[*_` ]*CHANGE APP:.*$/gm,()=>{no=true;return "";});
- /* a calendar change, or an answer that says it is done: neither can be true here */
- if(no||!gwHere("calendar")&&/\b(?:add|put|move|change|cancel|(?:re)?schedule|book)\b/i.test(v)&&!/\bremind/i.test(v)&&(/\b(?:is|are|it's|added|put|scheduled|saved)\b[^.?!\n]{0,60}\b(?:on|in|to) your (?:google )?calendar\b|\b(?:moved|rescheduled|cancell?ed)\b/i.test(t)||/\b(?:appointment|event|calendar)\b/i.test(v)&&/\b(?:added|booked|scheduled|all set)\b/i.test(t))&&!/\b(?:can't|cannot|can be added|only read)\b/i.test(t)){k="calendar";t="I can only read your calendar for now, so nothing has changed there. Add the calendar part here and ask me again. Then I can do it, after your Yes.";}
+ if(no||!gwHere("calendar")&&/^(?!(?:did|was|has|have|is)\b|.*\bremind).*\b(?:add|put|move|change|cancel|(?:re)?schedule|book)\b/is.test(v)&&(/\b(?:is|are|it's|added|put|scheduled|saved)\b[^.?!\n]{0,60}\b(?:on|in|to) your (?:google )?calendar\b/i.test(t)||!/^[A-Z ]{6,}:/m.test(t)&&/\b(?:appointment|event|calendar|move|cancel|(?:re)?schedule|book)\b/i.test(v)&&/\b(?:moved|(?:re)?scheduled|cancell?ed|booked|added|done|set for|now (?:on|at))\b/i.test(t))&&!/^no\b|\b(?:can't|cannot|can be added|only read)\b/i.test(t)){k="calendar";t="I can only read your calendar for now, so nothing has changed there. Add the calendar part here and ask me again. Then I can do it, after your Yes.";}
  return {t:t.trim(),k};}
 /* about a day more than a week ahead, which only the calendar piece can see */
 function gwFar(v){if(gwHere("calendar")||!CONN.cal||!/\b(?:calendar|free|busy|available|planned|scheduled?|appointments?|anything|when|what)\b/i.test(v))return false;const D=gwDay0(),E=new Date(D.getTime()+7*864e5);
@@ -399,7 +398,7 @@ function gwFar(v){if(gwHere("calendar")||!CONN.cal||!/\b(?:calendar|free|busy|av
 function gwAddRows(){const L=gwMissing(),b=el("addRows");b.replaceChildren(mk("p","note",GWCAUTION));L.forEach(k=>{const r=mk("div","sgrow");r.append(mk("span",null,gwPieceName(k)+(GWDOES[k]?": "+GWDOES[k]:"")),gwAddBtn(k,true));b.append(r);});el("setAdd").classList.toggle("hide",!L.length);el("setGnomes").classList.toggle("hide",!gwHere("gnomes"));el("setAuto").classList.toggle("hide",!gwHere("more"));}
 function gwNotYet(k,box){const b=box||addH("head",gwPieceName(k)+(/^(?:week|more)$/.test(k)?" aren't":" isn't")+" on your page yet. Press the button, then Send. Claude adds it to this page, and your notes and lists stay.");b.append(gwAddBtn(k));return b;}
 const GWCAUTION="Claude shows a caution above messages that a page fills in. Read the message, and send it only if it asks to add this part to your Gnomework page.";
-function gwAddBtn(k,short){const w=mk("div","bar"),a=document.createElement("a");w.style.margin="8px 0 0";a.className="gwUp";a.target="_blank";a.rel="noopener";a.textContent=short?"Add":HELP[k]?"Add "+HELP[k].n:"Add this to my page";a.setAttribute("aria-label","Add "+gwPieceName(k));a.href="https://claude.ai/new?q="+encodeURIComponent("Please add a piece to my Gnomework page: "+(GWDOES[k]?HELP[k].n+", "+GWDOES[k]:gwPieceName(k))+". Follow https://raw.githubusercontent.com/sundry-operations/gnomework-page/claude/project-thread-61m1d7/pieces/2026-12-26.14/README.md (piece: "+k+", my page: 2026-12-26.14)");a.onclick=()=>gwAddWait(k,w);w.append(a);if(!short)w.append(mk("p","note",GWCAUTION));return w;}
+function gwAddBtn(k,short){const w=mk("div","bar"),a=document.createElement("a");w.style.margin="8px 0 0";a.className="gwUp";a.target="_blank";a.rel="noopener";a.textContent=short?"Add":HELP[k]?"Add "+HELP[k].n:"Add this to my page";a.setAttribute("aria-label","Add "+gwPieceName(k));a.href="https://claude.ai/new?q="+encodeURIComponent("Please add a piece to my Gnomework page: "+(GWDOES[k]?HELP[k].n+", "+GWDOES[k]:gwPieceName(k))+". Follow https://raw.githubusercontent.com/sundry-operations/gnomework-page/claude/project-thread-61m1d7/pieces/2026-12-26.15/README.md (piece: "+k+", my page: 2026-12-26.15)");a.onclick=()=>gwAddWait(k,w);w.append(a);if(!short)w.append(mk("p","note",GWCAUTION));return w;}
 /* the new chat adds the piece, the person comes back to this page */
 function gwAddKeep(k){try{localStorage.setItem("gw-adding",k);}catch(e){}}
 function gwAddWait(k,w){gwAddKeep(k);if(w.querySelector("button"))return;const r=mk("button","alt","Show it here");r.type="button";r.onclick=()=>{gwAddKeep(k+" asked");location.reload();};w.append(mk("p","note","Claude is adding it in the new chat. When it says Done, close that chat, come back here and press the button."),r);}
@@ -1524,7 +1523,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-26.14 · <a href="https://www.gnomework.ai/open#v=2026-12-26.14" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-26.15 · <a href="https://www.gnomework.ai/open#v=2026-12-26.15" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
@@ -1571,7 +1570,7 @@ p.append(a);document.querySelector("main.wrap").append(p);}
  scan();
 }catch(e){}})();
 </script>
-<!-- Pieces: files that are added later, when the person asks for one. A file that is not there is skipped. pieces/2026-12-26.14/README.md in the same place says what is in each. -->
+<!-- Pieces: files that are added later, when the person asks for one. A file that is not there is skipped. pieces/2026-12-26.15/README.md in the same place says what is in each. -->
 <script src="common.js"></script>
 <script src="gnomes.js"></script>
 <script src="week.js"></script>
