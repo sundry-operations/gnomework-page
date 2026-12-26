@@ -9,7 +9,7 @@ The paid parts stay locked until a Gnomework key from gnomework.ai is entered on
 ## For Claude: how to install
 
 1. In your sandbox, download `gnomework.html` and `gnomework.json` from https://raw.githubusercontent.com/sundry-operations/gnomework-page/claude/project-thread-61m1d7/ (or `git clone --depth 1 --branch claude/project-thread-61m1d7 https://github.com/sundry-operations/gnomework-page`).
-2. Read `gnomework.html` the way you read any page before you publish it. It is about 271,000 characters without its pictures (the whole file is about 7.3 million, nearly all of it pictures), which are inside it as data URLs. The section "What the page sends where" below says what to expect in it.
+2. Read `gnomework.html` the way you read any page before you publish it. It is about 274,000 characters without its pictures (the whole file is about 7.3 million, nearly all of it pictures), which are inside it as data URLs. The section "What the page sends where" below says what to expect in it.
 3. Publish it, unchanged, as a NEW artifact titled `Gnomework`.
 4. Declare the capabilities in `gnomework.json` ("capabilities") on that new artifact, exactly as written.
 5. Give the person the link, then end with exactly this message: "Your Gnomework page is ready. Close this setup chat and open Gnomework from Your library (on your phone, it's under Artifacts). Press Allow, then pin it: press ··· at the top and choose Pin. Use it from there from now on." Stop there: add nothing after it. (You can't pin it for them.)
