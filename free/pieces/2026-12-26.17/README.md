@@ -35,7 +35,7 @@ If you run out of messages halfway, go on where you were when the person comes b
 | `check.js` | Head Gnome reads an answer again before it is shown | `common.js`, `gnomes.js` | 12,805 |
 | `calendar.js` | Adding and moving things in Google Calendar, always after a Yes, and looking further than a week ahead | `common.js` | 41,596 |
 | `web.js` | Looking things up with Claude's web search | `common.js` | 27,443 |
-| `more.js` | Kept chats, reading PDFs, briefs by themselves, taking things out of the notes, start over, sending an idea | `common.js` | 40,111 |
+| `more.js` | Kept chats, reading PDFs, briefs by themselves, taking things out of the notes, start over, sending an idea | `common.js` | 41,060 |
 
 How a file works: its functions are ordinary scripts next to the page. At the end it calls `gwPiece("name", ...)`, which tells the page that the piece is there. Before the page opens, it runs what each piece added. `common.js` and `gnomes.js` replace some short functions of the first page by longer ones, by giving them the same names. They also hold short stand-ins for pieces that are not there.
 
