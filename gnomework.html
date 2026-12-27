@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-25.5">
+<meta name="gnomework-version" content="2026-12-27.1">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. On a computer, any gnome can also be called for a voice chat. Also known as a family planner or household assistant.">
@@ -793,7 +793,7 @@ function keepPicker(T){if(T.h==="kitchen"&&!T.more&&!T.only&&!T.recDone&&!me.rec
  r.append(nx,sc,sk);b.append(w,r);pendingTask=T;}
 function headOnboard(T){T.q=null;T.hq=["cal","mail"];T.hqi=0;addH("head","Let's connect your calendar and your email, so I can plan your week and do your briefs. I only read them, and never send or change anything. You can change this any time in Settings at the bottom.");headStep(T);}
 function remAsk(){try{return !(me&&me.remImported);}catch(e){return false;}}
-function autoStep(T){const n=T.hq.length+1,b=addH("head","("+n+" of "+(n+(remAsk()?1:0))+") Want your briefs ready when you open this page? You get the morning brief the first time you open it each morning, the evening brief after 7 PM, and your week on Sundays."),r=mk("div","kpr"),bs=[];
+function autoStep(T){const n=T.hq.length+1,b=addH("head","("+n+" of "+(n+(remAsk()?1:0))+") Want your briefs ready when you open this page? You get the morning brief the first time you open it each morning, the evening brief after 7 PM, and on Sunday evening the plan for your week instead."),r=mk("div","kpr"),bs=[];
  [["Yes, all three",["morning","evening","week"]],["Just the morning brief",["morning"]],["No, I'll ask",[]]].forEach((x,i)=>{const c=mk("button",i?"alt":null,x[0]);c.type="button";c.onclick=()=>{if(c.disabled)return;bs.forEach(y=>y.disabled=true);add("me",x[0]);gwAutoSet(x[1]);if(remAsk())return remStep(T);setupFinish(T);};bs.push(c);r.append(c);});b.append(r);pendingTask=T;}
 function remStep(T){const n=T.hq.length+2;const b=addH("head","("+n+" of "+n+") "+(remApp()?"Want me to bring in your to-dos from "+remApp()+"? I do it once.":"Do you keep reminders or a to-do list anywhere, like Apple Reminders, Google Tasks or Microsoft To Do? I can bring them in once."));const r=mk("div","kpr"),y=document.createElement("button"),no=document.createElement("button");y.type=no.type="button";y.textContent="Yes, bring them in";no.className="alt";no.textContent="No";
  y.onclick=()=>{if(y.disabled)return;y.disabled=no.disabled=true;add("me","Yes, bring them in");(async()=>{await setupFinish(T);startTask(TASKS.find(x=>x.label==="Import my Reminders"));})();};
@@ -4585,7 +4585,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-25.5 · <a href="https://www.gnomework.ai/open#v=2026-12-25.5" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-27.1 · <a href="https://www.gnomework.ai/open#v=2026-12-27.1" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
@@ -4634,15 +4634,24 @@ p.append(a);document.querySelector("main.wrap").append(p);}
 </script>
 <script id="gwAutoJs">
 {
-const K=["morning","evening","week"],L={morning:"Morning brief",evening:"Evening brief",week:"Plan my week"},W={morning:"first time you open it each morning",evening:"first time you open it after 7 PM",week:"first time you open it on Sunday"};
+const K=["morning","evening","week"],L={morning:"Morning brief",evening:"Evening brief",week:"Plan my week"},W={morning:"first time you open it each morning",evening:"first time you open it after 7 PM",week:"first time you open it on Sunday after 7 PM, in place of the evening brief"};
 const p2d=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const key=k=>{const d=new Date();if(k==="week")d.setDate(d.getDate()-d.getDay());return p2d(d);};
-const due=k=>{const d=new Date(),h=d.getHours(),w=d.getDay();return k==="morning"?h>=4&&h<12:k==="evening"?h>=19:h>=4&&(w===0||(w===1&&h<12));};
+const due=k=>{const d=new Date(),h=d.getHours(),w=d.getDay();return k==="morning"?h>=4&&h<12:k==="evening"?h>=19:w===0?h>=19:w===1&&h>=4&&h<12&&!on().includes("morning");};
 const on=()=>(me&&me.auto&&Array.isArray(me.auto.on)?me.auto.on:[]).filter(k=>K.includes(k));
 const shown={};let going=false;
+/* one at a time: on Sunday evening the week takes the evening brief's place; a missed week is a button under Monday's morning brief */
+const seen=k=>shown[k+key(k)]||((me.autoSeen||{})[k]||{}).k===key(k);
+const todo=()=>{const L=on().filter(k=>due(k)&&!seen(k));return L.includes("week")?["week"]:L;};
+const last=()=>{const c=el("msgs").lastElementChild;return c&&c.classList.contains("card")?c:null;};
+async function week(){shown["week"+key("week")]=1;gwQ=true;try{await press("week");}finally{gwQ=false;}
+ const c=last();if(!c)return;const b=mk("button","alt","Something's different "+(gwSun()?"next":"this")+" week");b.type="button";b.style.marginTop="8px";b.onclick=()=>{if(!busy)el("bWeek").onclick();};c.append(b);}
+function weekBtn(){const d=new Date(),c=last();if(!c||d.getDay()!==1||!on().includes("week")||seen("week"))return;
+ const b=mk("button","alt","Plan my week");b.type="button";b.style.marginTop="8px";b.onclick=async()=>{if(busy||going)return;b.remove();going=true;try{await week();}finally{going=false;}};c.append(b);}
 window.gwAutoMerge=sm=>{if(!sm)return;const cp=x=>JSON.parse(JSON.stringify(x));if(sm.auto&&String(sm.auto.at||"")>String((me.auto||{}).at||""))me.auto=cp(sm.auto);
  const a=sm.autoSeen||{},b=Object.assign({},me.autoSeen||{});K.forEach(k=>{if(a[k]&&String(a[k].t||"")>String((b[k]||{}).t||""))b[k]=cp(a[k]);});if(Object.keys(b).length)me.autoSeen=b;};
-window.gwKeep=(k,o)=>{if(!K.includes(k)||!on().includes(k))return;shown[k+key(k)]=1;me.autoSeen=Object.assign({},me.autoSeen||{},{[k]:{k:key(k),t:new Date().toISOString()}});persist();};
+window.gwKeep=(k,o)=>{if(!K.includes(k)||!on().includes(k))return;shown[k+key(k)]=1;me.autoSeen=Object.assign({},me.autoSeen||{},{[k]:{k:key(k),t:new Date().toISOString()}});
+ if(k==="week"&&gwSun()&&due("evening")){shown["evening"+key("evening")]=1;me.autoSeen.evening={k:key("evening"),t:new Date().toISOString()};}persist();};
 window.gwAutoFail=k=>{add("hg","I couldn't get your "+(k==="week"?"week":L[k].toLowerCase())+" ready just now. To try again, press "+hg()+" above, then "+L[k]+".");};
 window.gwAutoSet=list=>{me.auto={on:K.filter(k=>list.includes(k)),at:new Date().toISOString()};
  rows();return persist();};
@@ -4651,15 +4660,14 @@ window.gwAutoRows=rows;
 function press(k){return k==="week"?runWeek(""):el(k==="morning"?"bMorning":"bEvening").onclick();}
 const free=()=>{const v=document.getElementById("gwCall");return mode==="daily"&&sample&&notes&&isSet("head")&&!busy&&!(pendingTask&&!pendingTask.done)&&!pendingWeek&&!pendingEvening&&!pendingTodo&&!attach&&!el("askInput").value.trim()&&el("notesBox").classList.contains("hide")&&!(v&&v.offsetParent)&&!(v&&v.getClientRects().length)&&document.visibilityState!=="hidden";};
 window.gwAutoCheck=async()=>{
- if(going||!free())return;const todo=on().filter(k=>due(k)&&!shown[k+key(k)]);if(!todo.length)return;going=true;
+ if(going||!free()||!todo().length)return;going=true;
  try{
   if(db&&uid){try{const s0=await db.doc("data/users/"+uid+"/household").get();if(s0.exists)gwAutoMerge((s0.data()||{}).me);}catch(e){}}
-  for(const k of todo){
-   if(!free()||!on().includes(k))break;shown[k+key(k)]=1;
-   const rec=(me.autoSeen||{})[k];
-   if(rec&&rec.k===key(k))continue;
-   gwQ=true;try{await press(k);}finally{gwQ=false;}
-   if(k==="week"){const c=el("msgs").lastElementChild;if(c&&c.classList.contains("card")){const b=mk("button","alt","Something's different "+(gwSun()?"next":"this")+" week");b.type="button";b.style.marginTop="8px";b.onclick=()=>{if(!busy)el("bWeek").onclick();};c.append(b);}}
+  for(const k of todo()){
+   if(!free()||!on().includes(k))break;
+   if(k==="week"){await week();continue;}
+   shown[k+key(k)]=1;gwQ=true;try{await press(k);}finally{gwQ=false;}
+   if(k==="morning")weekBtn();
   }
  }finally{gwQ=false;going=false;}
 };
