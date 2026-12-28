@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-28.15">
+<meta name="gnomework-version" content="2026-12-28.16">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. On a computer, any gnome can also be called for a voice chat. Also known as a family planner or household assistant.">
@@ -2182,7 +2182,12 @@ function gwNewest(){const out=[];for(let r=el("msgs").lastElementChild;r&&!r.cla
 const GWPHONEAPP=/^(?:the |my )?(?:apple |ios |iphone |mac )?reminders(?: app)?$/i;
 const GWSAVEIT=/^(?:(?:yes|yep|yeah|ok|okay|sure|please)[\s,.!]+)*(?:please )?(?:press )?(?:save|keep)(?: (?:it|that|this|them|these|those|all|everything|all of it))?(?: (?:to|in) (?:my |the )?notes)?[\s,]*(?:please|thanks|thank you)?[\s.!]*$/i;
 const GWYESDO=/^(?:(?:yes|yep|yeah|yup|ok|okay|sure|please)[\s,.!]*)+(?:(?:please )?(?:do (?:it|that|this|them)|go ahead|go for it|make (?:it|the changes?|this change|that change|these changes)|change it|add it|that'?s (?:right|it|good)|looks? good|perfect|thanks|thank you)[\s,.!]*(?:please|thanks)?[\s.!]*)?$|^(?:please )?(?:do it|go ahead|make the changes?)[\s,]*(?:please)?[\s.!]*$/i;
+/* "your name is Hazel", "I want to call you Hazel", "rename you to Hazel": the new name, or "" */
+function gwNamed(v){const t=String(v||"").trim(),m=t.match(/^(?:(?:hi|hey|hello|ok|okay)[, ]+)?(?:please |can (?:i|you|we) |could you |i(?:'d| would) like to |i want to |i(?:'m| am) going to |let['\u2019]?s )*(?:((?:change|set) (?:your|(?:my |the )?head gnome['\u2019]?s) name to|rename (?:you|yourself|(?:my |the )?head gnome) to)|name (?:you|yourself|(?:my |the )?head gnome)|call (?:you|yourself|(?:my |the )?head gnome)|(?:your|(?:my |the )?head gnome['\u2019]?s) (?:new )?name (?:is|will be|should be)(?: now)?|(?:my |the )?head gnome is (?:called|named))[: ]+["'\u201c\u2018]?([\p{L}][\p{L}\p{M} .'\u2019-]{0,29}?)["'\u201d\u2019]?(?: (?:now|please|from now on))?[\s.!?]*$/iu);
+ if(!m||(!/head gnome/i.test(t)&&gwWhoNow()!=="head"))return "";const n=m[2].trim();
+ return n.split(/\s+/).length>4||(!m[1]&&!/^\p{Lu}/u.test(n))||/^(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|^(?:what|that|this|it|not|something|when|if|a|an|the|back|later|tomorrow|tonight|soon)\b/i.test(n)?"":n;}
 function gwTyped(v){
+ const nm=gwNamed(v);if(nm)return ()=>gwRename(nm);
  const N=gwNewest(),vis=x=>!x.disabled&&x.offsetParent!==null;
  if(GWYESDO.test(v)){const C=[...document.querySelectorAll(".card.cg")].filter(c=>!c.dataset.done&&[...c.querySelectorAll(".cgy")].some(vis));
   if(C.length!==1||N[0]!==C[0])return null;const y=C[0].querySelector(".cgy");return ()=>y.onclick();}
@@ -3210,7 +3215,7 @@ function daily(){setTimeout(gwResume,1500);try{impVis()}catch(e){}try{window.gwH
  mode="daily";
  ["bar","askForm","settings"].forEach(i=>el(i).classList.remove("hide"));
  ["basics","notesBox","toolsBox","holBox"].forEach(i=>el(i).classList.add("hide"));
- gwTalk(gwTo);el("fRename").placeholder="New name";
+ gwTalk(gwTo);el("fRename").placeholder=hg();
  const h=new Date().getHours();
  el("greet").textContent=(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+(me.name?", "+me.name:"")+"!";
 }
@@ -4208,7 +4213,9 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 },true);
 el("bar").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.classList.contains("hchip")&&b.id!=="gwCallOne"){gwPark=null;pendingShop=null;pendingDin=null;pendingTask=null;pendingWeek=false;pendingTodo=false;}},true);
 el("bEvening").onclick=()=>{if(busy)return;gwQ||add("me","Evening brief");return run("Evening brief","Evening brief: a short wrap-up of today and a quick look at tomorrow, shorter than a morning brief. It is read after dinner, so never mention tonight's dinner or who cooks tonight. Exactly two blocks. Only real, specific things: never write that something is missing or empty (no lines like No birthdays tomorrow). Leave out routine jobs that happen the same way every day, such as pet feeding, dog walks or school drop-off. Each event appears once. Write times in 12-hour form, like 1 to 9 PM. Never hedge with if or whether: if something does not say which child, put that question in the note instead. Block 1, today: in one short sentence the main things that were on today from the calendar; then TO-DO items (to-dos and reminders) dated today or overdue (one with only a month, like Oct:, is for the next time that month comes, never overdue) that are not marked done, as Still open: and one short phrase each. Never say something got done unless the notes or the person say so. Block 2, tomorrow: who is where (work with hours, school, away), the first calendar item with its time, TO-DO items (to-dos and reminders) dated tomorrow, a birthday or SCHOOL DATES item tomorrow only if there is one, and dinner tomorrow: tomorrow's line from the DINNER PLAN if there is one, else who cooks tomorrow if the notes or chore turns say, like Sam cooks tomorrow. Skip anything that is not for today or tomorrow."+choreBlock()+dinnerBlock()+medRule().replace("that day","tomorrow")+" The page itself says which holiday it is today or tomorrow, so never write a line that only names a holiday. A plan or meal for the holiday does belong in the brief."+" The note is the one thing to get ready tonight for tomorrow, or null if nothing. Greeting: Good evening, "+(me.name||"there")+"! Here is your day wrapped up.","evening");};
-el("bRename").onclick=async()=>{const v=el("fRename").value.trim().slice(0,30);if(!v)return;me.hg=v;if(/^Head Gnome:.*$/m.test(notes))notes=notes.replace(/^Head Gnome:.*$/m,"Head Gnome: "+v);await persist();gwTalk("head");hgPill();if(typeof refreshChips==="function")refreshChips("head");el("fRename").value="";add("hg","Done. I'm "+v+" now.");};
+async function gwRename(v){const f=el("fRename"),o=me.hg,put=x=>{me.hg=x;notes=notes.replace(/^Head Gnome:.*$/m,()=>"Head Gnome: "+hg());};put(v);if(await persist()===false){put(o);add("hg","That didn't save. Try again.");return;}gwTalk("head");hgPill();if(typeof refreshChips==="function")refreshChips("head");f.value="";f.placeholder=v;add("hg","Done. I'm "+v+" now.");}
+el("bRename").onclick=()=>{const v=el("fRename").value.trim().slice(0,30);if(v)gwRename(v);};
+el("fRename").onkeydown=e=>{if(e.key==="Enter")el("bRename").onclick();};
 el("bEdit").onclick=()=>{gwEditBase=notes;el("notesText").value=notes;el("notesBox").classList.remove("hide");el("notesBox").scrollIntoView({block:"nearest"});};
 /*gwStartOver: pick what stays, the rest goes */
 const GWSTAY=["plan","planKey","purchase","trialCall","pinned","ideasSheet"];
@@ -4865,7 +4872,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-28.15 · <a href="https://www.gnomework.ai/open#v=2026-12-28.15" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-28.16 · <a href="https://www.gnomework.ai/open#v=2026-12-28.16" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
