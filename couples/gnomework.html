@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-28.20">
+<meta name="gnomework-version" content="2026-12-28.22">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. On a computer, any gnome can also be called for a voice chat. Also known as a family planner or household assistant.">
@@ -4533,7 +4533,7 @@ function gwShWalk(){let C=el("gwShWalk");const S=GWSH,A=el("msgs"),mine=S.on&&ui
  const n=S.mate;
  if(st==="invite"){h("Step 2 of 3: Invite "+n);
   if(onPhone){p("Claude only lets you invite someone on a computer. Open your Gnomework page on a computer, and this step is waiting there. What you did so far is saved.");}
-  else{p("The button you need is not in this box. It says *Share* and is at the very top of the window, above your garden.".replace(/\*/g,""));list(["Press *Share*. A small menu opens.","Type "+n+"'s email in the box at the top of the menu. Then press the line that shows that email.","Under *Their access*, choose *Editor*.","Press *Invite*. Claude now emails "+n+".","In the same menu, press *Copy link*. If the menu closed, press the same button at the top again."]);p("Then come back here.");bar(btn("Done, next step",()=>{S.sent=true;gwShUI();gwShTop();}));}
+  else{p("The button you need is not in this box. It's at the very top of the window, above your garden.");list(["Press *Share* at the top. Don't see it? Press the three dots (*\u00b7\u00b7\u00b7*) next to the name Gnomework, then press *Share* in the list.","Type "+n+"'s email in the box at the top of what opens. Then press the line that shows that email.","Under *Their access*, choose *Editor*.","Press *Invite*. Claude now emails "+n+".","In the same place, press *Copy link*. If it closed, open it again the way you did in 1."]);p("Then come back here.");bar(btn("Done, next step",()=>{S.sent=true;gwShUI();gwShTop();}));}
   p("You can stop here and come back later. Nothing gets lost.","note");return;}
  if(st==="done"){h("Your part is done.");p("When "+n+" has opened your shared page, a button to send "+n+" a to-do shows up here. You can keep using your page as always.");bar(btn("Close",()=>{gwShDid=false;gwShUI();}));return;}
  h("Step 3 of 3: Send "+n+" the link");p("The link is copied. Open the messages on this computer, or your email, start a message to "+n+", paste it and send it. To paste, press Command and V together on a Mac, or Ctrl and V on Windows.");
@@ -4564,7 +4564,7 @@ function gwShUI(){try{gwShBar();}catch(e){}try{gwShWalk();}catch(e){}const B=el(
   if(!gwPaid()){p("Sharing comes with guided setup ($39, once). You buy it once for both of you.");const u=mk("a","gwUp","See guided setup");u.href="https://www.gnomework.ai/guided";u.target="_blank";u.rel="noopener";const w=mk("div","bar");w.append(u,pb());B.append(w);return;}
   const w=mk("div","bar");w.append(btn("Share with your partner",()=>gwShGo(true)),pb());B.append(w);return;}
  const first=uid===S.meta.by,A=gwShMine().filter(g=>g!=="base");
- if(first&&!S.meta.mateId){const x=mk("div","gwShSteps");x.append(mk("b",null,"Now invite "+S.mate+", on a computer:"));const o=mk("ol");["Press Share at the very top of the window.","Type "+S.mate+"'s email, press the line that shows it, choose Editor, and press Invite.","In the same menu, press Copy link, and send the link to "+S.mate+"."].forEach(t=>o.append(mk("li",null,t)));x.append(o);B.append(x);}
+ if(first&&!S.meta.mateId){const x=mk("div","gwShSteps");x.append(mk("b",null,"Now invite "+S.mate+", on a computer:"));const o=mk("ol");["Press Share at the very top of the window, or the three dots next to the name Gnomework and then Share.","Type "+S.mate+"'s email, press the line that shows it, choose Editor, and press Invite.","In the same menu, press Copy link, and send the link to "+S.mate+"."].forEach(t=>o.append(mk("li",null,t)));x.append(o);B.append(x);}
  p("Shared with "+S.mate+": "+(A.length?gwShList(A.map(g=>HELP[g].n)):"nothing yet")+". What you both save there, you both see."+(A.includes("party")?" Presents for each other stay hidden.":""));
  GWSHK.forEach(g=>{const sh=(S.meta.share||{})[g],on=A.includes(g);let b,arm=0;
   if(on){const mine=sh.by===uid;b=btn(mine?"Stop":"Step out",()=>{if(!arm){arm=1;b.textContent="Press again";er.textContent=mine?"You both keep a copy of what's there now. After that, neither sees what the other changes.":"You keep a copy. "+S.mate+" keeps the shared one.";B.insertBefore(er,b.closest(".sgrow").nextSibling);return;}run(()=>gwShDrop(g));});}
@@ -5199,7 +5199,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-28.20 · <a href="https://www.gnomework.ai/open#v=2026-12-28.20" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-28.22 · <a href="https://www.gnomework.ai/open#v=2026-12-28.22" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
