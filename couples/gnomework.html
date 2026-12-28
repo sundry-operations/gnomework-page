@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-28.19">
+<meta name="gnomework-version" content="2026-12-28.20">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. On a computer, any gnome can also be called for a voice chat. Also known as a family planner or household assistant.">
@@ -4485,9 +4485,9 @@ async function gwShSetPair(P){const was=me.pair;if(P)me.pair=P;else delete me.pa
 function gwShPairForm(B,P){const d=mk("div"),l=mk("label","sgl","Your partner's first name"),i=mk("input"),K={};i.type="text";i.id="gwShPN";i.maxLength=30;l.htmlFor=i.id;i.value=P?P.name:"";
  d.append(mk("p","note","Does your partner share a Gnomework page with you? Link it here. The gnomes you share then open your shared page. Your Head Gnome, to-dos, briefs, email and calendar stay on this one."),l,i,mk("p","note","Tick the gnomes your partner shares with you."));
  GWSHK.forEach(g=>{const r=mk("div","sgrow gwShRow"),n=mk("span"),m=mk("img"),t=mk("span","gwShN"),c=mk("input"),b=mk("label","gwShTick");m.src=HELP[g].img;m.alt="";t.append(mk("b",null,HELP[g].n));n.append(m,t);c.type="checkbox";c.checked=P?P.g.includes(g):g==="nest";c.setAttribute("aria-label",HELP[g].n+" is shared");K[g]=c;b.append(c);r.append(n,b);d.append(r);});
- const e=mk("p","note");e.setAttribute("aria-live","polite");const a=gwShAsk("gwShPL","Link to your shared page","Link the pages",async id=>gwShSetPair({id,name:gwLine(i.value).slice(0,30),g:GWSHK.filter(g=>K[g].checked)}));if(P)a.querySelector("input").value="https://claude.ai/artifact/"+P.id;a.insertBefore(mk("p","note",GWSHWHERE),a.children[1]);
+ const e=mk("p","note");e.setAttribute("aria-live","polite");const a=gwShAsk("gwShPL","Link to your shared page","Link the pages",async id=>gwShSetPair({id,name:gwLine(i.value).slice(0,30),g:GWSHK.filter(g=>K[g].checked)}));if(P)a.querySelector("input").value="https://claude.ai/artifact/"+P.id;a.insertBefore(mk("p","note","Paste the link your partner sent you."),a.children[1]);
  const go=a.querySelector("button"),f=go.onclick;go.onclick=()=>{e.textContent="";if(!gwLine(i.value)){e.textContent="Type your partner's first name first.";i.focus();return;}if(!GWSHK.some(g=>K[g].checked)){e.textContent="Tick at least one gnome.";return;}return f();};a.querySelector("input").onkeydown=k=>{if(k.key==="Enter"){k.preventDefault();go.onclick();}};
- const no=mk("button","alt","Cancel");no.type="button";no.onclick=()=>{gwShOpen=false;B.replaceChildren();gwShUI();};a.querySelector(".bar").append(no);d.append(a,e);B.append(d);}
+ const no=mk("button","alt","Cancel");no.type="button";no.onclick=()=>{gwShOpen=false;B.replaceChildren();gwShUI();if(B.id==="gwShWalk")gwShTop();};a.querySelector(".bar").append(no);d.append(a,e);B.append(d);}
 /* ---- what the page shows ---- */
 const gwShList=L=>L.length<2?L.join(""):L.slice(0,-1).join(", ")+" and "+L[L.length-1];
 function gwShLine(){const S=GWSH,P=gwShPair();if(P){const A=GWSHK.filter(gwShTog).map(g=>HELP[g].n),O=GWSHK.filter(g=>gwShAway(g)&&!gwShTog(g)).map(g=>HELP[g].n);return A.length?"\n\nSHARED WITH "+P.name.toUpperCase()+": this person and "+P.name+" keep these gnomes together on another page: "+A.join(", ")+". "+(O.length?"On that same page, but only this person's own: "+O.join(", ")+". ":"")+"You can't see or change what is there. When something belongs to one of them, like "+(gwShAway("kitchen")?"a grocery or a dinner":gwShAway("nest")?"a repair or a warranty":"what that gnome keeps")+", say in one short line to press that gnome above, it opens the shared page. Never say you saved it there. To-dos, briefs, email and calendar are yours, as always.":"";}if(!S.on)return "";const A=gwShMine().filter(g=>g!=="base").map(g=>HELP[g].n),N=(gwShGuest()?[]:["head"]).concat(GWSHK.filter(g=>!gwShShares(g))).map(g=>HELP[g].n);
@@ -4520,7 +4520,37 @@ const gwShDrop=g=>gwShChange(async d=>{const S=GWSH;if(d.share[g]&&d.share[g].by
 const gwShStop=()=>gwShChange(async d=>{const S=GWSH;for(const g of GWSHA)if(d.share[g]){if(g==="kitchen"&&S.fl.on[g])await gwShRecCopy("home/recipes","data/users/"+uid+"/recipes");await S.r.doc("home/"+g).delete();if(g==="kitchen")await gwShRecDel("home/recipes");}try{for(const x of (await S.r.collection("home").get()).docs)if(/^hand-/.test(x.id))await S.r.doc("home/"+x.id).delete();}catch(e){}await S.r.doc("home/meta").set({on:false,share:{},at:new Date().toISOString()});S.fl={on:{},no:{},base:{}};await S.r.doc(gwShFL()).delete();S.on=false;gwShMeta(null);gwRecs=null;gwRecAt=0;});
 /* ---- Settings ---- */
 let gwShOldSaid="",gwShOpen=false,gwShBusy=false;
-function gwShUI(){try{gwShBar();}catch(e){}const B=el("gwShBox"),grp=el("setShare");if(!B)return;const S=GWSH,can=!!(S.r&&uid&&notes&&(S.owner||S.on)&&S.r.collection);grp.classList.toggle("hide",!can);const cn=el("setConn");if(cn)cn.classList.toggle("hide",S.on&&uid!==S.meta.by);
+/* ---- the card at the top that walks a person through sharing: one thing at a time. me.shNo = "not now", me.shInv = the invitation was sent ---- */
+async function gwShKeep(k){me[k]=true;let ok=false;try{ok=await persist()!==false;}catch(e){}if(!ok)delete me[k];gwShUI();}
+function gwShWalk(){let C=el("gwShWalk");const S=GWSH,A=el("msgs"),mine=S.on&&uid===(S.meta||{}).by;let st="";
+ if(S.r&&uid&&notes&&S.owner&&mode==="daily"&&!gwShPair()){if(!S.on){if(gwShOpen===true&&gwPaid())st="form";else if(gwShOpen==="link")st="link";else if(!me.shNo&&gwPaid())st="ask";}else if(mine&&!S.meta.mateId&&!me.shInv)st=S.sent?"text":"invite";else if(mine&&gwShDid)st="done";}
+ if(!st){if(C)C.remove();return;}if(!C){C=mk("div");C.id="gwShWalk";A.parentNode.prepend(C);}if(C.dataset.s===st&&C.dataset.m===(S.mate||""))return;C.dataset.s=st;C.dataset.m=S.mate||"";C.replaceChildren();
+ const p=(t,c)=>{const x=mk("p",c||null,t);C.append(x);return x;},h=t=>{const x=mk("h3",null,t);x.tabIndex=-1;C.append(x);return x;},bar=(...b)=>{const w=mk("div","bar");w.append(...b);C.append(w);},btn=(t,f,c)=>{const b=mk("button",c||null,t);b.type="button";b.onclick=f;return b;};
+ const list=L=>{const o=mk("ol");L.forEach(t=>{const l=mk("li");t.split(/(\*[^*]+\*)/).forEach(x=>l.append(x[0]==="*"&&x.length>2?mk("b",null,x.slice(1,-1)):document.createTextNode(x)));o.append(l);});C.append(o);};
+ if(st==="ask"){h("Do you run your home with someone?");p("You can share some of your gnomes, like Kitchen for the grocery list. You both see the same list, each with your own Claude login.");bar(btn("Share with your partner",()=>gwShGo(true)),btn("My partner shares a page with me",()=>gwShGo("link"),"alt"),btn("Not now",()=>gwShKeep("shNo"),"alt"));return;}
+ if(st==="link"){h("Link your shared page");gwShPairForm(C,null);return;}
+ if(st==="form"){h("Step 1 of 3: What do you want to share?");gwShStartForm(C);return;}
+ const n=S.mate;
+ if(st==="invite"){h("Step 2 of 3: Invite "+n);
+  if(onPhone){p("Claude only lets you invite someone on a computer. Open your Gnomework page on a computer, and this step is waiting there. What you did so far is saved.");}
+  else{p("The button you need is not in this box. It says *Share* and is at the very top of the window, above your garden.".replace(/\*/g,""));list(["Press *Share*. A small menu opens.","Type "+n+"'s email in the box at the top of the menu. Then press the line that shows that email.","Under *Their access*, choose *Editor*.","Press *Invite*. Claude now emails "+n+".","In the same menu, press *Copy link*. If the menu closed, press the same button at the top again."]);p("Then come back here.");bar(btn("Done, next step",()=>{S.sent=true;gwShUI();gwShTop();}));}
+  p("You can stop here and come back later. Nothing gets lost.","note");return;}
+ if(st==="done"){h("Your part is done.");p("When "+n+" has opened your shared page, a button to send "+n+" a to-do shows up here. You can keep using your page as always.");bar(btn("Close",()=>{gwShDid=false;gwShUI();}));return;}
+ h("Step 3 of 3: Send "+n+" the link");p("The link is copied. Open the messages on this computer, or your email, start a message to "+n+", paste it and send it. To paste, press Command and V together on a Mac, or Ctrl and V on Windows.");
+ bar(btn("I sent it",()=>{gwShDid=true;gwShKeep("shInv");}),btn("Go back a step",()=>{S.sent=false;gwShUI();gwShTop();},"alt"));}
+let gwShDid=false;
+function gwShTop(){const C=el("gwShWalk");if(!C)return;C.scrollIntoView({block:"center"});const h=C.querySelector("h3");if(h)h.focus({preventScroll:true});}
+function gwShGo(o){gwShOpen=o;gwShUI();gwShTop();}
+/* who with, and which gnomes */
+function gwShStartForm(C){const l=mk("label","sgl","Your partner's first name"),i=mk("input"),er=mk("p","note"),K={};er.setAttribute("aria-live","polite");i.type="text";i.id="gwShName";i.maxLength=30;l.htmlFor="gwShName";
+ const own=gwOwner(),g0=(gwPeople()||[]).filter(x=>!x.kid&&gwShFirst(x.n)!==own),gp=((String(me.adults||"").match(/([^;,(]+?)\s*\(partner\)/i)||[])[1]||"").trim();i.value=gp&&gwShFirst(gp)!==own?gp.split(" ")[0]:g0.length===1?g0[0].n.split(" ")[0]:"";C.append(l,i,mk("p",null,"Tick the gnomes you want to share. You can change this any time."));
+ GWSHK.forEach(g=>{const c=mk("input"),r=mk("div","sgrow gwShRow"),n=mk("span"),m=mk("img"),t=mk("span","gwShN"),b=mk("label","gwShTick");c.type="checkbox";c.checked=g==="nest";c.setAttribute("aria-label","Share "+HELP[g].n);K[g]=c;m.src=HELP[g].img;m.alt="";t.append(mk("b",null,HELP[g].n),mk("small",null,g==="party"?GWSHT.party+". Presents for each other stay hidden.":GWSHT[g]));n.append(m,t);b.append(c);r.append(n,b);C.append(r);});
+ C.append(mk("p","note","The names of who lives at home and your pets are shared too, so the gnomes know your family. Your to-dos, email, calendar and chats are never shared."),er);
+ const w=mk("div","bar"),go=mk("button",null,"Start sharing"),no=mk("button","alt","Cancel");go.type=no.type="button";no.onclick=()=>gwShGo(false);
+ go.onclick=async()=>{const n=gwLine(i.value).slice(0,30),L=GWSHK.filter(g=>K[g].checked);if(!n){er.textContent="Type your partner's first name first.";i.focus();return;}if(!L.length){er.textContent="Tick at least one gnome.";return;}if(gwShFirst(n)===gwShFirst(me.name)){er.textContent="That's your own name. Type your partner's.";return;}
+  if(gwShBusy)return;if(busy){er.textContent="A gnome is still answering. Try again when it's done.";return;}gwShBusy=true;const all=C.querySelectorAll("button,input");all.forEach(x=>x.disabled=true);er.textContent="Sharing\u2026";let ok=true;try{GWSH.sent=false;delete me.shInv;await gwShStart(n,L);gwShOpen=false;}catch(e){ok=false;}gwShBusy=false;if(!ok){all.forEach(x=>x.disabled=false);er.textContent="That didn't work. Check your connection and try again.";return;}gwShUI();gwShTop();};
+ w.append(go,no);C.append(w);}
+function gwShUI(){try{gwShBar();}catch(e){}try{gwShWalk();}catch(e){}const B=el("gwShBox"),grp=el("setShare");if(!B)return;const S=GWSH,can=!!(S.r&&uid&&notes&&(S.owner||S.on)&&S.r.collection);grp.classList.toggle("hide",!can);const cn=el("setConn");if(cn)cn.classList.toggle("hide",S.on&&uid!==S.meta.by);
  document.querySelectorAll("#helpers button.hchip").forEach(c=>{const y=gwShShares(c.dataset.h);let t=c.querySelector(".gwShTag");if(y&&!t){t=mk("span","gwShTag","shared");c.append(t);}else if(!y&&t)t.remove();});
  if(!can||gwShBusy)return;if(B.contains(document.activeElement)&&document.activeElement.tagName==="INPUT")return;if(el("gwShOldT"))return;B.replaceChildren();
  const p=(t,c)=>{const x=mk("p",c||"note",t);B.append(x);return x;},btn=(t,f,c)=>{const b=mk("button",c||"alt",t);b.type="button";b.onclick=f;return b;},er=mk("p","note");er.setAttribute("aria-live","polite");
@@ -4529,16 +4559,12 @@ function gwShUI(){try{gwShBar();}catch(e){}const B=el("gwShBox"),grp=el("setShar
  const PR=gwShPair();
  if(PR&&gwShOpen!=="pair"){const A=GWSHK.filter(gwShTog);p("Linked to your shared page with "+PR.name+": "+gwShList(A.map(g=>HELP[g].n))+". Press one of them above and your shared page opens. What this page had there is kept, and comes back if you unlink.");const w=mk("div","bar");let arm=0;const u=btn("Unlink",()=>{if(!arm){arm=1;u.textContent="Press again";return;}run(async()=>{if(!await gwShSetPair(null))throw 0;});});w.append(gwShA(PR.id,"Open your shared page"),btn("Change",()=>{gwShOpen="pair";gwShUI();}),u);B.append(w,er);return;}
  if(!S.on&&gwShOpen==="pair"){gwShPairForm(B,PR);return;}
- const pb=()=>btn("My partner shares a page with me",()=>{gwShOpen="pair";gwShUI();});
+ const pb=()=>btn("My partner shares a page with me",()=>gwShGo("link"));
  if(!S.on){p("Both of you can use this page, each with your own Claude login. Your Head Gnome, to-dos, briefs, email and calendar stay yours. You choose which of the other gnomes you share. All your chats stay only yours.");
   if(!gwPaid()){p("Sharing comes with guided setup ($39, once). You buy it once for both of you.");const u=mk("a","gwUp","See guided setup");u.href="https://www.gnomework.ai/guided";u.target="_blank";u.rel="noopener";const w=mk("div","bar");w.append(u,pb());B.append(w);return;}
-  if(!gwShOpen){const w=mk("div","bar");w.append(btn("Share with your partner",()=>{gwShOpen=true;gwShUI();const i=el("gwShName");if(i&&!i.value)i.focus();}),pb());B.append(w);return;}
-  const l=mk("label","sgl","Your partner's first name"),i=mk("input");i.type="text";i.id="gwShName";i.maxLength=30;l.htmlFor="gwShName";const own=gwOwner(),g0=(gwPeople()||[]).filter(x=>!x.kid&&gwShFirst(x.n)!==own);const gp=((String(me.adults||"").match(/([^;,(]+?)\s*\(partner\)/i)||[])[1]||"").trim();i.value=gp&&gwShFirst(gp)!==own?gp.split(" ")[0]:g0.length===1?g0[0].n.split(" ")[0]:"";B.append(l,i);
-  p("Tick the gnomes you want to share. You can change this any time.");const K={};GWSHK.forEach(g=>{const c=mk("input");c.type="checkbox";c.checked=g==="nest";c.setAttribute("aria-label","Share "+HELP[g].n);K[g]=c;const lab=mk("label","gwShTick");lab.append(c);row(g,lab,g==="party"?GWSHT.party+". Presents for each other stay hidden.":undefined);});
-  p("The names of who lives at home and your pets are shared too, so the gnomes know your family.");B.append(er);
-  const w=mk("div","bar");w.append(btn("Start sharing",()=>{const n=gwLine(i.value).slice(0,30),L=GWSHK.filter(g=>K[g].checked);if(!n){er.textContent="Type your partner's first name first.";i.focus();return;}if(!L.length){er.textContent="Tick at least one gnome.";return;}if(gwShFirst(n)===gwShFirst(me.name)){er.textContent="That's your own name. Type your partner's.";return;}run(async()=>{await gwShStart(n,L);gwShOpen=false;},"Sharing\u2026");},""),btn("Cancel",()=>{gwShOpen=false;gwShUI();}));B.append(w);return;}
+  const w=mk("div","bar");w.append(btn("Share with your partner",()=>gwShGo(true)),pb());B.append(w);return;}
  const first=uid===S.meta.by,A=gwShMine().filter(g=>g!=="base");
- if(first&&!S.meta.mateId){const x=mk("div","gwShSteps");x.append(mk("b",null,"Now invite "+S.mate+", on a computer:"));const o=mk("ol");["Press Share at the top of this page.","Type "+S.mate+"'s email, choose Editor, and press Invite.",S.mate+" opens the link from the email and signs in to Claude. A free account works."].forEach(t=>o.append(mk("li",null,t)));x.append(o);B.append(x);}
+ if(first&&!S.meta.mateId){const x=mk("div","gwShSteps");x.append(mk("b",null,"Now invite "+S.mate+", on a computer:"));const o=mk("ol");["Press Share at the very top of the window.","Type "+S.mate+"'s email, press the line that shows it, choose Editor, and press Invite.","In the same menu, press Copy link, and send the link to "+S.mate+"."].forEach(t=>o.append(mk("li",null,t)));x.append(o);B.append(x);}
  p("Shared with "+S.mate+": "+(A.length?gwShList(A.map(g=>HELP[g].n)):"nothing yet")+". What you both save there, you both see."+(A.includes("party")?" Presents for each other stay hidden.":""));
  GWSHK.forEach(g=>{const sh=(S.meta.share||{})[g],on=A.includes(g);let b,arm=0;
   if(on){const mine=sh.by===uid;b=btn(mine?"Stop":"Step out",()=>{if(!arm){arm=1;b.textContent="Press again";er.textContent=mine?"You both keep a copy of what's there now. After that, neither sees what the other changes.":"You keep a copy. "+S.mate+" keeps the shared one.";B.insertBefore(er,b.closest(".sgrow").nextSibling);return;}run(()=>gwShDrop(g));});}
@@ -5134,12 +5160,13 @@ gwHideUI();setInterval(gwHideUI,1500);
 #settings #gwUpSet .gwPlanNote{font-size:15px;color:var(--ink)}
 #settings .sgrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;padding-top:10px;border-top:1px solid #eadfba;font-size:15px}
 #settings .sgrow button{background:#fff;color:var(--green);border:2px solid var(--green);flex:none}
-#gwShBox img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #8eae92;flex:none}
-#gwShBox .gwShRow>span{display:flex;align-items:center;gap:10px;min-width:0}#gwShBox .gwShN{display:block}#gwShBox .gwShN b{display:block}#gwShBox .gwShN small{display:block;font-size:13px;line-height:1.35;color:#6b6b5a}
-#gwShBox .gwShRow button{min-width:88px;font-size:14px;padding:8px 14px}#gwShBox input[type=text]{width:100%;box-sizing:border-box;margin:0 0 10px}
-#gwShBox .gwShTick{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}#gwShBox .gwShTick input{width:24px;height:24px;margin:0}
-#gwShBox .gwShSteps{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 10px;font-size:15px}#gwShBox .gwShSteps ol{margin:6px 0 0;padding-left:20px}#gwShBox .gwShSteps li{margin:0 0 4px}
-#gwShOld textarea{width:100%;box-sizing:border-box;min-height:140px;margin:0 0 10px}#gwShBox .gwShStop{margin:4px 0 10px}
+:is(#gwShBox,#gwShWalk) img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #8eae92;flex:none}
+:is(#gwShBox,#gwShWalk) .gwShRow>span{display:flex;align-items:center;gap:10px;min-width:0}:is(#gwShBox,#gwShWalk) .gwShN{display:block}:is(#gwShBox,#gwShWalk) .gwShN b{display:block}:is(#gwShBox,#gwShWalk) .gwShN small{display:block;font-size:13px;line-height:1.35;color:#6b6b5a}
+:is(#gwShBox,#gwShWalk) .gwShRow button{min-width:88px;font-size:14px;padding:8px 14px}:is(#gwShBox,#gwShWalk) input[type=text]{width:100%;box-sizing:border-box;margin:0 0 10px}
+:is(#gwShBox,#gwShWalk) .gwShTick{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}:is(#gwShBox,#gwShWalk) .gwShTick input{width:24px;height:24px;margin:0}
+:is(#gwShBox,#gwShWalk) .gwShSteps{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 10px;font-size:15px}:is(#gwShBox,#gwShWalk) .gwShSteps ol{margin:6px 0 0;padding-left:20px}:is(#gwShBox,#gwShWalk) .gwShSteps li{margin:0 0 4px}
+#gwShOld textarea{width:100%;box-sizing:border-box;min-height:140px;margin:0 0 10px}:is(#gwShBox,#gwShWalk) .gwShStop{margin:4px 0 10px}
+#gwShWalk{background:#fff7d6;border:2px solid #eadfba;border-radius:16px;padding:14px 16px;margin:0 0 14px;font-size:16px}#gwShWalk h3{margin:0 0 6px;font-size:19px;outline:none}#gwShWalk p{margin:0 0 10px}#gwShWalk ol{margin:0 0 10px;padding-left:24px}#gwShWalk li{margin:0 0 8px;line-height:1.4}#gwShWalk .gwShRow{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fffdf4;border-radius:12px;padding:6px 10px;margin:0 0 6px;font-size:15px}#gwShWalk .sgl{display:block;font-weight:600;margin:0 0 4px}
 a.gwShGo{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--green);color:#fff!important;font:600 15px system-ui,sans-serif;text-decoration:none}
 .gwShPaired #gwUpBan,.gwShPaired #gwUpSet{display:none!important}
 a.hchip.gwShA{text-decoration:none;cursor:pointer;text-align:center}
@@ -5172,7 +5199,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-28.19 · <a href="https://www.gnomework.ai/open#v=2026-12-28.19" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-28.20 · <a href="https://www.gnomework.ai/open#v=2026-12-28.20" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
