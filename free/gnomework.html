@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-28.10">
+<meta name="gnomework-version" content="2026-12-28.13">
 <meta name="gnomework-edition" content="short">
 <meta charset="utf-8">
 <title>Gnomework</title>
@@ -59,7 +59,7 @@ body{margin:0;background:#efe6d2;color:var(--ink);font:16px/1.5 system-ui,-apple
 label{font-weight:600;font-size:14px;display:block}
 label small{font-weight:400;color:var(--soft)}
 .lrows{display:grid;gap:8px;margin-top:6px}.lrow{display:flex;gap:8px;align-items:center}.lrow input[type=text]{flex:1;min-width:0}.lrow select{font:16px system-ui,sans-serif;padding:10px 8px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);width:92px;flex:none}.lrow .rm{flex:none;width:36px;height:36px;padding:0;border-radius:50%;line-height:1}.addrow{margin-top:8px;font-size:14px;padding:8px 14px}
-#askForm{scroll-margin-bottom:28px}
+#askForm{scroll-margin:12px 0 28px}
 input[type=text],textarea{width:100%;font:16px system-ui,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
 .clink{color:var(--ink);font-weight:600;text-decoration:underline;white-space:nowrap}
 textarea{min-height:140px;resize:vertical}
@@ -399,7 +399,7 @@ function gwFar(v){if(gwHere("calendar")||!CONN.cal||!/\b(?:calendar|free|busy|av
 function gwAddRows(){const L=gwMissing(),b=el("addRows");b.replaceChildren(mk("p","note",GWCAUTION));L.forEach(k=>{const r=mk("div","sgrow");r.append(mk("span",null,gwPieceName(k)+(GWDOES[k]?": "+GWDOES[k]:"")),gwAddBtn(k,true));b.append(r);});el("setAdd").classList.toggle("hide",!L.length);el("setGnomes").classList.toggle("hide",!gwHere("gnomes"));el("setAuto").classList.toggle("hide",!gwHere("more"));}
 function gwNotYet(k,box){const b=box||addH("head",gwPieceName(k)+(/^(?:week|more)$/.test(k)?" aren't":" isn't")+" on your page yet. Press the button, then Send. Claude adds it to this page, and your notes and lists stay.");b.append(gwAddBtn(k));return b;}
 const GWCAUTION="Claude shows a caution above messages that a page fills in. Read the message, and send it only if it asks to add this part to your Gnomework page.";
-function gwAddBtn(k,short){const w=mk("div","bar"),a=document.createElement("a");w.style.margin="8px 0 0";a.className="gwUp";a.target="_blank";a.rel="noopener";a.textContent=short?"Add":HELP[k]?"Add "+HELP[k].n:"Add this to my page";a.setAttribute("aria-label","Add "+gwPieceName(k));a.href="https://claude.ai/new?q="+encodeURIComponent("Please add a piece to my Gnomework page: "+(GWDOES[k]?HELP[k].n+", "+GWDOES[k]:gwPieceName(k))+". Follow https://raw.githubusercontent.com/sundry-operations/gnomework-page/main/free/pieces/2026-12-28.10/README.md (piece: "+k+", my page: 2026-12-28.10)");a.onclick=()=>gwAddWait(k,w);w.append(a);if(!short)w.append(mk("p","note",GWCAUTION));return w;}
+function gwAddBtn(k,short){const w=mk("div","bar"),a=document.createElement("a");w.style.margin="8px 0 0";a.className="gwUp";a.target="_blank";a.rel="noopener";a.textContent=short?"Add":HELP[k]?"Add "+HELP[k].n:"Add this to my page";a.setAttribute("aria-label","Add "+gwPieceName(k));a.href="https://claude.ai/new?q="+encodeURIComponent("Please add a piece to my Gnomework page: "+(GWDOES[k]?HELP[k].n+", "+GWDOES[k]:gwPieceName(k))+". Follow https://raw.githubusercontent.com/sundry-operations/gnomework-page/main/free/pieces/2026-12-28.13/README.md (piece: "+k+", my page: 2026-12-28.13)");a.onclick=()=>gwAddWait(k,w);w.append(a);if(!short)w.append(mk("p","note",GWCAUTION));return w;}
 /* the new chat adds the piece, the person comes back to this page */
 function gwAddKeep(k){try{localStorage.setItem("gw-adding",k);}catch(e){}}
 function gwAddWait(k,w){gwAddKeep(k);if(w.querySelector("button"))return;const r=mk("button","alt","Show it here");r.type="button";r.onclick=()=>{gwAddKeep(k+" asked");location.reload();};w.append(mk("p","note","Claude is adding it in the new chat. When it says Done, close that chat, come back here and press the button."),r);}
@@ -1420,37 +1420,30 @@ show();setInterval(show,1500);
 </style>
 <style id="gwHolCss">.gwHolD{display:flex;align-items:center;gap:10px;margin:10px 0 2px;padding:10px 14px;background:#fff;border:2px solid #eadfba;border-radius:14px;font-weight:700;color:var(--green);font-size:16px;line-height:1.35}.gwHolD .ic{font-size:24px;line-height:1;flex:none}.card.night .gwHolD{color:#2f4634}</style>
 <style id="gwTopCss">
-#gwTop{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;background:#fff;color:var(--green);border:2px solid var(--green);box-shadow:0 4px 14px rgba(47,58,47,.22);font:700 15px system-ui,sans-serif;white-space:nowrap}
-#gwTop svg{width:18px;height:18px;flex:none}#gwTop.hide{display:none}
-html.gwTopOn{scroll-padding-top:64px}
-#gwDown{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:8px;min-height:46px;max-width:calc(100vw - 190px);padding:8px 20px;box-shadow:0 4px 14px rgba(47,58,47,.3);font:700 16px system-ui,sans-serif;white-space:nowrap}
-#gwDown span{overflow:hidden;text-overflow:ellipsis}#gwDown svg{width:18px;height:18px;flex:none}#gwDown.hide{display:none}
+.gwGo{position:fixed;left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:8px;min-height:46px;padding:8px 18px;box-shadow:0 4px 14px rgba(47,58,47,.3);font:700 15px system-ui,sans-serif;white-space:nowrap}
+.gwGo svg{width:18px;height:18px;flex:none}.gwGo span{overflow:hidden;text-overflow:ellipsis}
+#gwTop{top:calc(8px + env(safe-area-inset-top));background:#fff;color:var(--green);border:2px solid var(--green)}html.gwTopOn{scroll-padding-top:64px}
+#gwDown{bottom:calc(14px + env(safe-area-inset-bottom));max-width:calc(100vw - 190px)}
 @media(max-width:560px){#gwDown{left:16px;transform:none;max-width:calc(100vw - 110px)}}
+.gwNew{margin:20px 0 14px}.gwNew .gwOld{display:flex;flex-direction:column;gap:12px}.gwNew .gwOldL{display:block}
+.gwNew .row{align-items:flex-start}.gwNew .gwT{position:relative;margin-top:14px}.gwNew .gwT::after{content:"";position:absolute;top:-14px;left:0;right:0;border-top:2px solid var(--line)}
 </style>
 <script id="gwTopJs">
-/* the way back up in a long chat. */
 {
-const b=mk("button","hide"),hp=el("helpers");b.type="button";b.id="gwTop";
-b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg>';b.append("Back to the gnomes");document.body.append(b);
-/* only on the way up, gone after 3 seconds */
-let last=scrollY,up=false,tm=0;
-const way=()=>{const y=scrollY,d=y-last;if(Math.abs(d)<6)return;last=y;up=d<0;clearTimeout(tm);if(up)tm=setTimeout(()=>{up=false;see();},3000);};
-const see=()=>{const on=hp.getClientRects().length>0&&hp.getBoundingClientRect().bottom<=0&&up;b.classList.toggle("hide",!on);document.documentElement.classList.toggle("gwTopOn",on);
- /* a phone with the keyboard open leaves little room. */
- if(on){const f=el("askForm").getBoundingClientRect(),r=b.getBoundingClientRect();b.style.visibility=f.height&&f.top<r.bottom+4&&f.bottom>r.top?"hidden":"";}};
-b.onclick=()=>{const c=hp.querySelector(".hchip.on")||hp.querySelector(".hchip"),y=hp.getBoundingClientRect().top+scrollY-20;if(c)c.focus({preventScroll:true});
- scrollTo({top:Math.max(0,y),behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});};
-addEventListener("scroll",()=>{way();see();},{passive:true});addEventListener("resize",see);new ResizeObserver(see).observe(document.body);see();
-}
-/* the way down to the message box, with the name of the gnome it writes to. */
-{
-const b=mk("button","hide"),t=mk("span"),hp=el("helpers"),f=el("askForm");b.type="button";b.id="gwDown";
-b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M5 13l7 7 7-7"/></svg>';b.append(t);document.body.append(b);
-let last=scrollY,down=false,tm=0;
-const see=()=>{const r=f.getBoundingClientRect(),h=hp.getBoundingClientRect(),faces=hp.getClientRects().length>0&&h.bottom>0&&h.top<innerHeight,on=mode!=="setup"&&r.height>0&&r.top>innerHeight-20&&(faces||down);b.classList.toggle("hide",!on);if(on){const n="Write to "+gwName(gwWhoNow());if(t.textContent!==n)t.textContent=n;}};
-const way=()=>{const d=scrollY-last;if(Math.abs(d)<6)return;last=scrollY;down=d>0;clearTimeout(tm);if(down)tm=setTimeout(()=>{down=false;see();},3000);};
-b.onclick=()=>{el("askInput").focus({preventScroll:true});f.scrollIntoView({block:"end",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});};
-addEventListener("scroll",()=>{way();see();},{passive:true});addEventListener("resize",see);new ResizeObserver(see).observe(document.body);new MutationObserver(see).observe(el("gwWho"),{childList:true});see();
+const hp=el("helpers"),f=el("askForm"),M=el("msgs"),go=(id,d,to)=>{const b=mk("button","gwGo hide");b.type="button";b.id=id;b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 '+d+'"/></svg><span>Back to the gnomes</span>';b.onclick=()=>to({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});document.body.append(b);return b;};
+const up=go("gwTop","20V5M5 11l7-7 7 7",o=>{const c=hp.querySelector(".hchip.on")||hp.querySelector(".hchip");if(c)c.focus({preventScroll:true});hp.scrollIntoView(o);}),down=go("gwDown","4v15M5 13l7 7 7-7",o=>{el("askInput").focus({preventScroll:true});f.scrollIntoView(o);});
+let last=scrollY,way=0,tm=0;
+const see=()=>{const h=hp.getBoundingClientRect(),r=f.getBoundingClientRect(),on=hp.getClientRects().length>0,u=on&&h.bottom<=0&&way<0,d=mode!=="setup"&&r.height>0&&r.top>innerHeight-20&&(on&&h.bottom>0&&h.top<innerHeight||way>0);
+ up.classList.toggle("hide",!u);document.documentElement.classList.toggle("gwTopOn",u);if(u){const z=up.getBoundingClientRect().bottom+4;up.style.visibility=r.height&&r.top<z&&r.bottom>8?"hidden":"";}
+ down.classList.toggle("hide",!d);if(d)down.lastChild.textContent="Write to "+gwName(gwWhoNow());};
+addEventListener("scroll",()=>{const d=scrollY-last;if(Math.abs(d)>5){last=scrollY;way=d;clearTimeout(tm);tm=setTimeout(()=>{way=0;see();},3000);}see();},{passive:true});addEventListener("resize",see);new ResizeObserver(see).observe(document.body);new MutationObserver(see).observe(el("gwWho"),{childList:true});
+/*gwNewTop: newest on top*/
+let n=0;const home=M.nextSibling,turns=(B,on)=>{let t=0,q=0,m;for(const c of B.children){const k=c.classList;if(c.gwH===undefined)c.gwH=typeof gwQ!=="undefined"&&gwQ?new Date().getHours()+1:0;
+ const s=k.contains("me")||c.gwH&&c.gwH!==q;q=c.gwH;if(s)t++;k.toggle("gwT",on&&t>0&&!!(s||m));if(m&&!s)m.classList.remove("gwT");m=s&&k.contains("me")?c:0;c.style.order=on?k.contains("gwOldL")?3:k.contains("gwOld")?2:k.contains("gwOldH")?-1999:+k.contains("me")-2*t:"";if(k.contains("gwOld")&&!k.contains("gwOldL"))turns(c,on);}return t;};
+const sort=()=>{const on=mode!=="setup";if(on!==M.classList.contains("gwNew")){M.classList.toggle("gwNew",on);on?el("err").after(M):home.before(M);}n=turns(M,on);return on;};
+new MutationObserver(sort).observe(M,{childList:true});new MutationObserver(sort).observe(el("bar"),{attributes:true});
+const was=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(o){const e=this===f&&o.block==="end"&&M.lastElementChild||this,c=M.contains(e)&&e.closest("#msgs>*");if(c&&sort()&&c.style.order<2-2*n){const r=e.getBoundingClientRect(),y=r.top-f.getBoundingClientRect().top,h=innerHeight;return y<h*.6&&(y+r.height<h||r.height>h*.6)?was.call(f,{block:"start"}):was.call(e,this===f?{block:"nearest"}:o);}return was.call(this,o);};
+sort();see();
 }
 </script>
 <style id="gwPickCss">
@@ -1529,7 +1522,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-28.10 · <a href="https://www.gnomework.ai/open#free=2026-12-28.10" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-28.13 · <a href="https://www.gnomework.ai/open#free=2026-12-28.13" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
@@ -1576,7 +1569,7 @@ p.append(a);document.querySelector("main.wrap").append(p);}
  scan();
 }catch(e){}})();
 </script>
-<!-- Pieces: files that are added later, when the person asks for one. A file that is not there is skipped. pieces/2026-12-28.10/README.md in the same place says what is in each. -->
+<!-- Pieces: files that are added later, when the person asks for one. A file that is not there is skipped. pieces/2026-12-28.13/README.md in the same place says what is in each. -->
 <script src="common.js"></script>
 <script src="gnomes.js"></script>
 <script src="week.js"></script>
