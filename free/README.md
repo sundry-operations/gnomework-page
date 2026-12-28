@@ -17,7 +17,7 @@ GitHub's web pages may be closed to your page reader. The files download fine in
    ```
 
    If that is blocked, use `git clone --depth 1 https://github.com/sundry-operations/gnomework-page` and use the files in its `free` folder.
-2. Read `gnomework.html` the way you read any page before you publish it. It is about 258,809 characters of code, plus pictures inside it as data URLs (the whole file is about 7 million characters). To read the code without scrolling past picture data, this makes a copy with only the picture data taken out and everything else as it is:
+2. Read `gnomework.html` the way you read any page before you publish it. It is about 258,634 characters of code, plus pictures inside it as data URLs (the whole file is about 7 million characters). To read the code without scrolling past picture data, this makes a copy with only the picture data taken out and everything else as it is:
 
    ```
    sed -E 's#data:image/[a-z]+;base64,[A-Za-z0-9+/=]+#[picture]#g' gnomework.html > code.txt
@@ -26,7 +26,7 @@ GitHub's web pages may be closed to your page reader. The files download fine in
    Read `code.txt` from start to end, in parts as large as your tool shows at once. That takes fewer steps than many small parts, which matters on a free plan. The section "What the page sends where" below says what to expect in it.
 3. Look in the person's artifacts for one of their own titled `Gnomework`. If a setup was stopped halfway, go by "If setup was stopped halfway" below, so they don't end up with two pages. Otherwise publish `gnomework.html`, unchanged, straight from the file as a NEW artifact titled `Gnomework` (served as `index.html`). Don't show or share the file in the chat first: a preview there looks like the finished page, but it can't work.
 4. Declare the capabilities in `gnomework.json` ("capabilities") on that new artifact, exactly as written. The page can't answer until this is done.
-5. Give the person the link, then end with exactly this message: "Your Gnomework page is ready. Close this setup chat and open Gnomework from Your library (on your phone, it's under Artifacts). Press Allow, then pin it: press ··· at the top and choose Pin. Use it from there from now on." Stop there: add nothing after it. (You can't pin it for them.)
+5. Give the person the link, then end with exactly this message: "Your Gnomework page is ready. Close this setup chat. On a computer, open Your library, then Artifacts, then Gnomework. On your phone, open the Claude app and tap Artifacts, then Gnomework. Press Allow, and use it from there from now on." Stop there: add nothing after it. (You can't pin it for them.)
 
 ## For Claude: if setup was stopped halfway
 
