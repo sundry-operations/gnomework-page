@@ -1,0 +1,19 @@
+{
+  "title": "Gnomework",
+  "icon": "home",
+  "capabilities": {
+    "db": {"rules": [
+      {"path": "home", "read": "admin", "write": "admin"},
+      {"path": "suggestions", "read": "owner", "write": "owner"},
+      {"path": "suggestions/{self}", "read": "view", "write": "interact"}
+    ]},
+    "dictation": {},
+    "mcp": {"servers": [
+      {"server": "Google Calendar", "tools": ["list_events", "list_calendars", "create_event", "update_event"]},
+      {"server": "Gmail", "tools": ["search_threads", "get_thread", "create_draft"]}
+    ]},
+    "sample": {"images": true, "webSearch": true},
+    "tts": {},
+    "user": {}
+  }
+}
