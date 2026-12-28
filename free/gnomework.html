@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-28.17">
+<meta name="gnomework-version" content="2026-12-28.24">
 <meta name="gnomework-edition" content="short">
 <meta charset="utf-8">
 <title>Gnomework</title>
@@ -398,7 +398,7 @@ function gwFar(v){if(gwHere("calendar")||!CONN.cal||!/\b(?:calendar|free|busy|av
 function gwAddRows(){const L=gwMissing(),b=el("addRows");b.replaceChildren(mk("p","note",GWCAUTION));L.forEach(k=>{const r=mk("div","sgrow");r.append(mk("span",null,gwPieceName(k)+(GWDOES[k]?": "+GWDOES[k]:"")),gwAddBtn(k,true));b.append(r);});el("setAdd").classList.toggle("hide",!L.length);el("setGnomes").classList.toggle("hide",!gwHere("gnomes"));el("setAuto").classList.toggle("hide",!gwHere("more"));}
 function gwNotYet(k,box){const b=box||addH("head",gwPieceName(k)+(/^(?:week|more)$/.test(k)?" aren't":" isn't")+" on your page yet. Press the button, then Send. Claude adds it to this page, and your notes and lists stay.");b.append(gwAddBtn(k));return b;}
 const GWCAUTION="Claude shows a caution above messages that a page fills in. Read the message, and send it only if it asks to add this part to your Gnomework page.";
-function gwAddBtn(k,short){const w=mk("div","bar"),a=document.createElement("a");w.style.margin="8px 0 0";a.className="gwUp";a.target="_blank";a.rel="noopener";a.textContent=short?"Add":HELP[k]?"Add "+HELP[k].n:"Add this to my page";a.setAttribute("aria-label","Add "+gwPieceName(k));a.href="https://claude.ai/new?q="+encodeURIComponent("Please add a piece to my Gnomework page: "+(GWDOES[k]?HELP[k].n+", "+GWDOES[k]:gwPieceName(k))+". Follow https://raw.githubusercontent.com/sundry-operations/gnomework-page/main/free/pieces/2026-12-28.13/README.md (piece: "+k+", my page: 2026-12-28.17)");a.onclick=()=>gwAddWait(k,w);w.append(a);if(!short)w.append(mk("p","note",GWCAUTION));return w;}
+function gwAddBtn(k,short){const w=mk("div","bar"),a=document.createElement("a");w.style.margin="8px 0 0";a.className="gwUp";a.target="_blank";a.rel="noopener";a.textContent=short?"Add":HELP[k]?"Add "+HELP[k].n:"Add this to my page";a.setAttribute("aria-label","Add "+gwPieceName(k));a.href="https://claude.ai/new?q="+encodeURIComponent("Please add a piece to my Gnomework page: "+(GWDOES[k]?HELP[k].n+", "+GWDOES[k]:gwPieceName(k))+". Follow https://raw.githubusercontent.com/sundry-operations/gnomework-page/main/free/pieces/2026-12-28.13/README.md (piece: "+k+", my page: 2026-12-28.24)");a.onclick=()=>gwAddWait(k,w);w.append(a);if(!short)w.append(mk("p","note",GWCAUTION));return w;}
 /* the new chat adds the piece, the person comes back to this page */
 function gwAddKeep(k){try{localStorage.setItem("gw-adding",k);}catch(e){}}
 function gwAddWait(k,w){gwAddKeep(k);if(w.querySelector("button"))return;const r=mk("button","alt","Show it here");r.type="button";r.onclick=()=>{gwAddKeep(k+" asked");location.reload();};w.append(mk("p","note","Claude is adding it in the new chat. When it says Done, close that chat, come back here and press the button."),r);}
@@ -1024,7 +1024,7 @@ function daily(){try{window.gwHideUI&&gwHideUI()}catch(e){}
  const h=new Date().getHours();
  el("greet").textContent=(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+(me.name?", "+me.name:"")+"!";
 }
-function withTodos(n){if(/^TO-DO/m.test(n))return n;return n+"\n\nTO-DO\n- Delete the setup chat (open it, use the chat menu, choose Delete). Tell your Head Gnome when it is done.\n- Pin this page: press Keep in the sidebar if you see it, or the ··· menu at the top, then Pin.\n- Try your first Morning brief."}
+function withTodos(n){if(/^TO-DO/m.test(n))return n;return n+"\n\nTO-DO\n- Delete the setup chat (open it, use the chat menu, choose Delete). Tell your Head Gnome when it is done.\n- Pin this page: on a computer, press ··· next to the name Gnomework, then Pin.\n- Try your first Morning brief."}
 let gwBase=null,gwEditBase=null,gwSaving=Promise.resolve();
 /* where each line of a sits in b (longest common run of lines), -1 = gone */
 function gwMatch(a,b){const n=a.length,m=b.length,T=Array.from({length:n+1},()=>new Uint16Array(m+1)),R=new Array(n).fill(-1);
@@ -1262,7 +1262,7 @@ function gwWait(){gwWaitOff();const n=mk("div","note","Sending when your gnome i
 el("askInput").addEventListener("input",()=>{if(gwWaitT)gwWaitOff();});
 gwChatBox(el("askInput"));new MutationObserver(gwWhoDraw).observe(el("msgs"),{childList:true,subtree:true});
 let pendingEvening=false;let pendingWeek=false;
-el("bSave").onclick=async()=>{{const t=gwCleanNotes(el("notesText").value);notes=gwEditBase===null?t:gwMerge(gwCleanNotes(gwEditBase),t,gwCleanNotes(notes));gwEditBase=null;}syncHg();const first=!me.savedOnce;me.savedOnce=true;delete me.startKept;await persist();gwAdd(first?"head":gwToNow(),first?"Saved. Your first to-dos are at the end of your notes: to find this page again, pin it. On a phone, press and hold the page in your Artifacts list, then choose Pin. On a computer, click ··· at the top, then Pin. Delete any setup chat you used. Your morning brief and evening brief are under "+hg()+".":"Saved.");daily();if(first&&!isSet("head")&&!busy){setTimeout(()=>{try{if(!isSet("head")&&!busy)startTask(setupTask("head"));}catch(e){}},0);}};
+el("bSave").onclick=async()=>{{const t=gwCleanNotes(el("notesText").value);notes=gwEditBase===null?t:gwMerge(gwCleanNotes(gwEditBase),t,gwCleanNotes(notes));gwEditBase=null;}syncHg();const first=!me.savedOnce;me.savedOnce=true;delete me.startKept;await persist();gwAdd(first?"head":gwToNow(),first?"Saved. Your first to-dos are at the end of your notes. To find this page again, see the green note at the top. Delete any setup chat you used. Your morning brief and evening brief are under "+hg()+".":"Saved.");daily();if(first&&!isSet("head")&&!busy){setTimeout(()=>{try{if(!isSet("head")&&!busy)startTask(setupTask("head"));}catch(e){}},0);}};
 el("bCopy").onclick=async()=>{try{await navigator.clipboard.writeText(el("notesText").value);el("bCopy").textContent="Copied";}catch(e){el("notesText").select();el("bCopy").textContent="Select and copy";}};
 el("bMorning").onclick=()=>{add("me","Morning brief");return run("Morning brief","Morning brief: a short snapshot of things to know about today. Only real, specific things for today. Never write that something is missing or empty (no lines like No birthdays or school dates today, or Nothing before noon). Leave out routine jobs that happen the same way every day, such as pet feeding, dog walks or school drop-off. Blocks hold only things with a time of day. Each item appears once, in the part of the day where it starts, even if it runs longer: a 13:00 to 21:00 shift is one line in Block 2, like Sam works 1 to 9 PM, and never also in Block 1. Write times in 12-hour form, like 1 PM. Block 1, the morning: things that start before noon (a work shift, school or a trip that starts in the morning, calendar items). Block 2, the afternoon: things that start from noon to 5 PM (work shifts, calendar items), and after-school activities (gymnastics, practice, lessons, clubs), which always go here. Block 3, the evening: "+("if the notes or chore turns say who cooks tonight, start with that, like Theo cooks tonight. Otherwise say nothing about dinner or meals. If Block 3 has nothing, write only Free.")+" Then turns that change by day, like Junie is on dishes, from the CHORE CHART if there is one, else from the notes, then calendar items from 17:00 on. If Block 1 or Block 2 has nothing, write only Free. Anything that starts at 5 PM or later, like a 6 PM meeting, goes in Block 3, never Block 2. Things with no time of day never go in a block: they go in the note (do not start it with a label), which holds at most three very short items separated by a middle dot, picked in this order: a birthday today (BIRTHDAYS) or a SCHOOL DATES item today with which child, a real clash you can see, a delivery or errand due today, TO-DO items dated today or overdue, an email from the EMAIL data that needs the person today (who and what). Use null if there is nothing. If the CALENDAR line says not connected, say so once in the note."+dinnerBlock()+medRule()+" The page itself says which holiday it is today or tomorrow, so never write a line that only names a holiday. A plan or meal for the holiday does belong in the brief."+" Use calendar and email data when present. Greeting: Good morning, "+(me.name||"there")+"! Here is your day.","morning");};
 buildHelpers();
@@ -1520,7 +1520,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-28.17 · <a href="https://www.gnomework.ai/open#free=2026-12-28.17" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-28.24 · <a href="https://www.gnomework.ai/open#free=2026-12-28.24" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
@@ -1531,8 +1531,8 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
 <script id="gwPinJs">
 {
 const box=document.createElement("div");box.id="gwPin";
-const p=document.createElement("p");p.textContent="Keep me handy: click the \u00b7\u00b7\u00b7 at the top of this page and choose Pin. Then I'm always in your Claude sidebar. On your phone, open the Claude app, tap Artifacts, then Gnomework. If you don't see it pinned there, pin it there too.";
-const b=document.createElement("button");b.textContent="Done, I pinned it";
+const p=document.createElement("p");p.textContent="Find me again. Phone: Claude app, Artifacts, Gnomework. Computer: press \u00b7\u00b7\u00b7 next to the name Gnomework, above this page, then Pin. No Pin? I'm in Your library, under Artifacts.";
+const b=document.createElement("button");b.textContent="OK, got it";
 box.append(p,b);
 const ls=()=>{try{return localStorage.getItem("gw-pinned")==="1";}catch(e){return false;}};
 const done=()=>ls()||(typeof me!=="undefined"&&me&&!!me.pinned);
