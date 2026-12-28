@@ -10,7 +10,7 @@
     "downloads": true,
     "mcp": {"servers": [
       {"server": "Google Calendar", "tools": ["list_events", "list_calendars", "create_event", "update_event"]},
-      {"server": "Gmail", "tools": ["search_threads", "create_draft"]}
+      {"server": "Gmail", "tools": ["search_threads", "get_thread", "create_draft"]}
     ]},
     "sample": {"images": true, "webSearch": true},
     "tts": {},
