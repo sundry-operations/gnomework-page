@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-28.13">
+<meta name="gnomework-version" content="2026-12-28.17">
 <meta name="gnomework-edition" content="short">
 <meta charset="utf-8">
 <title>Gnomework</title>
@@ -193,7 +193,6 @@ function hg(){return (me.hg||"Head Gnome");}
 let gwTo="head";
 function gwName(k){return k==="head"?hg():HELP[k].n;}
 function gwTalk(k){gwTo=HELP[k]?k:"head";gwWhoDraw();}
-/* who really gets the next message. */
 function gwWhoNow(){if(pendingTask&&!pendingTask.done&&HELP[pendingTask.h])return pendingTask.h;if(pendingWeek||pendingTodo)return "head";return gwTo!=="head"&&(gwHid(gwTo)||(window.gwLocked&&gwLocked(gwTo)))?"head":gwTo;}
 let gwWhoKey="";
 function gwWhoDraw(){try{if(mode==="setup"){gwWhoKey="";el("gwWho").replaceChildren();return;}const k=gwWhoNow(),n=gwName(k);if(gwWhoKey===k+"|"+n&&el("askInput").placeholder==="Ask "+n+"\u2026")return;gwWhoKey=k+"|"+n;
@@ -399,7 +398,7 @@ function gwFar(v){if(gwHere("calendar")||!CONN.cal||!/\b(?:calendar|free|busy|av
 function gwAddRows(){const L=gwMissing(),b=el("addRows");b.replaceChildren(mk("p","note",GWCAUTION));L.forEach(k=>{const r=mk("div","sgrow");r.append(mk("span",null,gwPieceName(k)+(GWDOES[k]?": "+GWDOES[k]:"")),gwAddBtn(k,true));b.append(r);});el("setAdd").classList.toggle("hide",!L.length);el("setGnomes").classList.toggle("hide",!gwHere("gnomes"));el("setAuto").classList.toggle("hide",!gwHere("more"));}
 function gwNotYet(k,box){const b=box||addH("head",gwPieceName(k)+(/^(?:week|more)$/.test(k)?" aren't":" isn't")+" on your page yet. Press the button, then Send. Claude adds it to this page, and your notes and lists stay.");b.append(gwAddBtn(k));return b;}
 const GWCAUTION="Claude shows a caution above messages that a page fills in. Read the message, and send it only if it asks to add this part to your Gnomework page.";
-function gwAddBtn(k,short){const w=mk("div","bar"),a=document.createElement("a");w.style.margin="8px 0 0";a.className="gwUp";a.target="_blank";a.rel="noopener";a.textContent=short?"Add":HELP[k]?"Add "+HELP[k].n:"Add this to my page";a.setAttribute("aria-label","Add "+gwPieceName(k));a.href="https://claude.ai/new?q="+encodeURIComponent("Please add a piece to my Gnomework page: "+(GWDOES[k]?HELP[k].n+", "+GWDOES[k]:gwPieceName(k))+". Follow https://raw.githubusercontent.com/sundry-operations/gnomework-page/main/free/pieces/2026-12-28.13/README.md (piece: "+k+", my page: 2026-12-28.13)");a.onclick=()=>gwAddWait(k,w);w.append(a);if(!short)w.append(mk("p","note",GWCAUTION));return w;}
+function gwAddBtn(k,short){const w=mk("div","bar"),a=document.createElement("a");w.style.margin="8px 0 0";a.className="gwUp";a.target="_blank";a.rel="noopener";a.textContent=short?"Add":HELP[k]?"Add "+HELP[k].n:"Add this to my page";a.setAttribute("aria-label","Add "+gwPieceName(k));a.href="https://claude.ai/new?q="+encodeURIComponent("Please add a piece to my Gnomework page: "+(GWDOES[k]?HELP[k].n+", "+GWDOES[k]:gwPieceName(k))+". Follow https://raw.githubusercontent.com/sundry-operations/gnomework-page/main/free/pieces/2026-12-28.13/README.md (piece: "+k+", my page: 2026-12-28.17)");a.onclick=()=>gwAddWait(k,w);w.append(a);if(!short)w.append(mk("p","note",GWCAUTION));return w;}
 /* the new chat adds the piece, the person comes back to this page */
 function gwAddKeep(k){try{localStorage.setItem("gw-adding",k);}catch(e){}}
 function gwAddWait(k,w){gwAddKeep(k);if(w.querySelector("button"))return;const r=mk("button","alt","Show it here");r.type="button";r.onclick=()=>{gwAddKeep(k+" asked");location.reload();};w.append(mk("p","note","Claude is adding it in the new chat. When it says Done, close that chat, come back here and press the button."),r);}
@@ -738,7 +737,6 @@ function gwTyped(v){
  if(!GWSAVEIT.test(v)||N.some(r=>r.matches(".card.cg")&&!r.dataset.done))return null;
  const B=N.flatMap(r=>[...r.querySelectorAll("button")]).filter(x=>vis(x)&&/^(Save to my notes|Add to my notes)$/.test(x.textContent));
  return B.length===1?()=>B[0].onclick():null;}
-/* the button is the exception. */
 /* they told a gnome in their own words to keep, change or leave out something */
 const gwToldIt=v=>{v=String(v||"");if(/\?\s*$/.test(v)||gwNoKeep(v)||/\b(?:don.?t|do not|can.?t|cannot|didn.?t|do you|did you|i|we) remember\b|\bremember (?:when|how|the time)\b|\b(?:maybe|might|not sure|thinking (?:of|about)|what if|should (?:i|we))\b/i.test(v))return false;
  return gwAsksKeep(v)||GWLEAVE.test(v)||/\b(?:fix|correct|change|update)\b[^.?!\n]{0,60}\b(?:in|on) (?:the|my) (?:notes|to-?dos?|list)\b/i.test(v)||/\bfrom now on\b|\bgoing forward\b|\bremember\b|\b(?:make|take) a note\b|\bnote (?:that|down)\b|\bfor (?:your|the|my) notes\b|\bdon.?t forget (?:that|about)\b/i.test(v)||/\b(?:change|switch|update|correct|move|swap) [^.?!\n]{1,80}\b(?:to|into|with|for)\b/i.test(v);};
@@ -1022,7 +1020,7 @@ function daily(){try{window.gwHideUI&&gwHideUI()}catch(e){}
  mode="daily";
  ["bar","askForm","settings"].forEach(i=>el(i).classList.remove("hide"));
  ["basics","notesBox","holBox"].forEach(i=>el(i).classList.add("hide"));
- gwTalk(gwTo);el("fRename").placeholder="New name";
+ gwTalk(gwTo);el("fRename").placeholder=hg();
  const h=new Date().getHours();
  el("greet").textContent=(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+(me.name?", "+me.name:"")+"!";
 }
@@ -1279,10 +1277,10 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 },true);
 el("bar").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.classList.contains("hchip")&&b.id!=="gwCallOne"){gwPark=null;pendingShop=null;pendingDin=null;pendingTask=null;pendingWeek=false;pendingTodo=false;}},true);
 el("bEvening").onclick=()=>{if(busy)return;add("me","Evening brief");return run("Evening brief","Evening brief: a short wrap-up of today and a quick look at tomorrow, shorter than a morning brief. It is read after dinner, so never mention tonight's dinner or who cooks tonight. Exactly two blocks. Only real, specific things: never write that something is missing or empty (no lines like No birthdays tomorrow). Leave out routine jobs that happen the same way every day, such as pet feeding, dog walks or school drop-off. Each event appears once. Write times in 12-hour form, like 1 to 9 PM. Never hedge with if or whether: if something does not say which child, put that question in the note instead. Block 1, today: in one short sentence the main things that were on today from the calendar; then TO-DO items (to-dos and reminders) dated today or overdue that are not marked done, as Still open: and one short phrase each. Never say something got done unless the notes or the person say so. Block 2, tomorrow: who is where (work with hours, school, away), the first calendar item with its time, TO-DO items (to-dos and reminders) dated tomorrow, a birthday or SCHOOL DATES item tomorrow only if there is one, and dinner tomorrow: tomorrow's line from the DINNER PLAN if there is one, else who cooks tomorrow if the notes or chore turns say, like Sam cooks tomorrow. Skip anything that is not for today or tomorrow."+dinnerBlock()+medRule().replace("that day","tomorrow")+" The page itself says which holiday it is today or tomorrow, so never write a line that only names a holiday. A plan or meal for the holiday does belong in the brief."+" The note is the one thing to get ready tonight for tomorrow, or null if nothing. Greeting: Good evening, "+(me.name||"there")+"! Here is your day wrapped up.","evening");};
-el("bRename").onclick=async()=>{const v=el("fRename").value.trim().slice(0,30);if(!v)return;me.hg=v;if(/^Head Gnome:.*$/m.test(notes))notes=notes.replace(/^Head Gnome:.*$/m,"Head Gnome: "+v);await persist();gwTalk("head");hgPill();if(typeof refreshChips==="function")refreshChips("head");el("fRename").value="";add("hg","Done. I'm "+v+" now.");};
+el("bRename").onclick=async()=>{const f=el("fRename"),v=f.value.trim().slice(0,30),o=hg(),put=x=>{me.hg=x;notes=notes.replace(/^Head Gnome:.*$/m,()=>"Head Gnome: "+x);};if(!v)return;put(v);if(await persist()===false){put(o);add("hg","That didn't save. Try again.");return;}gwTalk("head");hgPill();if(typeof refreshChips==="function")refreshChips("head");f.value="";f.placeholder=v;add("hg","Done. I'm "+v+" now.");};
+el("fRename").onkeydown=e=>{if(e.key==="Enter")el("bRename").onclick();};
 el("bEdit").onclick=()=>{gwEditBase=notes;el("notesText").value=notes;el("notesBox").classList.remove("hide");el("notesBox").scrollIntoView({block:"nearest"});};
 const GWSTAY=["plan","planKey","purchase","trialCall","pinned","ideasSheet"];
-/* one part of the notes. */
 function gwPart(n,title){const re=new RegExp("(^|\\n)"+title+"[ \\t]*\\n([\\s\\S]*?)(?=\\n\\n[A-Z][A-Z0-9 -]+\\n|$)"),m=String(n||"").match(re);if(!m)return {t:"",n:String(n||"")};
  return {t:m[2].split("\n").filter(x=>x.trim()&&!/^\(.*\)$/.test(x.trim())).join("\n"),n:n.replace(re,"$1").replace(/\n{3,}/g,"\n\n").trim()};}
 /* kept parts go into notes that were just written again */
@@ -1522,7 +1520,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-28.13 · <a href="https://www.gnomework.ai/open#free=2026-12-28.13" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-28.17 · <a href="https://www.gnomework.ai/open#free=2026-12-28.17" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
@@ -1532,7 +1530,6 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
 </style>
 <script id="gwPinJs">
 {
-/* One-time "pin me" note. */
 const box=document.createElement("div");box.id="gwPin";
 const p=document.createElement("p");p.textContent="Keep me handy: click the \u00b7\u00b7\u00b7 at the top of this page and choose Pin. Then I'm always in your Claude sidebar. On your phone, open the Claude app, tap Artifacts, then Gnomework. If you don't see it pinned there, pin it there too.";
 const b=document.createElement("button");b.textContent="Done, I pinned it";
@@ -1546,7 +1543,6 @@ let n=0;const t=setInterval(()=>{upd();if(++n>200)clearInterval(t);},100);
 }
 </script>
 <script id="gwTellUsJs">
-/* "Something's wrong? Tell us". */
 {const p=document.createElement("p"),a=document.createElement("a"),m=document.querySelector('meta[name="gnomework-version"]');
 p.id="gwTellUs";p.style.cssText="text-align:center;margin:22px 0 0";a.textContent="Something\u2019s wrong? Tell us";a.target="_blank";a.rel="noopener";
 a.href="https://www.gnomework.ai/report"+(m?"#v="+m.content:"");
