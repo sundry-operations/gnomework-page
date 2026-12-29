@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-28.21">
+<meta name="gnomework-version" content="2026-12-29.4">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. On a computer, any gnome can also be called for a voice chat. Also known as a family planner or household assistant.">
@@ -1664,9 +1664,11 @@ function gwTidyAsk(){if(busy||mode!=="daily"||!notes||pendingTask||document.quer
   if(await persist()===false){notes=prev;const w=JSON.parse(mw);me.keepL=w[0];me.gone=w[1];syncHg();[go,no].concat(C.map(x=>x[0])).forEach(x=>x.disabled=false);go.textContent="That didn't save. Try again";return;}
   go.textContent="Taken out: "+out.length;no.remove();gwGoneUI();};}
 function gwTakeLines(Q){const L=notes.split("\n");Q.forEach(q=>{const x=gwNoteLines(L.map(y=>y===null?"\u0000":y).join("\n")).find(y=>y.l===q.l&&y.sec===q.sec);if(x)L[x.i]=q.to?(L[x.i].match(/^\s*[-\u2022*]\s+/)||[""])[0]+q.to:null;});notes=gwNoEmpty(L.filter(x=>x!==null).join("\n"));me.gone=(me.gone||[]).concat(Q.map(q=>({at:gwIso(new Date()),l:q.l,sec:q.sec,to:q.to||""}))).slice(-60);}
+/* the line in the notes that still says the same as one that left, or "" */
+function gwStill(q){const S=gwNoteLines(notes).filter(x=>x.sec===q.sec).map(x=>x.l);if(!q.sec||S.includes(q.l))return "";const d=gwDoubles(q.sec+"\n"+S.concat(q.l).map(l=>"- "+l).join("\n")).find(x=>x.l===q.l);return d?d.same:"";}
 /* Settings: what left the notes, for 30 days */
-function gwGoneUI(){const h=document.getElementById("setHome");if(!h)return;let d=document.getElementById("gwGoneBox");const G=(me.gone||[]).slice().reverse();if(!G.length){if(d)d.remove();return;}if(!d){d=document.createElement("details");d.id="gwGoneBox";h.append(d);}d.textContent="";const u=document.createElement("summary");u.textContent="Left your notes ("+G.length+")";u.style.cssText="cursor:pointer;font-weight:700;margin:10px 0 6px;min-height:28px";d.append(u,mk("p","note","Things whose day has passed go out of your notes by themselves. They stay here for 30 days."));
- G.forEach(q=>{const r=mk("div","sgrow"),b=mk("button","alt","Put back");b.type="button";r.append(mk("span",null,q.l),b);b.onclick=async()=>{if(busy)return;b.disabled=true;const prev=notes,g=me.gone,k=me.keepL;const L=notes.split("\n"),x=q.to&&gwNoteLines(notes).find(y=>y.l===q.to&&y.sec===q.sec);if(x){L[x.i]=(L[x.i].match(/^\s*[-\u2022*]\s+/)||[""])[0]+q.l;notes=L.join("\n");}else upsertSec(q.sec||"OTHER NOTES",[q.l]);me.keepL=(me.keepL||[]).concat(gwKey(q.l)).slice(-200);if(me.once)delete me.once[gwKey(q.l)];me.gone=me.gone.filter(y=>y!==q);
+function gwGoneUI(){const h=document.getElementById("setHome");if(!h)return;let d=document.getElementById("gwGoneBox");const G=(me.gone||[]).slice().reverse();if(!G.length){if(d)d.remove();return;}if(!d){d=document.createElement("details");d.id="gwGoneBox";h.append(d);}d.textContent="";const u=document.createElement("summary");u.textContent="Left your notes ("+G.length+")";u.style.cssText="cursor:pointer;font-weight:700;margin:10px 0 6px;min-height:28px";d.append(u,mk("p","note","Things whose day has passed, and lines you took out. They stay here for 30 days."));
+ G.forEach(q=>{const r=mk("div","sgrow"),b=mk("button","alt","Put back");b.type="button";const w=mk("span",null,q.l),st=gwStill(q);if(st){const n=mk("small",null,"It was written twice. Still in your notes: "+st);n.style.cssText="display:block;opacity:.75;margin-top:4px";w.append(n);}r.append(w,b);b.onclick=async()=>{if(busy)return;b.disabled=true;const prev=notes,g=me.gone,k=me.keepL;const L=notes.split("\n"),x=q.to&&gwNoteLines(notes).find(y=>y.l===q.to&&y.sec===q.sec);if(x){L[x.i]=(L[x.i].match(/^\s*[-\u2022*]\s+/)||[""])[0]+q.l;notes=L.join("\n");}else upsertSec(q.sec||"OTHER NOTES",[q.l]);me.keepL=(me.keepL||[]).concat(gwKey(q.l)).slice(-200);if(me.once)delete me.once[gwKey(q.l)];me.gone=me.gone.filter(y=>y!==q);
    if(await persist()===false){notes=prev;me.gone=g;me.keepL=k;b.disabled=false;b.textContent="That didn't save. Try again";return;}gwGoneUI();};d.append(r);});}
 /* an appointment they don't want to see again: a small list beside the notes, gone after its day */
 const GWLEAVE=/\b(?:leave|leaving|left|keep) (?:(?:it|this|that|them|the [\p{L} ]{1,40}) )?out\b|\b(?:do(?:es)?n['\u2019]?t|do(?:es)? not|never) (?:list|show|mention|include|bring (?:it )?up)\b/iu;
@@ -4872,7 +4874,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-28.21 · <a href="https://www.gnomework.ai/open#v=2026-12-28.21" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-29.4 · <a href="https://www.gnomework.ai/open#v=2026-12-29.4" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
