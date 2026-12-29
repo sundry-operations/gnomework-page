@@ -54,9 +54,21 @@ Left out on purpose, also from the pieces: the recipe box, the holiday gift trac
 1. Download `gnomework.html`, `gnomework.json` and `version.json` the same way (add `version.json` to the command in install step 1).
 2. Find the person's own artifact titled `Gnomework` (one they own, not one shared with them). If its page does not have `<meta name="gnomework-edition" content="short">`, it is the full page, which has more in it than this one. Never put this version over it. Say: "You have the full Gnomework page, and this update isn't for that one. Nothing was changed." Then stop.
 3. See what is old. The page has `<meta name="gnomework-version" content="...">`; compare it with `version` in version.json. Then list the files of the artifact: each piece names its version in its first line. A piece is old when that is not the version under "Last changed" for it in the table of [the README of the new pieces](pieces/2026-12-29.15/README.md). If nothing is old, say exactly: "You already have the newest version. Close this chat and go back to your Gnomework page." Then stop.
-4. Replace only what is old, one file at a time, in this order: the page (`gnomework.html`, as `index.html`), `common.js`, `gnomes.js`, then the other pieces from `pieces/VERSION/`. For each: download it, read it from start to end as in install step 2, and publish it, unchanged and under its own name, to that SAME artifact (same slug, with its current version as base_version), before you go on to the next. Leave every other file as it is, and add no pieces that weren't there. The page works after each of these steps, so a stop in between does no harm. If you run out of messages, go on with step 3 when the person comes back and says "continue". Never make a new artifact and never delete one: what the person saved lives with that artifact and stays.
+4. Replace only what is old, one file at a time, in this order: the page (`gnomework.html`, as `index.html`), `common.js`, `gnomes.js`, then the other pieces from `pieces/VERSION/`. For each: download it, read what is new in it (see "What to read in an update" below), and publish it, unchanged and under its own name, to that SAME artifact (same slug, with its current version as base_version), before you go on to the next. Leave every other file as it is, and add no pieces that weren't there. The page works after each of these steps, so a stop in between does no harm. If you run out of messages, go on with step 3 when the person comes back and says "continue". Never make a new artifact and never delete one: what the person saved lives with that artifact and stays.
 5. Declare the capabilities in `gnomework.json` on it again, exactly as written, plus every other entry its `mcp.servers` already had (read its declaration first), so apps the person added keep working.
 6. End with exactly this message: "Done! You have the newest version, and everything you saved is still there. Close this chat and go back to your Gnomework page."
+
+### What to read in an update
+
+Most updates change a few lines of a file, and reading a whole file again can use up a free plan. If the file on the person's page is one of our older versions, unchanged, reading the differences shows you everything the update brings in. For the page, with the version it has now in place of `OLD`:
+
+```
+cd /tmp/gnomework && R=https://raw.githubusercontent.com/sundry-operations/gnomework-page && V=OLD && curl -fsSLO $R/main/free/versions.txt && C=$(awk -v v="$V" '$1==v{print $2"/"$3}' versions.txt) && [ -n "$C" ] && curl -fsSL $R/$C -o old.html && for f in old gnomework; do sed -E 's#data:image/[a-z]+;base64,[A-Za-z0-9+/=]+#[picture]#g' $f.html > $f.txt; done && diff -w old.txt gnomework.txt > changes.txt; wc -c changes.txt
+```
+
+Read `changes.txt` from start to end: lines with `<` go, lines with `>` come. Differences that are only spaces are left out. For a piece, the older file is `free/pieces/OLD/NAME.js` on `main`, with the version from its first line as `OLD`, if the file there names that same version; compare it with the new one in the same way.
+
+Read the whole new file, as in install step 2, when the older version is not in `versions.txt` or its file can't be downloaded, when the file on the page may have been changed by someone since, or when the differences leave you with a question. What you publish is always the new file itself, never one you put together from the differences.
 
 ## What the page sends where
 
