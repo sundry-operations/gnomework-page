@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-29.12">
+<meta name="gnomework-version" content="2026-12-29.15">
 <meta name="gnomework-edition" content="short">
 <meta charset="utf-8">
 <title>Gnomework</title>
@@ -226,8 +226,9 @@ function tzName(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"
 function p2(n){return String(n).padStart(2,"0")}
 function liso(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+"T"+p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds())}
 const gwCalAsk=v=>/\b(?:appt|appointment|calendar|agenda|booked|booking|reservation|event)s?\b/i.test(v||"");
+function gwMcp(){return claude.use("mcp")}
 async function readConn(kind){
- let mcp=null;try{mcp=await claude.use("mcp")}catch(e){}
+ let mcp=null;try{mcp=await gwMcp()}catch(e){}
  if(!mcp)return{ok:false,code:"unavailable"};
  try{
   let res;
@@ -378,7 +379,7 @@ let gwNoAlarm=(k,a)=>!GWASKSAFE.test(a||"")&&!history.slice(-6).some(m=>m.role==
 /* a list that was saved or a night's plan stays whole. */
 const gwAlarmHist=(r,c)=>r==="user"||gwAlarmOn||!GWALARM.test(c)?c:String(c).split("\n").map(l=>GWALARM.test(l)?gwAlarmCut(l):l).join("\n");
 /* Pieces: this page starts with Head Gnome. */
-const GWPIECES={week:"Plan my week, appointments, chores and school",calendar:"Adding things to the calendar, and looking further than a week ahead",web:"Looking things up on the web",check:"A second check of every answer",more:"Kept chats, reading PDFs, briefs by themselves, start over",look:"Eight looks for your Head Gnome"},gwHereL={},gwLater=[],GWDOES={kitchen:"dinners, groceries, pantry",money:"bills and budget",nest:"the house and its papers",party:"birthdays, holidays, gifts",roam:"trips and packing",zoo:"pets",play:"weekend ideas and hobbies"};
+const GWPIECES={week:"Plan my week, appointments, chores and school",calendar:"Adding things to the calendar, and looking further than a week ahead",outlook:"Outlook",web:"Looking things up on the web",check:"A second check of every answer",more:"Kept chats, reading PDFs, briefs by themselves, start over",look:"Eight looks for your Head Gnome"},gwHereL={},gwLater=[],GWDOES={kitchen:"dinners, groceries, pantry",money:"bills and budget",nest:"the house and its papers",party:"birthdays, holidays, gifts",roam:"trips and packing",zoo:"pets",play:"weekend ideas and hobbies"};
 const gwHere=k=>k==="head"||!!gwHereL[k],gwPieceName=k=>GWPIECES[k]||HELP[k].n;
 const gwMissing=()=>Object.keys(HELP).concat(Object.keys(GWPIECES)).filter(k=>!gwHere(k)&&(k!=="look"||gwPaid())&&!(window.gwLocked&&gwLocked(k)));
 function gwNotYetLine(){const L=gwMissing();return L.length?"\nNOT ON THIS PAGE YET: "+L.map(k=>k+" = "+(HELP[k]?HELP[k].n+", "+GWDOES[k]:gwPieceName(k))).join("; ")+". When the person asks for something that one of these does, answer what you can from the notes, never say that it is done or saved, say that it can be added to this page, and end with one last line that is exactly ADD PIECE: and its first word here. Never for a meal idea or a question that you can answer yourself.":"";}
@@ -398,7 +399,7 @@ function gwFar(v){if(gwHere("calendar")||!CONN.cal||!/\b(?:calendar|free|busy|av
 function gwAddRows(){const L=gwMissing(),b=el("addRows");b.replaceChildren(mk("p","note",GWCAUTION));L.forEach(k=>{const r=mk("div","sgrow");r.append(mk("span",null,gwPieceName(k)+(GWDOES[k]?": "+GWDOES[k]:"")),gwAddBtn(k,true));b.append(r);});el("setAdd").classList.toggle("hide",!L.length);el("setGnomes").classList.toggle("hide",!gwHere("gnomes"));el("setAuto").classList.toggle("hide",!gwHere("more"));}
 function gwNotYet(k,box){const b=box||addH("head",gwPieceName(k)+(/^(?:week|more)$/.test(k)?" aren't":" isn't")+" on your page yet. Press the button, then Send. Claude adds it to this page, and your notes and lists stay.");b.append(gwAddBtn(k));return b;}
 const GWCAUTION="Claude shows a caution above messages that a page fills in. Read the message, and send it only if it asks to add this part to your Gnomework page.";
-function gwAddBtn(k,short){const w=mk("div","bar"),a=document.createElement("a");w.style.margin="8px 0 0";a.className="gwUp";a.target="_blank";a.rel="noopener";a.textContent=short?"Add":HELP[k]?"Add "+HELP[k].n:"Add this to my page";a.setAttribute("aria-label","Add "+gwPieceName(k));a.href="https://claude.ai/new?q="+encodeURIComponent("Please add a piece to my Gnomework page: "+(GWDOES[k]?HELP[k].n+", "+GWDOES[k]:gwPieceName(k))+". Follow https://raw.githubusercontent.com/sundry-operations/gnomework-page/main/free/pieces/2026-12-28.13/README.md (piece: "+k+", my page: 2026-12-29.12)");a.onclick=()=>gwAddWait(k,w);w.append(a);if(!short)w.append(mk("p","note",GWCAUTION));return w;}
+function gwAddBtn(k,short){const w=mk("div","bar"),a=document.createElement("a");w.style.margin="8px 0 0";a.className="gwUp";a.target="_blank";a.rel="noopener";a.textContent=short?"Add":HELP[k]?"Add "+HELP[k].n:"Add this to my page";a.setAttribute("aria-label","Add "+gwPieceName(k));a.href="https://claude.ai/new?q="+encodeURIComponent("Please add a piece to my Gnomework page: "+(GWDOES[k]?HELP[k].n+", "+GWDOES[k]:gwPieceName(k))+". Follow https://raw.githubusercontent.com/sundry-operations/gnomework-page/main/free/pieces/2026-12-29.15/README.md (piece: "+k+", my page: 2026-12-29.15)");a.onclick=()=>gwAddWait(k,w);w.append(a);if(!short)w.append(mk("p","note",GWCAUTION));return w;}
 function gwAddKeep(k){try{localStorage.setItem("gw-adding",k);}catch(e){}}
 function gwAddWait(k,w){gwAddKeep(k);if(w.querySelector("button"))return;const r=mk("button","alt","Show it here");r.type="button";r.onclick=()=>{gwAddKeep(k+" asked");location.reload();};w.append(mk("p","note","Claude is adding it in the new chat. When it says Done, close that chat, come back here and press the button."),r);}
 function gwAddSeen(){let x="";try{x=localStorage.getItem("gw-adding")||"";}catch(e){}const [k,asked]=x.split(" ");if(!k)return;if(gwHere(k)){gwAddKeep("");add("hg",(HELP[k]?HELP[k].n:"The new part")+" is on your page now. What do you want to do first?");}
@@ -467,9 +468,7 @@ function headOnboard(T){T.q=null;T.hq=["cal","mail"];T.hqi=0;addH("head","Let's 
 function headStep(T){const kind=T.hq[T.hqi],nm=kind==="cal"?"calendar":"email",app=kind==="cal"?"Google Calendar":"Gmail",tag=T.hq.length>1?"("+(T.hqi+1)+" of "+T.hq.length+") ":"";
  const go=()=>{T.hqi++;if(T.hqi<T.hq.length)return headStep(T);T.savedAny=true;(window.autoStep||setupFinish)(T);};
  if(CONN[kind]||(me.conn&&me.conn[kind])){addH("head",tag+"Your "+nm+" ("+app+") is already connected.");return go();}
- const b=addH("head",tag+"Your "+nm+" ("+app+"). Press Connect. "+(onPhone?"Your browser may open: connect there, then come back to the Claude app and choose Allow.":"Claude may open a new tab: connect there, then come back to this tab and choose Allow."));const r=mk("div","kpr"),c=document.createElement("button"),s=document.createElement("button");c.type=s.type="button";c.textContent="Connect my "+nm;s.className="alt";s.textContent="Skip this one";
- c.onclick=async()=>{if(c.disabled)return;c.disabled=s.disabled=true;await checkConn(kind);if(CONN[kind])return go();const m=addH("head",(el("connMsg").textContent||"That didn't work.")+" ");connLink(m);c.disabled=s.disabled=false;};
- s.onclick=()=>{if(s.disabled)return;c.disabled=s.disabled=true;go();};r.append(c,s);b.append(r);pendingTask=T;}
+ const b=addH("head",tag+"Which "+nm+" do you use? "+(onPhone?"Your browser may open: connect there, then come back to the Claude app":"Claude may open a new tab: connect there, then come back here")+" and choose Allow."),r=mk("div","kpr"),B=[[app,async()=>{await checkConn(kind);if(CONN[kind])return go();connLink(addH("head",el("connMsg").textContent+" "));},1],["Outlook",()=>gwNotYet("outlook"),1],["Skip this one",go]].map(([t,f,w])=>{const x=mk("button",w?"":"alt",t);x.onclick=async()=>{B.forEach(y=>y.disabled=true);if(await f()||w)B.forEach(y=>y.disabled=!!CONN[kind]);};return x;});r.append(...B);b.append(r);pendingTask=T;}
 async function setupFinish(T){const k=T.h,H=HELP[k];if(k==="head"&&!T.next&&window.gwAutoCheck)setTimeout(gwAutoCheck,1200);T.done=true;me.setup=Object.assign({},me.setup||{});me.setup[k]=new Date().toISOString().slice(0,10);if(me.setupDraft&&me.setupDraft[k]){me.setupDraft=Object.assign({},me.setupDraft);delete me.setupDraft[k];}if(!T.more)upsertSec("SETUP DONE",[(k==="head"?"Head Gnome":H.n)+", "+me.setup[k]]);await persist();if(T.next){addH(k,"Setup done. Now the job you asked for.");pendingTask=null;if(typeof refreshChips==="function")refreshChips(k);const nx=T.next;setTimeout(nx,0);return;}addH(k,T.more?"Added to your lists. Here are my jobs:":"Setup done. "+gwDoneSay(k)+" If something needs fixing, just tell me. Here are my jobs:");if(k==="head"&&!T.saved)pendingTask=null;/* nothing to correct. */jobRow(k);refreshChips(k);}
 function setupTask(k){const T=setupTask0(k);const d=me&&me.setupDraft&&me.setupDraft[k];if(d&&Array.isArray(d.log)&&d.log.length){T.log=d.log.slice();T.resumed=true;if(Array.isArray(d.mw))T.mailWords=d.mw.slice();if(Array.isArray(d.pend)&&d.pend.length)T.resumePend=d.pend;if(Array.isArray(d.q)&&d.q.length){T.q=d.q.slice();T.qi=d.qi||0;T.savedAny=!!d.any;T.resumeApp=d.app||null;T.resumeStep=true;}const last=d.log.slice().reverse().find(x=>x.indexOf("Person: ")!==0)||"";T.ask="Picking up where we left off. "+last.replace(/^[^:]{1,30}:\s*/,"").slice(0,400)+"\n\nType start over to begin again.";}return T;}
 function setupTask0(k){return {h:k,label:"First-time setup",setup:true,log:[],ask:"Before I start: do you already keep track of "+SETUP[k].w+" anywhere else, in your life, on your phone or on your computer? If yes, tell me where, or press + to attach it: an export file from the app, screenshots or photos (several at once is fine). Already talked it over in a Claude chat? Send the chat's link (in that chat: Share, then Copy link) and Claude will read it. If not, type no and we'll set it up together. Type skip to do this later."};}
@@ -1518,7 +1517,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-29.12 · <a href="https://www.gnomework.ai/open#free=2026-12-29.12" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-29.15 · <a href="https://www.gnomework.ai/open#free=2026-12-29.15" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
@@ -1561,11 +1560,12 @@ p.append(a);document.querySelector("main.wrap").append(p);}
  scan();
 }catch(e){}})();
 </script>
-<!-- Pieces: files that are added later, when the person asks for one. A file that is not there is skipped. pieces/2026-12-28.13/README.md in the same place says what is in each. -->
+<!-- Pieces: files that are added later, when the person asks for one. A file that is not there is skipped. pieces/2026-12-29.15/README.md in the same place says what is in each. -->
 <script src="common.js"></script>
 <script src="gnomes.js"></script>
 <script src="week.js"></script>
 <script src="calendar.js"></script>
+<script src="outlook.js"></script>
 <script src="web.js"></script>
 <script src="check.js"></script>
 <script src="more.js"></script>

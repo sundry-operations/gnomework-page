@@ -6,7 +6,8 @@
     "desktop": {},
     "mcp": {"servers": [
       {"server": "Google Calendar", "tools": ["list_events", "list_calendars", "create_event", "update_event"]},
-      {"server": "Gmail", "tools": ["search_threads"]}
+      {"server": "Gmail", "tools": ["search_threads"]},
+      {"server": "Microsoft 365", "tools": ["outlook_calendar_search", "outlook_email_search", "outlook_create_event", "outlook_update_event"]}
     ]},
     "sample": {"images": true, "webSearch": true},
     "user": {}

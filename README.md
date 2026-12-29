@@ -25,6 +25,7 @@ The page can only use connectors listed in its own declaration, so the gnomes ca
 
 - Tools that read, and tools that create, add, update or edit. The page shows the person every change and makes it only when they press Yes.
 - Never one that deletes, removes, archives, cancels, sends, posts, comments, shares, invites, books, orders, buys, pays or transfers.
+- Google Calendar, Gmail and Microsoft 365 (Outlook) are in `gnomework.json` already. Leave them exactly as they are there. The page uses Microsoft 365 only if the person picks Outlook on it.
 - Leave out work, developer and company tools. If you can't see what is connected, skip this step.
 - This goes on the person's own page only. The page asks them to press Allow the first time a gnome uses each app.
 
