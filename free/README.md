@@ -17,7 +17,7 @@ GitHub's web pages may be closed to your page reader. The files download fine in
    ```
 
    If that is blocked, use `git clone --depth 1 https://github.com/sundry-operations/gnomework-page` and use the files in its `free` folder.
-2. Read `gnomework.html` the way you read any page before you publish it. It is about 255,617 characters of code, plus pictures inside it as data URLs (the whole file is about 7 million characters). To read the code without scrolling past picture data, this makes a copy with only the picture data taken out and everything else as it is:
+2. Read `gnomework.html` the way you read any page before you publish it. It is about 257,851 characters of code, plus pictures inside it as data URLs (the whole file is about 7 million characters). To read the code without scrolling past picture data, this makes a copy with only the picture data taken out and everything else as it is:
 
    ```
    sed -E 's#data:image/[a-z]+;base64,[A-Za-z0-9+/=]+#[picture]#g' gnomework.html > code.txt

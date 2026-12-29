@@ -22,7 +22,7 @@ If you run out of messages halfway, go on where you were when the person comes b
 
 | File | About | Needs | Characters | Last changed |
 | --- | --- | --- | --- | --- |
-| `common.js` | Goes along with the first piece, once. The longer versions of some of the page's own functions, which the pieces need. | | 56,070 | 2026-12-28.10 |
+| `common.js` | Goes along with the first piece, once. The longer versions of some of the page's own functions, which the pieces need. | | 56,102 | 2026-12-29.24 |
 | `gnomes.js` | Goes along once with the first piece that needs it. What the helper gnomes share: job cards, first-time setup, lists saved from a chat, hiding a gnome. | `common.js` | 66,037 | 2026-12-28.10 |
 | `kitchen.js` | Kitchen: dinners, groceries, pantry | `common.js`, `gnomes.js` | 89,712 | 2026-12-28.10 |
 | `money.js` | Money: bills and budget | `common.js`, `gnomes.js` | 14,851 | 2026-12-26.17 |
