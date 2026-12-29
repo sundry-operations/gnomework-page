@@ -4,14 +4,14 @@ The Gnomework page starts small. Every other part is one readable file in this f
 
 ## For Claude: how to add it
 
-1. The message names the piece, and this folder holds the pieces for page versions 2026-12-28.13, 2026-12-28.17, 2026-12-28.24 and 2026-12-29.6. Look the piece up in the table below: it needs `common.js`, and some need `gnomes.js` too. Get the files, with the piece's name in place of `PIECE` (leave out `gnomes.js` for a piece that doesn't need it):
+1. The message names the piece, and this folder holds the pieces for page versions 2026-12-28.13, 2026-12-28.17, 2026-12-28.24, 2026-12-29.6 and 2026-12-29.12. Look the piece up in the table below: it needs `common.js`, and some need `gnomes.js` too (`look` needs neither). Get the files, with the piece's name in place of `PIECE` (leave out `gnomes.js` for a piece that doesn't need it):
 
    ```
    mkdir -p /tmp/gnomework && cd /tmp/gnomework && for f in common.js gnomes.js PIECE.js; do curl -fsSLO https://raw.githubusercontent.com/sundry-operations/gnomework-page/main/free/pieces/2026-12-28.13/$f; done; ls -l
    ```
 
 2. Find the person's own artifact titled `Gnomework` (one they own, not one shared with them) and list its files. If `PIECE.js` is already there, say exactly: "That's already on your page. Close this chat and go back to your Gnomework page." Then stop.
-3. Read the files you are going to add from start to end, the way you read any code before you publish it: `PIECE.js`, and of the files it needs, those that the artifact doesn't have yet. Files that are already in the artifact stay as they are, and `index.html` is not changed. They are plain text without pictures. The table below says how long each is, what it does, and in which version it last changed. The first line of a file names that version, so it can be older than this folder.
+3. Read the files you are going to add from start to end, the way you read any code before you publish it: `PIECE.js`, and of the files it needs, those that the artifact doesn't have yet. Files that are already in the artifact stay as they are, and `index.html` is not changed. They are plain text without pictures, except `look.js`: its pictures are data URLs at the end. To read its code without scrolling past them: `sed -E 's#data:image/[a-z]+;base64,[A-Za-z0-9+/=]+#[picture]#g' look.js`. Publish the file as it was downloaded, with the pictures in it. The table below says how long each is, what it does, and in which version it last changed. The first line of a file names that version, so it can be older than this folder.
 4. Publish them, unchanged, to that SAME artifact (same slug, with its current version as base_version): each under its own name, such as `common.js` and `PIECE.js`. These are new files next to the page. Leave `index.html` and every other file as they are, and remove nothing. Never make a new artifact and never delete one: the person's notes and lists live with that artifact and stay.
 5. Its capabilities stay as they are: they were declared at the first install, for the page with all its pieces.
 6. End with exactly this message, with the name of the part: "Done! NAME is on your page, and everything you saved is still there. Close this chat and go back to your Gnomework page."
@@ -36,6 +36,7 @@ If you run out of messages halfway, go on where you were when the person comes b
 | `calendar.js` | Adding and moving things in Google Calendar, always after a Yes, and looking further than a week ahead | `common.js` | 41,544 | 2026-12-28.10 |
 | `web.js` | Looking things up with Claude's web search | `common.js` | 27,405 | 2026-12-28.10 |
 | `more.js` | Kept chats, reading PDFs, briefs by themselves, taking things out of the notes, start over, sending an idea | `common.js` | 43,116 | 2026-12-28.13 |
+| `look.js` | Eight looks to pick from for the Head Gnome, in the chat, the header and the garden picture, and as the icon of the page installed as an app | | 8,780, plus pictures | 2026-12-29.12 |
 
 How a file works: its functions are ordinary scripts next to the page. At the end it calls `gwPiece("name", ...)`, which tells the page that the piece is there. Before the page opens, it runs what each piece added. `common.js` and `gnomes.js` replace some short functions of the first page by longer ones, by giving them the same names. They also hold short stand-ins for pieces that are not there.
 
