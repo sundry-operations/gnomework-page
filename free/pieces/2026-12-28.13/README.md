@@ -4,7 +4,7 @@ The Gnomework page starts small. Every other part is one readable file in this f
 
 ## For Claude: how to add it
 
-1. The message names the piece, and this folder holds the pieces for page versions 2026-12-28.13, 2026-12-28.17 and 2026-12-28.24. Look the piece up in the table below: it needs `common.js`, and some need `gnomes.js` too. Get the files, with the piece's name in place of `PIECE` (leave out `gnomes.js` for a piece that doesn't need it):
+1. The message names the piece, and this folder holds the pieces for page versions 2026-12-28.13, 2026-12-28.17, 2026-12-28.24 and 2026-12-29.6. Look the piece up in the table below: it needs `common.js`, and some need `gnomes.js` too. Get the files, with the piece's name in place of `PIECE` (leave out `gnomes.js` for a piece that doesn't need it):
 
    ```
    mkdir -p /tmp/gnomework && cd /tmp/gnomework && for f in common.js gnomes.js PIECE.js; do curl -fsSLO https://raw.githubusercontent.com/sundry-operations/gnomework-page/main/free/pieces/2026-12-28.13/$f; done; ls -l
