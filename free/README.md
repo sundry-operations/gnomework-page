@@ -17,7 +17,7 @@ GitHub's web pages may be closed to your page reader. The files download fine in
    ```
 
    If that is blocked, use `git clone --depth 1 https://github.com/sundry-operations/gnomework-page` and use the files in its `free` folder.
-2. Read `gnomework.html` the way you read any page before you publish it. It is about 258,634 characters of code, plus pictures inside it as data URLs (the whole file is about 7 million characters). To read the code without scrolling past picture data, this makes a copy with only the picture data taken out and everything else as it is:
+2. Read `gnomework.html` the way you read any page before you publish it. It is about 258,882 characters of code, plus pictures inside it as data URLs (the whole file is about 7 million characters). To read the code without scrolling past picture data, this makes a copy with only the picture data taken out and everything else as it is:
 
    ```
    sed -E 's#data:image/[a-z]+;base64,[A-Za-z0-9+/=]+#[picture]#g' gnomework.html > code.txt
@@ -43,7 +43,7 @@ This page is the first part of Gnomework: Head Gnome with the chat, notes, to-do
 
 That is why the end of `gnomework.html` has a list of script files that are not there yet. The browser skips a file that isn't there. The page loads nothing from GitHub: a piece runs only after the person's Claude has put it in their own artifact.
 
-The capabilities in `gnomework.json` are declared once, for the page with all its pieces. Two of them are used only by pieces: `create_event` and `update_event` by the calendar piece, and `webSearch` by the web piece.
+The capabilities in `gnomework.json` are declared once, for the page with all its pieces. `desktop` lets the person install the page as an app on their computer with the Install button on it; the page asks for no access to the computer. Two of them are used only by pieces: `create_event` and `update_event` by the calendar piece, and `webSearch` by the web piece.
 
 Someone who moves to a paid Claude plan can get the full page instead: Settings, "On a paid Claude plan now?", opens a new chat that asks for the update in the README of the full page. It goes over the same artifact, so what they saved stays.
 
