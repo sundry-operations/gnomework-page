@@ -36,7 +36,7 @@ If you run out of messages halfway, go on where you were when the person comes b
 | `calendar.js` | Adding and moving things in Google Calendar, always after a Yes, and looking further than a week ahead | `common.js` | 41,544 | 2026-12-28.10 |
 | `web.js` | Looking things up with Claude's web search | `common.js` | 27,405 | 2026-12-28.10 |
 | `more.js` | Kept chats, reading PDFs, briefs by themselves, taking things out of the notes, start over, sending an idea | `common.js` | 43,116 | 2026-12-28.13 |
-| `look.js` | Eight looks to pick from for the Head Gnome, in the chat, the header and the garden picture, and as the icon of the page installed as an app | | 8,780, plus pictures | 2026-12-29.12 |
+| `look.js` | Eight looks to pick from for the Head Gnome, in the chat, the header and the garden picture, and as the icon of the page installed as an app | | 12,700, plus pictures | 2026-12-29.21 |
 
 How a file works: its functions are ordinary scripts next to the page. At the end it calls `gwPiece("name", ...)`, which tells the page that the piece is there. Before the page opens, it runs what each piece added. `common.js` and `gnomes.js` replace some short functions of the first page by longer ones, by giving them the same names. They also hold short stand-ins for pieces that are not there.
 
