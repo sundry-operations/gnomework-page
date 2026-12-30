@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-30.15">
+<meta name="gnomework-version" content="2026-12-30.21">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. On a computer, any gnome can also be called for a voice chat. Also known as a family planner or household assistant.">
@@ -3925,6 +3925,9 @@ function gwLauCard(){const H=HELP.nest,L=gwLauAll(),r=mk("div","card helper gt l
  else{const N=gwLauNotes();if(N.length){const w=mk("div","gtw"),er=mk("div","bcsm"),b=bcB("Start with these","",async()=>{b.disabled=true;if(!await gwLauSave(Q=>Q.concat(N.map(x=>({id:gwLauId(),n:N.length>1&&x.w?"Laundry, "+x.w:"Laundry",d:x.d,w:x.w,k:1}))))){b.disabled=false;er.textContent="That didn't save. Try again in a minute.";return;}gwLauForm("");});w.append(mk("div","gth"));w.firstChild.append(mk("b",null,"You told me this already"));N.forEach(x=>w.append(mk("div","gtn2",gwLauDays(x).replace(/^./,c=>c.toUpperCase())+(x.w?": "+x.w:""))));const q=mk("div","gtfb");q.style.marginTop="8px";q.append(b);w.append(er,q);bd.append(w);}}
  if(F==="new")bd.append(gwLauEdit(null));else{const I=gwLauIdeas(),w=mk("div","lauA");if(I.length)w.append(mk("div","gts","Add one:"));I.forEach(x=>w.append(bcB(x.n,"gtchipb alt",()=>gwLauForm("new",x))));w.append(bcB(I.length?"Something else":"Add a wash","gtchipb alt",()=>gwLauForm("new")));bd.append(w);}
  r.append(bd);return r;}
+/* a kept chat with the laundry in it: the list of today, working, once on the page */
+const GWLAUTAG=new RegExp("^[^\\n]{1,30} \u00b7 "+GWLAUN+"(?:\\n|$)");
+function gwLauBack(x,d){if(x.w!=="card"||!(d&&/\blau\b/.test(d[1])||GWLAUTAG.test(x.t)))return null;const c=gwLauUI.card;if(c){if(c.isConnected&&!c.closest(".gwOld"))return null;(c.closest(".gwOldC")||c).remove();}gwLauUI.form=gwLauUI.del="";gwLauUI.pre=null;return gwLauUI.card=gwLauCard();}
 async function gwLauOpen(){if(busy)return;busy=true;await gwGroFresh();busy=false;pendingTask=null;pendingKit=false;gwTalk("nest");gwLauUI.form="";gwLauUI.del="";gwLauUI.pre=null;if(gwLauUI.card)gwLauUI.card.remove();gwLauUI.card=gwLauCard();el("msgs").append(gwLauUI.card);gwLauUI.card.scrollIntoView({block:"nearest"});
  history.push({role:"user",content:HELP.nest.n+": "+GWLAUN},{role:"assistant",content:gwLauAll().length?"(opened their laundry days)":"What gets washed on which day, and who does it?"});}
 /* Documents: what they have, whose it is, where the file is and when it runs out. The page keeps the list itself and never opens a file.
@@ -4291,7 +4294,7 @@ function gwChSave(){if(!gwCh.on||!db||!uid||mode==="setup")return;const now=gwCh
  gwChBusy=gwChBusy.then(async()=>{if(!gwCh.on||me1.id!==gwCh.id)return;const s=(await gwChAll()).filter(c=>c.id!==me1.id).concat(me1).slice(-20);/* too much to keep: the oldest cards go back to text before a whole chat goes */for(const c of s){if(JSON.stringify(s).length<=200000)break;if(c!==me1)c.m=c.m.map(x=>{const y=Object.assign({},x);delete y.d;return y;});}while(s.length>1&&JSON.stringify(s).length>200000)s.shift();await gwChDoc().set({v:1,s});}).catch(()=>{gwCh.last="";});}
 function gwChSoon(){clearTimeout(gwCh.t);gwCh.t=setTimeout(()=>busy?gwChSoon():gwChSave(),1200);}
 /* a kept chat, back as bubbles. Its cards come back as text */
-function gwChShow(c){const w=mk("div","gwOld");w.append(mk("p","gwOldH",gwChWhen(c.at)));const cd=new Map(c.m.filter(x=>x&&x.d&&x.w==="card").map(x=>[x.t,x.d]));gwGiftOld(c.m).forEach(x=>{const cc=x.w==="card"&&cd.has(x.t)?gwCdOld(cd.get(x.t)):null;if(cc)gwDinBack(cc,c.at);const r=cc?mk("div","gwOldC"):mk("div","row"+(x.w==="me"?" me":"")),b=cc||mk("div","bub",x.t);if(x.w!=="me"&&!cc){const i=mk("img");i.alt="";i.onerror=()=>{i.onerror=null;i.src=FACE;};i.src=(HELP[x.w]||HELP[c.k]||HELP.head).img;r.append(i);}
+function gwChShow(c){const w=mk("div","gwOld");w.append(mk("p","gwOldH",gwChWhen(c.at)));const cd=new Map(c.m.filter(x=>x&&x.d&&x.w==="card").map(x=>[x.t,x.d]));gwGiftOld(c.m).forEach(x=>{const cc=gwLauBack(x,cd.get(x.t))||(x.w==="card"&&cd.has(x.t)?gwCdOld(cd.get(x.t)):null);if(cc)gwDinBack(cc,c.at);const r=cc?mk("div","gwOldC"):mk("div","row"+(x.w==="me"?" me":"")),b=cc||mk("div","bub",x.t);if(x.w!=="me"&&!cc){const i=mk("img");i.alt="";i.onerror=()=>{i.onerror=null;i.src=FACE;};i.src=(HELP[x.w]||HELP[c.k]||HELP.head).img;r.append(i);}
   (Array.isArray(x.l)?x.l:[]).forEach(([t,u])=>{if(!/^https?:\/\//.test(u))return;const a=mk("a","clink",t||u);a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.style.cssText="display:block;white-space:normal;margin-top:6px";b.append(a);});{const li=x.w==="card"&&(String(x.t).match(/^[^\n]{1,30} \u00b7 (Grocery list|To-do list)(?:\n|$)/)||[])[1];if(li){const q=mk("button","alt gwReal",li==="To-do list"?"Open my to-do list":"Open my grocery list");q.type="button";q.style.cssText="display:block;margin-top:10px";q.onclick=async()=>{if(busy)return;if(!await gwListCard(li==="To-do list"?"todo":"grocery"))gwAdd(li==="To-do list"?"head":"kitchen","That list is empty now.");else keepInView(el("msgs").lastElementChild);};b.append(q);}}r.append(b);w.append(r);});
  const fresh=!gwChRead().some(x=>x.w==="me");if(fresh){gwCh.id=c.id;gwCh.old=c.m;}
  history=(Array.isArray(c.h)?c.h:[]).concat({role:"assistant",content:"(The person left the page and came back. The cards and buttons from before are gone: a change that was still waiting for a Yes was not made.)"},history);
@@ -5118,7 +5121,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-29.23 · <a href="https://www.gnomework.ai/open#v=2026-12-29.23" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-30.21 · <a href="https://www.gnomework.ai/open#v=2026-12-30.21" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
