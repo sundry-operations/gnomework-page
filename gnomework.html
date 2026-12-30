@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-30.30">
+<meta name="gnomework-version" content="2026-12-30.32">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. On a computer, any gnome can also be called for a voice chat. Also known as a family planner or household assistant.">
@@ -4546,7 +4546,11 @@ function gwChSave(){if(!gwCh.on||!db||!uid||mode==="setup")return;const now=gwCh
  gwChBusy=gwChBusy.then(async()=>{if(!gwCh.on||me1.id!==gwCh.id)return;const s=(await gwChAll()).filter(c=>c.id!==me1.id).concat(me1).slice(-20);/* too much to keep: the oldest cards go back to text before a whole chat goes */for(const c of s){if(JSON.stringify(s).length<=200000)break;if(c!==me1)c.m=c.m.map(x=>{const y=Object.assign({},x);delete y.d;return y;});}while(s.length>1&&JSON.stringify(s).length>200000)s.shift();await gwChDoc().set({v:1,s});}).catch(()=>{gwCh.last="";});}
 function gwChSoon(){clearTimeout(gwCh.t);gwCh.t=setTimeout(()=>busy?gwChSoon():gwChSave(),1200);}
 /* a kept chat, back as bubbles. Its cards come back as text */
-function gwChShow(c){const w=mk("div","gwOld");w.append(mk("p","gwOldH",gwChWhen(c.at)));const cd=new Map(c.m.filter(x=>x&&x.d&&x.w==="card").map(x=>[x.t,x.d]));gwGiftOld(c.m).forEach(x=>{const cc=gwShBack(x,cd.get(x.t))||gwLauBack(x,cd.get(x.t))||(gwOofBack(x,cd.get(x.t))||(x.w==="card"&&cd.has(x.t)?gwCdOld(cd.get(x.t)):null));if(cc)gwDinBack(cc,c.at);const r=cc?mk("div","gwOldC"):mk("div","row"+(x.w==="me"?" me":"")),b=cc||mk("div","bub",x.t);if(x.w!=="me"&&!cc){const i=mk("img");i.alt="";i.onerror=()=>{i.onerror=null;i.src=FACE;};i.src=(HELP[x.w]||HELP[c.k]||HELP.head).img;r.append(i);}
+/* whose card it is: the gnome in its picture, or the name it starts with. Empty when it doesn't say */
+function gwCdOwn(x){let k="";const go=a=>{if(k||!Array.isArray(a))return;if(a[0]==="img"){if(HELP[a[3]])k=a[3];return;}if(Array.isArray(a[3]))a[3].forEach(go);};go(x.d);if(k)return k;const t=String(x.t||"").split("\n")[0];if(/^(?:morning brief|evening brief|plan my week)\b/i.test(t))return "head";const n=(t.match(/^(.{1,40}?) \u00b7 /)||[])[1];return n?Object.keys(HELP).find(q=>HELP[q].n===n||gwName(q)===n)||"":"";}
+/* a kept card without the gift lines its text lost too. Null when the two don't say the same: then the text is shown */
+function gwCdCut(d,t){const z=q=>q.replace(/\s+/g,""),all=a=>typeof a==="string"?a:Array.isArray(a)&&Array.isArray(a[3])?a[3].map(all).join(""):"",cut=a=>{if(typeof a==="string")return gwGiftCut(a);if(!Array.isArray(a)||!Array.isArray(a[3]))return a;if(/\bhand\b/.test(a[1])&&/^Press (?:Remove|Add|Yes|Save)\b/.test(all(a)))return null;const k=a[3].map(cut).filter(y=>y!==null&&y!=="");return a[3].length&&!k.length?null:[a[0],a[1],a[2],k];},o=cut(d);return o&&z(all(o))===z(String(t))?o:null;}
+function gwChShow(c){const w=mk("div","gwOld");w.append(mk("p","gwOldH",gwChWhen(c.at)));let ow="";gwGiftOld(c.m).forEach(x=>{const xd=x.w==="card"&&x.d?(c.m.some(y=>y&&y.d===x.d&&y.t===x.t)?x.d:gwCdCut(x.d,x.t)):null;ow=x.w==="card"?gwCdOwn(x)||(/^\u2713 /.test(x.t)?ow:""):HELP[x.w]?x.w:"";const cc=gwShBack(x,xd)||gwLauBack(x,xd)||(gwOofBack(x,xd)||(x.w==="card"&&xd?gwCdOld(xd):null));if(cc)gwDinBack(cc,c.at);const r=cc?mk("div","gwOldC"):mk("div","row"+(x.w==="me"?" me":"")),b=cc||mk("div","bub",x.t);if(x.w!=="me"&&!cc&&(x.w!=="card"||ow)){const i=mk("img");i.alt="";i.onerror=()=>{i.onerror=null;i.src=FACE;};i.src=(HELP[x.w]||HELP[ow]||HELP.head).img;r.append(i);}
   (Array.isArray(x.l)?x.l:[]).forEach(([t,u])=>{if(!/^https?:\/\//.test(u))return;const a=mk("a","clink",t||u);a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.style.cssText="display:block;white-space:normal;margin-top:6px";b.append(a);});{const li=x.w==="card"&&(String(x.t).match(/^[^\n]{1,30} \u00b7 (Grocery list|To-do list)(?:\n|$)/)||[])[1];if(li){const q=mk("button","alt gwReal",li==="To-do list"?"Open my to-do list":"Open my grocery list");q.type="button";q.style.cssText="display:block;margin-top:10px";q.onclick=async()=>{if(busy)return;if(!await gwListCard(li==="To-do list"?"todo":"grocery"))gwAdd(li==="To-do list"?"head":"kitchen","That list is empty now.");else keepInView(el("msgs").lastElementChild);};b.append(q);}}r.append(b);w.append(r);});
  const fresh=!gwChRead().some(x=>x.w==="me");if(fresh){gwCh.id=c.id;gwCh.old=c.m;}
  history=(Array.isArray(c.h)?c.h:[]).concat({role:"assistant",content:"(The person left the page and came back. The cards and buttons from before are gone: a change that was still waiting for a Yes was not made.)"},history);
@@ -5395,7 +5399,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-30.30 · <a href="https://www.gnomework.ai/open#v=2026-12-30.30" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-30.32 · <a href="https://www.gnomework.ai/open#v=2026-12-30.32" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
