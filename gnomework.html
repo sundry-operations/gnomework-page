@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-30.10">
+<meta name="gnomework-version" content="2026-12-30.11">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. On a computer, any gnome can also be called for a voice chat. Also known as a family planner or household assistant.">
@@ -4890,7 +4890,7 @@ document.addEventListener("submit",ev=>{if(ev.target!==af)return;const v=(el("as
 </style>
 <style id="gwChatsCss">
 .gwOf{margin-top:10px;white-space:normal;font-family:system-ui,sans-serif}.gwOf p{margin:0 0 6px;font-size:15px;font-weight:700}.gwOf button{display:block;margin:0 0 8px;font-size:15px;padding:9px 16px;text-align:left;overflow-wrap:anywhere;white-space:normal;max-width:100%}.gwOldC{margin:0 0 14px;white-space:normal}.gwOld .bub{white-space:pre-wrap;overflow-wrap:anywhere}.gwOldH{margin:4px 0 10px;text-align:center;font:600 13px system-ui,sans-serif;opacity:.75}
-.gwOldL,#settings,#gwTellUs{margin:0;border-top:2px solid var(--line)}.gwOldL>summary,#settings>summary,#gwTellUs a{cursor:pointer;font:600 16px system-ui,sans-serif;color:var(--green);min-height:48px;display:flex;align-items:center;text-decoration:none}.gwOldL>summary::before,#settings>summary::before,#gwTellUs a::before{content:"\25B8";width:20px;flex:none}.gwOldL[open]>summary::before,#settings[open]>summary::before{content:"\25BE"}.gwOldL>summary:focus-visible,#settings>summary:focus-visible,#gwTellUs a:focus-visible{outline:2px solid var(--green);outline-offset:-2px;border-radius:10px}.panel:has(#gwTellUs){padding-bottom:4px}.gwNew:has(.gwOldL){margin-bottom:0}#settings[open]{padding-bottom:16px}#gwTellUs a::before{content:"\2197\FE0E"}.wrap{padding-bottom:0}#gwVer{padding-bottom:44px}#gwVer a{color:inherit}
+.gwOldL,#settings,#gwTellUs{margin:0;border-top:2px solid var(--line)}.gwOldL>summary,#settings>summary,#gwTellUs a{cursor:pointer;font:600 16px system-ui,sans-serif;color:var(--green);min-height:48px;display:flex;align-items:center;text-decoration:none}.gwOldL>summary::before,#settings>summary::before,#gwTellUs a::before{content:"\25B8";width:20px;flex:none}.gwOldL[open]>summary::before,#settings[open]>summary::before{content:"\25BE"}.gwOldL>summary:focus-visible,#settings>summary:focus-visible,#gwTellUs a:focus-visible{outline:2px solid var(--green);outline-offset:-2px;border-radius:10px}.panel:has(#gwTellUs){padding-bottom:4px}#settings[open]{padding-bottom:16px}#gwTellUs a::before{content:"\2197\FE0E"}.wrap{padding-bottom:0}#gwVer{padding-bottom:44px}#gwVer a{color:inherit}
 .gwOldL button{display:block;max-width:100%;margin:0 0 8px;text-align:left;white-space:normal;overflow-wrap:anywhere}.gwOldL .linkb{background:none;border:0;padding:10px 0;min-height:44px;color:var(--green);text-decoration:underline;font-size:14px}
 </style>
 <style id="gwLauCss">.gwLauB{display:flex;align-items:center;gap:10px;margin:10px 0 2px;padding:9px 14px;background:#fff;border:2px solid #eadfba;border-radius:14px;font-size:15px;line-height:1.4;color:#2f3a2f;overflow-wrap:anywhere}.gwLauB .ic{font-size:22px;line-height:1;flex:none}
@@ -4905,8 +4905,14 @@ document.addEventListener("submit",ev=>{if(ev.target!==af)return;const v=(el("as
 #gwTop{top:calc(8px + env(safe-area-inset-top));background:#fff;color:var(--green);border:2px solid var(--green)}html.gwTopOn{scroll-padding-top:64px}
 #gwDown{bottom:calc(14px + env(safe-area-inset-bottom));max-width:calc(100vw - 190px)}
 @media(max-width:560px){#gwDown{left:16px;transform:none;max-width:calc(100vw - 110px)}}
-.gwNew{margin:20px 0 14px}.gwNew .gwOld{display:flex;flex-direction:column;gap:12px}.gwNew .gwOldL{display:block}
-.gwNew .row{align-items:flex-start}.gwNew .gwT{position:relative;margin-top:14px}.gwNew .gwT::after{content:"";position:absolute;top:-14px;left:0;right:0;border-top:2px solid var(--line)}
+/*gwChatWin*/
+.gwWin{box-sizing:border-box;position:relative;margin:16px 0 12px;padding:14px;display:flex;flex-direction:column;max-height:var(--gwH);overflow-y:auto;border:2px solid var(--line);border-radius:18px;background:#fffdf6;--gwH:max(260px,min(64vh,640px));--gwH:max(260px,min(64dvh,640px))}
+.gwWin:has(>.me,>.gwOld:not(.gwOldL)){height:var(--gwH)}.gwWin:empty{display:none}.gwWin>*{flex:none}.gwWin>:first-child{margin-top:auto}.gwWin~#askForm{margin-bottom:18px}
+.gwWin .row{align-items:flex-start}.gwWin .bub{max-width:min(82%,620px)}.gwWin .gwOld{display:flex;flex-direction:column;gap:12px}
+.gwWin .gwOldL{display:block;border-top:0;border-bottom:2px solid var(--line)}.gwWin .gwOldL[open]{padding-bottom:8px}
+#gwNewest{position:relative;height:0;z-index:5}#gwNewest button{position:absolute;right:12px;bottom:24px;width:46px;height:46px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;color:var(--green);border:2px solid var(--green);box-shadow:0 4px 14px rgba(47,58,47,.3)}
+#gwNewest svg{width:20px;height:20px}#gwNewest.hide{display:none}
+@media(max-width:560px){.gwWin{padding:12px 10px}.gwWin .bub{max-width:88%}}
 </style>
 <script id="gwTopJs">
 /* the ways up to the gnomes and down to the message box: gone 3 seconds after the last scroll, and never over the box */
@@ -4918,13 +4924,29 @@ const see=()=>{const h=hp.getBoundingClientRect(),r=f.getBoundingClientRect(),on
  up.classList.toggle("hide",!u);document.documentElement.classList.toggle("gwTopOn",u);if(u){const z=up.getBoundingClientRect().bottom+4;up.style.visibility=r.height&&r.top<z&&r.bottom>8?"hidden":"";}
  down.classList.toggle("hide",!d);if(d)down.lastChild.textContent="Write to "+gwName(gwWhoNow());};
 addEventListener("scroll",()=>{const d=scrollY-last;if(Math.abs(d)>5){last=scrollY;way=d;clearTimeout(tm);tm=setTimeout(()=>{way=0;see();},3000);}see();},{passive:true});addEventListener("resize",see);new ResizeObserver(see).observe(document.body);new MutationObserver(see).observe(el("gwWho"),{childList:true});
-/*gwNewTop: newest on top. Each thing the person says starts a turn, a brief that came by itself too. In a turn the answer stands above what was said */
-let n=0;const home=M.nextSibling,turns=(B,on)=>{let t=0,q=0,m;for(const c of B.children){const k=c.classList;if(c.gwH===undefined)c.gwH=typeof gwQ!=="undefined"&&gwQ?new Date().getHours()+1:0;
- const s=k.contains("me")||c.gwH&&c.gwH!==q;q=c.gwH;if(s)t++;k.toggle("gwT",on&&t>0&&!!(s||m));if(m&&!s)m.classList.remove("gwT");m=s&&k.contains("me")?c:0;c.style.order=on?k.contains("gwOldL")?3:k.contains("gwOld")?2:k.contains("gwOldH")?-1999:+k.contains("me")-2*t:"";if(k.contains("gwOld")&&!k.contains("gwOldL"))turns(c,on);}return t;};
-const sort=()=>{const on=mode!=="setup";if(on!==M.classList.contains("gwNew")){M.classList.toggle("gwNew",on);on?el("err").after(M):home.before(M);}n=turns(M,on);return on;};
-new MutationObserver(sort).observe(M,{childList:true});new MutationObserver(sort).observe(el("bar"),{attributes:true});
-/* what is new stands right under the box, so the box goes to the top of the screen. Only something further down in a long answer is brought up itself */
-const was=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(o){const e=this===f&&o.block==="end"&&M.lastElementChild||this,c=M.contains(e)&&e.closest("#msgs>*");if(c&&sort()&&c.style.order<2-2*n){const r=e.getBoundingClientRect(),y=r.top-f.getBoundingClientRect().top,h=innerHeight;return y<h*.6&&(y+r.height<h||r.height>h*.6)?was.call(f,{block:"start"}):was.call(e,this===f?{block:"nearest"}:o);}return was.call(this,o);};
+/*gwChatWin: the chat scrolls inside its own window, newest at the bottom, the message box right under it.
+ first = where the newest part starts. The window goes to the end, or to the start of a long answer in it. A scroll or a press by the person stops the window from moving by itself until something new comes */
+const W=mk("div","hide"),nb=mk("button"),win=()=>M.classList.contains("gwWin"),low=()=>M.scrollHeight-M.clientHeight-M.scrollTop;let first=null,follow=true,act=false,end=true,at=0;
+W.id="gwNewest";nb.type="button";nb.setAttribute("aria-label","Go to the newest message");nb.innerHTML=down.querySelector("svg").outerHTML;W.append(nb);M.after(W);
+nb.onclick=e=>{e.stopPropagation();M.scrollTo({top:M.scrollHeight,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});};
+const topOf=e=>e.getBoundingClientRect().top-M.getBoundingClientRect().top-M.clientTop+M.scrollTop,look=()=>{end=low()<30;W.classList.toggle("hide",!win()||low()<80);};
+const go2=()=>{if(!win())return;let c=first&&first.parentNode===M?first:null;while(c&&c.offsetHeight<M.clientHeight*.6)c=c.nextElementSibling;if(c){const b=c.previousElementSibling;if(b&&b.classList.contains("me")&&b.offsetHeight<M.clientHeight*.25)c=b;}M.scrollTop=c?Math.min(topOf(c)-12,M.scrollHeight):M.scrollHeight;look();};
+const sort=()=>{const on=mode!=="setup";if(on!==win()){M.classList.toggle("gwWin",on);on?M.tabIndex=0:M.removeAttribute("tabindex");if(on)go2();}look();return on;};
+new MutationObserver(l=>{const e0=end;sort();const a=l.flatMap(x=>[...x.addedNodes]).filter(x=>x.nodeType===1&&x.parentNode===M),z=M.lastElementChild;
+ a.forEach(x=>ro.observe(x));if(!a.includes(z)){if(follow)go2();return;}
+ let f0=z;while(a.includes(f0.previousElementSibling)&&!f0.classList.contains("gwOld"))f0=f0.previousElementSibling;
+ if(act||!first||first.parentNode!==M||e0&&Date.now()-at>1500)first=f0,follow=true;act=false;at=Date.now();if(follow)go2();else look();}).observe(M,{childList:true});
+const ro=new ResizeObserver(()=>{if(follow)go2();else look();});ro.observe(M);[...M.children].forEach(x=>ro.observe(x));
+const mine=()=>{follow=false;};M.addEventListener("wheel",mine,{passive:true});M.addEventListener("touchmove",mine,{passive:true});M.addEventListener("pointerdown",mine);M.addEventListener("keydown",mine);M.addEventListener("scroll",look,{passive:true});
+["click","submit"].forEach(k=>document.addEventListener(k,e=>{if(!W.contains(e.target))act=true;},true));document.addEventListener("keydown",e=>{if(e.key==="Enter")act=true;},true);
+new MutationObserver(sort).observe(el("bar"),{attributes:true});
+/* a call to show something in the chat moves only the window, then the page so that the window and the box are both on the screen */
+const was=Element.prototype.scrollIntoView,both=()=>{const a=M.getBoundingClientRect(),b=f.getBoundingClientRect();if(b.height&&(a.top<0||b.bottom>innerHeight-8))was.call(f,{block:"end"});};
+Element.prototype.scrollIntoView=function(o){if(!win()||this!==f&&(this===M||!M.contains(this)))return was.call(this,o);
+ if(this===f){if(o&&o.block==="end"){if(follow)go2();both();return;}return both();}
+ const c=this.closest("#msgs>*"),n=!!first&&first.parentNode===M&&(c===first||!!(first.compareDocumentPosition(c)&4));
+ if(follow&&n&&c===this)go2();else{const t=topOf(this),h=this.getBoundingClientRect().height,H=M.clientHeight;if(o&&o.block==="start"||h>H-24)M.scrollTop=t-12;else if(t<M.scrollTop+12)M.scrollTop=t-12;else if(t+h>M.scrollTop+H-12)M.scrollTop=t+h-H+12;look();}
+ both();};
 sort();see();
 }
 </script>
