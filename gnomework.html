@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-30.38">
+<meta name="gnomework-version" content="2026-12-31.2">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. On a computer, any gnome can also be called for a voice chat. Also known as a family planner or household assistant.">
@@ -3472,13 +3472,24 @@ function briefCard(kind,o){
  return r;
 }
 let pendingKit=false;const KITEDIT=/\b(mon|tues|wednes|thurs|fri|satur|sun)day\b|\btonight\b|\btomorrow\b|\bdinner\b|\beat(ing)? out\b|\btake ?out\b|\bswap\b|\binstead\b|\bleftovers\b|\bsomething (?:else|different)\b|\b(?:just|already) had\b/i;
+/* days off in the notes, also as a range: the lines that cover a day, so a brief doesn't go by the regular hours */
+const GWOFFW=/\b(?:off|pto|vacation|(?:on|annual|sick|parental|maternity|paternity) leave|works?|working|starts?|begins?|back|returns?|again)\b/gi,GWOFFM="jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+function gwOffFor(day){const out=[],M="(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?",Y="(?:,? (20\\d\\d))?",re=()=>new RegExp("\\b("+M+") (\\d{1,2})(?!\\d)"+Y+"(?:\\s*(?:to|through|until|till|and|-|\u2013)\\s*(?:("+M+") )?(\\d{1,2})(?![\\d:]| ?[ap]m)"+Y+")?","gi"),
+ iso=(y,m,d)=>y+"-"+p2(m)+"-"+p2(d),mo=x=>GWOFFM.indexOf(x.slice(0,3).toLowerCase())+1,y0=+day.slice(0,4);
+ String(notes||"").split("\n").forEach(l=>{if(!/\b(?:off|pto|vacation|leave)\b/i.test(l)||/\bask(?:ed|ing)? for\b|\brequest/i.test(l))return;const R=re();let m,hit=false;
+  while((m=R.exec(l))){const a=mo(m[1]),b=m[4]?mo(m[4]):a,ya=m[3]||m[6],W=[...l.matchAll(GWOFFW)],w=W.filter(x=>x.index<m.index).pop()||W[0];if(!w||!/off|pto|vacation|leave/i.test(w[0]))continue;
+   for(const y of ya?[m[3]?+m[3]:+m[6]-(b<a?1:0)]:[y0-1,y0]){const s=iso(y,a,+m[2]),e=m[5]?iso(y+(b<a?1:0),b,+m[5]):s;if(day>=s&&day<=e)hit=true;}}
+  if(hit)out.push(l.trim().replace(/^[-*\u2022]\s*/,"").slice(0,300));});
+ return [...new Set(out)];}
+function gwOffSay(kind){if(!/^(?:morning|evening|week)$/.test(kind||""))return "";const t=gwIso(new Date()),D=kind==="week"?gwWkDays().map(x=>x.i):[t,gwPlus(t,1)],L=[];D.forEach(d=>gwOffFor(d).forEach(x=>L.push("- "+gwDayName(d)+(d===t?" (today)":"")+": "+x)));
+ return "\n\nDAYS OFF come before regular hours. Before you write that someone works or has school on a day, look in the notes and the calendar for a day off, vacation or leave of that person that covers that day, also inside a range: off Mar 3 to 6 covers Mar 4. On such a day never write their regular hours. If only a part of the day is off, write only the hours that are left. A public holiday is not a day off by itself."+(L.length?" The page found these lines in the notes that cover these days:\n"+L.join("\n")+"\nA line can name more people and dates: go by who is off on that day.":"");}
 async function gwBriefRun(a,b,c){if(busy)return;gwDayOnly=true;try{return await run(a,b,c);}finally{gwDayOnly=false;}}
 async function run(label,prompt,kind){
  if(busy)return;busy=true;clearErr();pendingKit=false;
  gwGiftOn=false;const gk=kind==="kdinner"||kind==="kgrocery"?"kitchen":"head";gwTalk(gk);const b=gwAdd(gk,"One moment…","think");
  try{
   const kc=kind==="kdinner"||kind==="kgrocery",cd=await connData(),kn=kc?gwKeptLine("head",label)+await gtFreshKeeps()+gwAhead():"";
-  const mw=kind==="morning"?await gwMornMail():null,q0=sys(cd)+(kc?kn+"\n\n"+GWTEAM.trim():"")+"\n\n"+(kind==="week"?weekSpec():kind==="kdinner"?DINNERSPEC+gwShopLine()+" ":kind==="kgrocery"?GROCERYSPEC:kind==="evening"?JSONSPEC.replace('"text 2","text 3"','"text 2"').replace("at most 20 words","at most 30 words"):mw?GWMORNSPEC:kind?JSONSPEC:"")+prompt+(mw?gwMornDay()+mw.t:"")+(kind==="kdinner"||kind==="kgrocery"?await gwRecPlan(kind,prompt):""),rd=x=>kind==="week"?parseWeek(x):kind==="kdinner"?parseKit(x,"dinners"):kind==="kgrocery"?parseKit(x,"groups"):kind?parseBrief(x):null;
+  const mw=kind==="morning"?await gwMornMail():null,q0=sys(cd)+(kc?kn+"\n\n"+GWTEAM.trim():"")+"\n\n"+(kind==="week"?weekSpec():kind==="kdinner"?DINNERSPEC+gwShopLine()+" ":kind==="kgrocery"?GROCERYSPEC:kind==="evening"?JSONSPEC.replace('"text 2","text 3"','"text 2"').replace("at most 20 words","at most 30 words"):mw?GWMORNSPEC:kind?JSONSPEC:"")+prompt+gwOffSay(kind)+(mw?gwMornDay()+mw.t:"")+(kind==="kdinner"||kind==="kgrocery"?await gwRecPlan(kind,prompt):""),rd=x=>kind==="week"?parseWeek(x):kind==="kdinner"?parseKit(x,"dinners"):kind==="kgrocery"?parseKit(x,"groups"):kind?parseBrief(x):null;
   let t=await ask([{role:"user",content:q0}],x=>{if(x&&x.text&&!kind)b.textContent=x.text;});
   if(kind&&!rd(t)&&t.includes("{"))t=await ask([{role:"user",content:q0+"\n\nReply with the one finished JSON object and nothing before or after it."}],null);
   if(kc){const kk=kind==="kdinner"?"dinners":"groups";if(parseKit(t,kk)){const c=await gwCheck(gwKnow(cd+kn),"",label+". The gnome was asked: "+prompt,t,kind==="kdinner"?GWCKDIN:GWCKGRO);if(c!==t)t=gwCkJson(t,c,x=>parseKit(x,kk));}}
@@ -5430,7 +5441,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-30.38 · <a href="https://www.gnomework.ai/open#v=2026-12-30.38" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-31.2 · <a href="https://www.gnomework.ai/open#v=2026-12-31.2" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
