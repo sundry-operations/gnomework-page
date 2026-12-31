@@ -2,18 +2,63 @@
   "title": "Gnomework",
   "icon": "home",
   "capabilities": {
-    "db": {"rules": [
-      {"path": "suggestions", "read": "owner", "write": "owner"},
-      {"path": "suggestions/{self}", "read": "view", "write": "interact"}
-    ]},
+    "db": {
+      "rules": [
+        {
+          "path": "home",
+          "read": "admin",
+          "write": "admin"
+        },
+        {
+          "path": "suggestions",
+          "read": "owner",
+          "write": "owner"
+        },
+        {
+          "path": "suggestions/{self}",
+          "read": "view",
+          "write": "interact"
+        }
+      ]
+    },
     "dictation": {},
     "desktop": {},
-    "mcp": {"servers": [
-      {"server": "Google Calendar", "tools": ["list_events", "list_calendars", "create_event", "update_event"]},
-      {"server": "Gmail", "tools": ["search_threads", "get_thread", "create_draft"]},
-      {"server": "Microsoft 365", "tools": ["outlook_calendar_search", "outlook_email_search", "read_resource", "outlook_create_event", "outlook_update_event", "outlook_create_draft"]}
-    ]},
-    "sample": {"images": true, "webSearch": true},
+    "mcp": {
+      "servers": [
+        {
+          "server": "Google Calendar",
+          "tools": [
+            "list_events",
+            "list_calendars",
+            "create_event",
+            "update_event"
+          ]
+        },
+        {
+          "server": "Gmail",
+          "tools": [
+            "search_threads",
+            "get_thread",
+            "create_draft"
+          ]
+        },
+        {
+          "server": "Microsoft 365",
+          "tools": [
+            "outlook_calendar_search",
+            "outlook_email_search",
+            "read_resource",
+            "outlook_create_event",
+            "outlook_update_event",
+            "outlook_create_draft"
+          ]
+        }
+      ]
+    },
+    "sample": {
+      "images": true,
+      "webSearch": true
+    },
     "tts": {},
     "user": {}
   }
