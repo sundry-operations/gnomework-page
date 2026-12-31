@@ -1,0 +1,33 @@
+{
+  "title": "Gnomework TEST: Sam",
+  "icon": "home",
+  "capabilities": {
+    "db": {
+      "rules": [
+        {
+          "path": "home",
+          "read": "admin",
+          "write": "admin"
+        },
+        {
+          "path": "suggestions",
+          "read": "owner",
+          "write": "owner"
+        },
+        {
+          "path": "suggestions/{self}",
+          "read": "view",
+          "write": "interact"
+        }
+      ]
+    },
+    "dictation": {},
+    "desktop": {},
+    "sample": {
+      "images": true,
+      "webSearch": true
+    },
+    "tts": {},
+    "user": {}
+  }
+}
