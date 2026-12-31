@@ -13,6 +13,7 @@ The page needs these features of Claude. Tell the person about them in plain wor
 - **Calendar and email:** with Google Calendar, Gmail or Microsoft 365 (Outlook), the page can read events and emails, add or change events, and write email drafts. It never sends an email. Other apps they already use in Claude can be added too (see "The person's own apps" below).
 - **Microphone and voice:** they can talk instead of type, and hear answers read aloud.
 - **Computer app:** they can install the page as an app on their computer.
+- **Saving a picture:** when they press Share this under an answer and pick Email without Gmail connected, the page saves the card as a picture. It shares nothing by itself.
 - **Who is using it:** the page can tell which Claude account has it open.
 
 ## For Claude: how to install
