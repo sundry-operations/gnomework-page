@@ -4,13 +4,13 @@
    {
     "id": "family@example.com",
     "summary": "Family",
-    "timeZone": "Europe/Lisbon"
+    "timeZone": "America/Chicago"
    },
    {
     "description": "Holidays",
     "id": "en.usa#holiday@group.v.calendar.google.com",
     "summary": "Holidays in United States",
-    "timeZone": "Europe/Lisbon"
+    "timeZone": "America/Chicago"
    }
   ]
  },
@@ -25,10 +25,10 @@
     },
     "end": {
      "dateTime": "2026-12-24T12:00:00Z",
-     "timeZone": "Europe/Lisbon"
+     "timeZone": "America/Chicago"
     },
     "eventType": "DEFAULT",
-    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ01&ctz=Europe/Lisbon",
+    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ01&ctz=America/Chicago",
     "id": "example01",
     "organizer": {
      "email": "family@example.com",
@@ -36,7 +36,7 @@
     },
     "start": {
      "dateTime": "2026-12-24T11:30:00Z",
-     "timeZone": "Europe/Lisbon"
+     "timeZone": "America/Chicago"
     },
     "status": "confirmed",
     "summary": "Pick up the holiday pies",
@@ -50,10 +50,10 @@
     },
     "end": {
      "dateTime": "2026-12-24T17:00:00Z",
-     "timeZone": "Europe/Lisbon"
+     "timeZone": "America/Chicago"
     },
     "eventType": "DEFAULT",
-    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ02&ctz=Europe/Lisbon",
+    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ02&ctz=America/Chicago",
     "id": "example02",
     "organizer": {
      "email": "family@example.com",
@@ -61,7 +61,7 @@
     },
     "start": {
      "dateTime": "2026-12-24T15:00:00Z",
-     "timeZone": "Europe/Lisbon"
+     "timeZone": "America/Chicago"
     },
     "status": "confirmed",
     "summary": "Cookie baking with Grandma",
@@ -75,10 +75,10 @@
     },
     "end": {
      "dateTime": "2026-12-24T22:00:00Z",
-     "timeZone": "Europe/Lisbon"
+     "timeZone": "America/Chicago"
     },
     "eventType": "DEFAULT",
-    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ03&ctz=Europe/Lisbon",
+    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ03&ctz=America/Chicago",
     "id": "example03",
     "organizer": {
      "email": "family@example.com",
@@ -86,7 +86,7 @@
     },
     "start": {
      "dateTime": "2026-12-24T19:00:00Z",
-     "timeZone": "Europe/Lisbon"
+     "timeZone": "America/Chicago"
     },
     "status": "confirmed",
     "summary": "Family dinner at the Parkers'",
@@ -102,7 +102,7 @@
      "date": "2026-12-26"
     },
     "eventType": "DEFAULT",
-    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ04&ctz=Europe/Lisbon",
+    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ04&ctz=America/Chicago",
     "id": "example04",
     "organizer": {
      "email": "family@example.com",
@@ -123,10 +123,10 @@
     },
     "end": {
      "dateTime": "2026-12-27T16:00:00Z",
-     "timeZone": "Europe/Lisbon"
+     "timeZone": "America/Chicago"
     },
     "eventType": "DEFAULT",
-    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ05&ctz=Europe/Lisbon",
+    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ05&ctz=America/Chicago",
     "id": "example05",
     "organizer": {
      "email": "family@example.com",
@@ -134,7 +134,7 @@
     },
     "start": {
      "dateTime": "2026-12-27T14:00:00Z",
-     "timeZone": "Europe/Lisbon"
+     "timeZone": "America/Chicago"
     },
     "status": "confirmed",
     "summary": "Ice skating",
@@ -148,10 +148,10 @@
     },
     "end": {
      "dateTime": "2026-12-29T10:45:00Z",
-     "timeZone": "Europe/Lisbon"
+     "timeZone": "America/Chicago"
     },
     "eventType": "DEFAULT",
-    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ06&ctz=Europe/Lisbon",
+    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ06&ctz=America/Chicago",
     "id": "example06",
     "organizer": {
      "email": "family@example.com",
@@ -159,7 +159,7 @@
     },
     "start": {
      "dateTime": "2026-12-29T10:15:00Z",
-     "timeZone": "Europe/Lisbon"
+     "timeZone": "America/Chicago"
     },
     "status": "confirmed",
     "summary": "Vet visit for Biscuit",
@@ -175,7 +175,7 @@
      "date": "2026-12-31"
     },
     "eventType": "DEFAULT",
-    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ07&ctz=Europe/Lisbon",
+    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ07&ctz=America/Chicago",
     "id": "example07",
     "organizer": {
      "email": "family@example.com",
@@ -196,10 +196,10 @@
     },
     "end": {
      "dateTime": "2027-01-05T10:00:00Z",
-     "timeZone": "Europe/Lisbon"
+     "timeZone": "America/Chicago"
     },
     "eventType": "DEFAULT",
-    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ08&ctz=Europe/Lisbon",
+    "htmlLink": "https://www.google.com/calendar/event?eid=ZXhhbXBsZQ08&ctz=America/Chicago",
     "id": "example08",
     "organizer": {
      "email": "family@example.com",
@@ -207,7 +207,7 @@
     },
     "start": {
      "dateTime": "2027-01-05T09:00:00Z",
-     "timeZone": "Europe/Lisbon"
+     "timeZone": "America/Chicago"
     },
     "status": "confirmed",
     "summary": "Dentist, both kids",
@@ -215,7 +215,7 @@
    }
   ],
   "summary": "Family",
-  "timeZone": "Europe/Lisbon",
+  "timeZone": "America/Chicago",
   "updated": "2026-12-23T19:49:31Z"
  }
 }
