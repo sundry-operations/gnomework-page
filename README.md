@@ -10,7 +10,7 @@ The page needs these features of Claude. Tell the person about them in plain wor
 
 - **Saved data:** the page keeps their household notes, lists and chats with their own artifact. It also has a shared part, for a partner. Only they and people they make Editor can read and change it, and it stays empty until they share something.
 - **Asking Claude:** the page sends what they type, and pictures they add, to Claude, and Claude can search the web. This uses their own Claude plan.
-- **Calendar and email:** with Google Calendar, Gmail or Microsoft 365 (Outlook), the page can read events and emails, add or change events, and write email drafts. It never sends an email. Other apps they already use in Claude can be added too (see "The person's own apps" below).
+- **Calendar and email:** optional, the page works without them. With Google Calendar, Gmail or Microsoft 365 (Outlook), the page can read events and emails, add or change events, and write email drafts. It never sends an email. Other apps they already use in Claude can be added too (see "The person's own apps" below).
 - **Microphone and voice:** they can talk instead of type, and hear answers read aloud.
 - **Computer app:** they can install the page as an app on their computer.
 - **Saving a picture:** when they press Share this under an answer and pick Email without Gmail connected, the page saves the card as a picture. It shares nothing by itself.
