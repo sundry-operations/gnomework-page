@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="gnomework-version" content="2026-12-31.50"><meta name="gnomework-sharing" content="both">
+<meta name="gnomework-version" content="2026-12-31.52"><meta name="gnomework-sharing" content="both">
 <meta charset="utf-8">
 <title>Gnomework</title>
 <meta name="claude:search" content="A warm cottage-style home helper page. A Head Gnome greets you, asks a few questions about your household in speech bubbles, writes your household notes, then runs a morning brief, evening brief and weekly plan. On a computer, any gnome can also be called for a voice chat. Also known as a family planner or household assistant.">
@@ -913,7 +913,7 @@ function keepPicker(T){if(T.h==="kitchen"&&!T.more&&!T.only&&!T.recDone&&!me.rec
  sc.onclick=()=>{if(busy)return;lock();T.q=null;runSetup(T,"no, start from scratch");};
  sk.onclick=()=>{if(busy)return;lock();if(T.more){addH(k,"OK, nothing added.");pendingTask=null;return;}runSetup(T,"skip");};if(T.more){sk.textContent="Never mind";sc.style.display="none";}
  r.append(nx,sc,sk);b.append(w,r);pendingTask=T;}
-function headOnboard(T){T.q=null;T.hq=["cal","mail"];T.hqi=0;addH("head","Let's connect your calendar and your email, so I can plan your week and do your briefs. I only read them, and never send or change anything. You can change this any time in Settings at the bottom.");headStep(T);}
+function headOnboard(T){T.q=null;T.hq=["cal","mail"];T.hqi=0;addH("head","Next, your calendar and your email. Both are optional. Skip one or both, and I still work. If you connect them, I can use them to plan your week and do your briefs. I only read them, and never send or change anything. You can change this any time in Settings at the bottom.");headStep(T);}
 function remAsk(){try{return !(me&&me.remImported)&&!!remApp();}catch(e){return false;}}
 function autoStep(T){const n=T.hq.length+1,b=addH("head","("+n+" of "+(n+(remAsk()?1:0))+") Want your briefs ready when you open this page? You get the morning brief the first time you open it each morning, the evening brief after 7 PM, and on Sunday evening the plan for your week instead."),r=mk("div","kpr"),bs=[];
  [["Yes, all three",["morning","evening","week"]],["Just the morning brief",["morning"]],["No, I'll ask",[]]].forEach((x,i)=>{const c=mk("button",i?"alt":null,x[0]);c.type="button";c.onclick=()=>{if(c.disabled)return;bs.forEach(y=>y.disabled=true);add("me",x[0]);gwAutoSet(x[1]);if(remAsk())return remStep(T);setupFinish(T);};bs.push(c);r.append(c);});b.append(r);pendingTask=T;}
@@ -923,7 +923,7 @@ function remStep(T){const n=T.hq.length+2;const b=addH("head","("+n+" of "+n+") 
 function headStep(T){const kind=T.hq[T.hqi],nm=kind==="cal"?"calendar":"email",app=gwAppOf(kind),tag="("+(T.hqi+1)+" of "+(T.hq.length+1+(remAsk()?1:0))+") ";
  const go=()=>{T.hqi++;if(T.hqi<T.hq.length)return headStep(T);T.savedAny=true;autoStep(T);};
  if(CONN[kind]||(me.conn&&me.conn[kind])){addH("head",tag+"Your "+nm+" ("+app+") is already connected.");return go();}
- const b=addH("head",tag+"Which "+nm+" do you use? Press it to connect. "+(onPhone?"Your browser may open: connect there, then come back to the Claude app and choose Allow.":"Claude may open a new tab: connect there, then come back to this tab and choose Allow.")),r=mk("div","kpr"),B=[["g",kind==="cal"?"Google Calendar":"Gmail"],["ms","Outlook"],["","Skip this one"]].map(([w,t])=>{const x=mk("button",w?"":"alt",t);x.type="button";
+ const b=addH("head",tag+"Which "+nm+" do you use? Press it to connect, or skip it. "+(kind==="mail"?"You don't need to connect your email to use Gnomework. ":"")+(onPhone?"Your browser may open: connect there, then come back to the Claude app and choose Allow.":"Claude may open a new tab: connect there, then come back to this tab and choose Allow.")),r=mk("div","kpr"),B=[["g",kind==="cal"?"Google Calendar":"Gmail"],["ms","Outlook"],["","Skip this one"]].map(([w,t])=>{const x=mk("button",w?"":"alt",t);x.type="button";
   x.onclick=async()=>{if(x.disabled)return;const off=v=>B.forEach(y=>y.disabled=v);off(true);if(!w)return go();gwTry[kind]=w;await checkConn(kind);if(CONN[kind])return go();const m=addH("head",(el("connMsg").textContent||"That didn't work.")+" ");connLink(m);gwTry[kind]="";off(false);};return x;});
  r.append(...B);b.append(r);pendingTask=T;}
 function stepTag(T){return T.q&&T.q.length>1?"("+(T.qi+1)+" of "+T.q.length+") ":"";}
@@ -5978,7 +5978,7 @@ mv("gwUpSet","setPlan");mv("gwKeyBtn","setPlan");mv("gwKeyForm","setPlan");mv("g
  if(window.gwAcct)gwAcct().then(()=>setTimeout(tidy,0));}
 }
 </script>
-<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-31.50 · <a href="https://www.gnomework.ai/open#v=2026-12-31.50" target="_blank" rel="noopener">Check for a new version</a></p>
+<p id="gwVer" style="text-align:center;font-size:13px;opacity:.75;margin:18px 0 28px">Gnomework version 2026-12-31.52 · <a href="https://www.gnomework.ai/open#v=2026-12-31.52" target="_blank" rel="noopener">Check for a new version</a></p>
 <script>if(onPhone)document.getElementById("gwVer").append(document.createElement("br"),"Your browser opens for a moment.");</script>
 <style id="gwPinCss">
 #gwPin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf0eb;border:2px solid #bed0c0;border-radius:16px;padding:10px 14px;margin:0 0 14px}
